@@ -1,0 +1,231 @@
+﻿id,edition,chapter,tokens,start,end,zero_based_offset,hits
+H01,1830,1 Nephi 1,10,1 Nephi 1:2,1 Nephi 1:2,83,learning @ 1 Nephi 1:2 / jews @ 1 Nephi 1:2 / egyptians @ 1 Nephi 1:2
+H01,modern,1 Nephi 1,10,1 Nephi 1:2,1 Nephi 1:2,83,learning @ 1 Nephi 1:2 / jews @ 1 Nephi 1:2 / egyptians @ 1 Nephi 1:2
+H02,1830,Helaman 3,21,Helaman 3:10,Helaman 3:11,407,wood @ Helaman 3:11 / build @ Helaman 3:11 / shipping @ Helaman 3:10
+H02,modern,Helaman 3,21,Helaman 3:10,Helaman 3:11,406,wood @ Helaman 3:11 / build @ Helaman 3:11 / shipping @ Helaman 3:10
+H02,kjv,Isaiah 60,282,Isaiah 60:9,Isaiah 60:17,224,wood @ Isaiah 60:17 / build @ Isaiah 60:10 / ships @ Isaiah 60:9
+H02,kjv,Deuteronomy 28,1197,Deuteronomy 28:30,Deuteronomy 28:68,844,wood @ Deuteronomy 28:64 / build @ Deuteronomy 28:30 / ships @ Deuteronomy 28:68
+H03,1830,Mosiah 24,29,Mosiah 24:6,Mosiah 24:7,202,taught @ Mosiah 24:6 / write @ Mosiah 24:6 / trade @ Mosiah 24:7
+H03,1830,Mormon 8,679,Mormon 8:23,Mormon 8:38,868,teachers @ Mormon 8:38 / write @ Mormon 8:23 / sell @ Mormon 8:38
+H03,modern,Mosiah 24,29,Mosiah 24:6,Mosiah 24:7,201,taught @ Mosiah 24:6 / write @ Mosiah 24:6 / trade @ Mosiah 24:7
+H03,modern,Mormon 8,677,Mormon 8:23,Mormon 8:38,868,teachers @ Mormon 8:38 / write @ Mormon 8:23 / sell @ Mormon 8:38
+H03,kjv,Mark 10,378,Mark 10:1,Mark 10:21,32,taught @ Mark 10:1 / write @ Mark 10:4 / sell @ Mark 10:21
+H04,1830,Jarom 1,9,Jarom 1:14,Jarom 1:15,709,written @ Jarom 1:14 / hands @ Jarom 1:15 / deliver @ Jarom 1:15
+H04,1830,Omni 1,11,Omni 1:9,Omni 1:9,346,wrote @ Omni 1:9 / hand @ Omni 1:9 / delivered @ Omni 1:9
+H04,1830,Mosiah 28,27,Mosiah 28:11,Mosiah 28:11,455,written @ Mosiah 28:11 / hand @ Mosiah 28:11 / delivered @ Mosiah 28:11
+H04,1830,Words of Mormon 1,36,Words of Mormon 1:2,Words of Mormon 1:2,49,write @ Words of Mormon 1:2 / hands @ Words of Mormon 1:2 / deliver @ Words of Mormon 1:2
+H04,1830,3 Nephi 3,80,3 Nephi 3:8,3 Nephi 3:10,412,write @ 3 Nephi 3:10 / hand @ 3 Nephi 3:8 / deliver @ 3 Nephi 3:10
+H04,1830,Moroni 9,94,Moroni 9:24,Moroni 9:26,904,written @ Moroni 9:25 / hand @ Moroni 9:26 / deliver @ Moroni 9:24
+H04,1830,Mormon 3,153,Mormon 3:13,Mormon 3:17,532,write @ Mormon 3:17 / hands @ Mormon 3:13 / delivered @ Mormon 3:15
+H04,1830,Mosiah 12,154,Mosiah 12:16,Mosiah 12:20,639,written @ Mosiah 12:20 / hands @ Mosiah 12:16 / deliver @ Mosiah 12:16
+H04,1830,2 Nephi 4,188,2 Nephi 4:25,2 Nephi 4:31,867,write @ 2 Nephi 4:25 / hands @ 2 Nephi 4:31 / deliver @ 2 Nephi 4:31
+H04,1830,Alma 45,196,Alma 45:1,Alma 45:9,19,write @ Alma 45:9 / hands @ Alma 45:1 / delivered @ Alma 45:1
+H04,1830,3 Nephi 20,207,3 Nephi 20:11,3 Nephi 20:17,291,written @ 3 Nephi 20:11 / hand @ 3 Nephi 20:17 / deliver @ 3 Nephi 20:16
+H04,1830,Mosiah 2,241,Mosiah 2:4,Mosiah 2:8,129,written @ Mosiah 2:8 / hands @ Mosiah 2:4 / delivered @ Mosiah 2:4
+H04,1830,Mosiah 13,256,Mosiah 13:3,Mosiah 13:11,81,written @ Mosiah 13:11 / hands @ Mosiah 13:5 / deliver @ Mosiah 13:3
+H04,1830,Mosiah 17,270,Mosiah 17:4,Mosiah 17:12,150,write @ Mosiah 17:4 / hands @ Mosiah 17:9 / delivered @ Mosiah 17:12
+H04,1830,2 Nephi 3,282,2 Nephi 3:10,2 Nephi 3:15,424,written @ 2 Nephi 3:12 / hand @ 2 Nephi 3:15 / deliver @ 2 Nephi 3:10
+H04,1830,Mosiah 1,306,Mosiah 1:8,Mosiah 1:14,451,written @ Mosiah 1:8 / hands @ Mosiah 1:14 / deliver @ Mosiah 1:13
+H04,1830,Mormon 5,515,Mormon 5:12,Mormon 5:24,559,written @ Mormon 5:12 / hands @ Mormon 5:23 / deliver @ Mormon 5:24
+H04,1830,2 Nephi 6,528,2 Nephi 6:6,2 Nephi 6:16,282,written @ 2 Nephi 6:12 / hand @ 2 Nephi 6:6 / delivered @ 2 Nephi 6:16
+H04,1830,Mosiah 29,555,Mosiah 29:20,Mosiah 29:33,744,write @ Mosiah 29:33 / hand @ Mosiah 29:25 / deliver @ Mosiah 29:20
+H04,1830,Alma 10,576,Alma 10:2,Alma 10:13,60,written @ Alma 10:2 / hand @ Alma 10:4 / deliver @ Alma 10:13
+H04,1830,Alma 9,579,Alma 9:22,Alma 9:34,926,written @ Alma 9:34 / hands @ Alma 9:32 / delivered @ Alma 9:22
+H04,1830,Mosiah 26,592,Mosiah 26:12,Mosiah 26:33,378,wrote @ Mosiah 26:33 / hand @ Mosiah 26:24 / deliver @ Mosiah 26:12
+H04,1830,Alma 44,593,Alma 44:11,Alma 44:24,654,wrote @ Alma 44:24 / hands @ Alma 44:11 / deliver @ Alma 44:14
+H04,1830,Jacob 4,612,Jacob 4:4,Jacob 4:14,156,written @ Jacob 4:4 / hand @ Jacob 4:10 / delivered @ Jacob 4:14
+H04,1830,Alma 37,698,Alma 37:4,Alma 37:20,129,written @ Alma 37:20 / hand @ Alma 37:4 / delivered @ Alma 37:15
+H04,1830,Alma 46,748,Alma 46:19,Alma 46:33,738,wrote @ Alma 46:19 / hand @ Alma 46:24 / delivered @ Alma 46:33
+H04,1830,1 Nephi 17,791,1 Nephi 17:6,1 Nephi 17:23,255,write @ 1 Nephi 17:6 / hands @ 1 Nephi 17:23 / deliver @ 1 Nephi 17:14
+H04,1830,1 Nephi 13,875,1 Nephi 13:19,1 Nephi 13:35,559,write @ 1 Nephi 13:35 / hand @ 1 Nephi 13:34 / delivered @ 1 Nephi 13:19
+H04,1830,Alma 30,911,Alma 30:29,Alma 30:51,1266,wrote @ Alma 30:51 / hand @ Alma 30:51 / delivered @ Alma 30:29
+H04,1830,Alma 60,955,Alma 60:1,Alma 60:20,25,wrote @ Alma 60:1 / hands @ Alma 60:20 / delivered @ Alma 60:20
+H04,1830,Helaman 5,983,Helaman 5:1,Helaman 5:23,12,written @ Helaman 5:13 / hands @ Helaman 5:23 / delivered @ Helaman 5:1
+H04,1830,Alma 56,1682,Alma 56:2,Alma 56:47,52,wrote @ Alma 56:2 / hands @ Alma 56:39 / deliver @ Alma 56:47
+H04,1830,Alma 5,2097,Alma 5:11,Alma 5:58,467,written @ Alma 5:58 / hand @ Alma 5:50 / delivered @ Alma 5:11
+H04,modern,Jarom 1,9,Jarom 1:14,Jarom 1:15,709,written @ Jarom 1:14 / hands @ Jarom 1:15 / deliver @ Jarom 1:15
+H04,modern,Omni 1,11,Omni 1:9,Omni 1:9,346,wrote @ Omni 1:9 / hand @ Omni 1:9 / delivered @ Omni 1:9
+H04,modern,Mosiah 28,27,Mosiah 28:11,Mosiah 28:11,449,written @ Mosiah 28:11 / hand @ Mosiah 28:11 / delivered @ Mosiah 28:11
+H04,modern,Words of Mormon 1,36,Words of Mormon 1:2,Words of Mormon 1:2,49,write @ Words of Mormon 1:2 / hands @ Words of Mormon 1:2 / deliver @ Words of Mormon 1:2
+H04,modern,3 Nephi 3,80,3 Nephi 3:8,3 Nephi 3:10,412,write @ 3 Nephi 3:10 / hand @ 3 Nephi 3:8 / deliver @ 3 Nephi 3:10
+H04,modern,Moroni 9,94,Moroni 9:24,Moroni 9:26,900,written @ Moroni 9:25 / hand @ Moroni 9:26 / deliver @ Moroni 9:24
+H04,modern,Mormon 3,152,Mormon 3:13,Mormon 3:17,532,write @ Mormon 3:17 / hands @ Mormon 3:13 / delivered @ Mormon 3:15
+H04,modern,Mosiah 12,154,Mosiah 12:16,Mosiah 12:20,638,written @ Mosiah 12:20 / hands @ Mosiah 12:16 / deliver @ Mosiah 12:16
+H04,modern,2 Nephi 4,188,2 Nephi 4:25,2 Nephi 4:31,860,write @ 2 Nephi 4:25 / hands @ 2 Nephi 4:31 / deliver @ 2 Nephi 4:31
+H04,modern,Alma 45,196,Alma 45:1,Alma 45:9,19,write @ Alma 45:9 / hands @ Alma 45:1 / delivered @ Alma 45:1
+H04,modern,3 Nephi 20,206,3 Nephi 20:11,3 Nephi 20:17,291,written @ 3 Nephi 20:11 / hand @ 3 Nephi 20:17 / deliver @ 3 Nephi 20:16
+H04,modern,Mosiah 2,241,Mosiah 2:4,Mosiah 2:8,129,written @ Mosiah 2:8 / hands @ Mosiah 2:4 / delivered @ Mosiah 2:4
+H04,modern,Mosiah 13,256,Mosiah 13:3,Mosiah 13:11,81,written @ Mosiah 13:11 / hands @ Mosiah 13:5 / deliver @ Mosiah 13:3
+H04,modern,Mosiah 17,270,Mosiah 17:4,Mosiah 17:12,150,write @ Mosiah 17:4 / hands @ Mosiah 17:9 / delivered @ Mosiah 17:12
+H04,modern,2 Nephi 3,281,2 Nephi 3:10,2 Nephi 3:15,424,written @ 2 Nephi 3:12 / hand @ 2 Nephi 3:15 / deliver @ 2 Nephi 3:10
+H04,modern,Mosiah 1,306,Mosiah 1:8,Mosiah 1:14,451,written @ Mosiah 1:8 / hands @ Mosiah 1:14 / deliver @ Mosiah 1:13
+H04,modern,Mormon 5,512,Mormon 5:12,Mormon 5:24,556,written @ Mormon 5:12 / hands @ Mormon 5:23 / deliver @ Mormon 5:24
+H04,modern,2 Nephi 6,525,2 Nephi 6:6,2 Nephi 6:16,278,written @ 2 Nephi 6:12 / hand @ 2 Nephi 6:6 / delivered @ 2 Nephi 6:16
+H04,modern,Mosiah 29,554,Mosiah 29:20,Mosiah 29:33,743,write @ Mosiah 29:33 / hand @ Mosiah 29:25 / deliver @ Mosiah 29:20
+H04,modern,Alma 10,574,Alma 10:2,Alma 10:13,60,written @ Alma 10:2 / hand @ Alma 10:4 / deliver @ Alma 10:13
+H04,modern,Alma 9,576,Alma 9:22,Alma 9:34,924,written @ Alma 9:34 / hands @ Alma 9:32 / delivered @ Alma 9:22
+H04,modern,Alma 44,585,Alma 44:11,Alma 44:24,653,written @ Alma 44:24 / hands @ Alma 44:11 / deliver @ Alma 44:14
+H04,modern,Mosiah 26,591,Mosiah 26:12,Mosiah 26:33,378,wrote @ Mosiah 26:33 / hand @ Mosiah 26:24 / deliver @ Mosiah 26:12
+H04,modern,Jacob 4,612,Jacob 4:4,Jacob 4:14,155,written @ Jacob 4:4 / hand @ Jacob 4:10 / delivered @ Jacob 4:14
+H04,modern,Alma 37,698,Alma 37:4,Alma 37:20,127,written @ Alma 37:20 / hand @ Alma 37:4 / delivered @ Alma 37:15
+H04,modern,Alma 46,753,Alma 46:19,Alma 46:33,729,written @ Alma 46:19 / hand @ Alma 46:24 / delivered @ Alma 46:33
+H04,modern,1 Nephi 17,789,1 Nephi 17:6,1 Nephi 17:23,255,write @ 1 Nephi 17:6 / hands @ 1 Nephi 17:23 / deliver @ 1 Nephi 17:14
+H04,modern,1 Nephi 13,859,1 Nephi 13:19,1 Nephi 13:35,558,write @ 1 Nephi 13:35 / hand @ 1 Nephi 13:34 / delivered @ 1 Nephi 13:19
+H04,modern,Alma 30,908,Alma 30:29,Alma 30:51,1261,wrote @ Alma 30:51 / hand @ Alma 30:51 / delivered @ Alma 30:29
+H04,modern,Alma 60,955,Alma 60:1,Alma 60:20,25,wrote @ Alma 60:1 / hands @ Alma 60:20 / delivered @ Alma 60:20
+H04,modern,Helaman 5,981,Helaman 5:1,Helaman 5:23,12,written @ Helaman 5:13 / hands @ Helaman 5:23 / delivered @ Helaman 5:1
+H04,modern,Alma 56,1675,Alma 56:2,Alma 56:47,52,wrote @ Alma 56:2 / hands @ Alma 56:39 / deliver @ Alma 56:47
+H04,modern,Alma 5,2089,Alma 5:11,Alma 5:58,467,written @ Alma 5:58 / hand @ Alma 5:50 / delivered @ Alma 5:11
+H04,kjv,2 Chronicles 32,23,2 Chronicles 32:15,2 Chronicles 32:17,488,wrote @ 2 Chronicles 32:17 / hand @ 2 Chronicles 32:15 / deliver @ 2 Chronicles 32:15
+H04,kjv,2 Kings 17,53,2 Kings 17:37,2 Kings 17:39,1150,wrote @ 2 Kings 17:37 / hand @ 2 Kings 17:39 / deliver @ 2 Kings 17:39
+H04,kjv,Luke 1,55,Luke 1:1,Luke 1:3,6,write @ Luke 1:3 / hand @ Luke 1:1 / delivered @ Luke 1:2
+H04,kjv,Romans 8,93,Romans 8:32,Romans 8:36,731,written @ Romans 8:36 / hand @ Romans 8:34 / delivered @ Romans 8:32
+H04,kjv,2 Chronicles 16,95,2 Chronicles 16:8,2 Chronicles 16:11,275,written @ 2 Chronicles 16:11 / hand @ 2 Chronicles 16:8 / delivered @ 2 Chronicles 16:8
+H04,kjv,Luke 20,96,Luke 20:17,Luke 20:20,366,written @ Luke 20:17 / hands @ Luke 20:19 / deliver @ Luke 20:20
+H04,kjv,Ezra 8,99,Ezra 8:31,Ezra 8:34,806,written @ Ezra 8:34 / hand @ Ezra 8:33 / delivered @ Ezra 8:31
+H04,kjv,Luke 4,100,Luke 4:6,Luke 4:11,131,written @ Luke 4:10 / hands @ Luke 4:11 / delivered @ Luke 4:6
+H04,kjv,Matthew 27,111,Matthew 27:37,Matthew 27:43,765,written @ Matthew 27:37 / hand @ Matthew 27:38 / deliver @ Matthew 27:43
+H04,kjv,2 Kings 21,113,2 Kings 21:14,2 Kings 21:17,415,written @ 2 Kings 21:17 / hand @ 2 Kings 21:14 / deliver @ 2 Kings 21:14
+H04,kjv,2 Chronicles 24,131,2 Chronicles 24:24,2 Chronicles 24:27,791,written @ 2 Chronicles 24:27 / hand @ 2 Chronicles 24:24 / delivered @ 2 Chronicles 24:24
+H04,kjv,2 Chronicles 13,135,2 Chronicles 13:16,2 Chronicles 13:22,502,written @ 2 Chronicles 13:22 / hand @ 2 Chronicles 13:16 / delivered @ 2 Chronicles 13:16
+H04,kjv,2 Kings 12,138,2 Kings 12:15,2 Kings 12:19,484,written @ 2 Kings 12:19 / hand @ 2 Kings 12:15 / delivered @ 2 Kings 12:15
+H04,kjv,2 Chronicles 34,147,2 Chronicles 34:17,2 Chronicles 34:21,592,written @ 2 Chronicles 34:21 / hand @ 2 Chronicles 34:17 / delivered @ 2 Chronicles 34:17
+H04,kjv,Joshua 10,152,Joshua 10:13,Joshua 10:19,453,written @ Joshua 10:13 / hand @ Joshua 10:19 / delivered @ Joshua 10:19
+H04,kjv,2 Kings 22,154,2 Kings 22:9,2 Kings 22:13,291,written @ 2 Kings 22:13 / hand @ 2 Kings 22:9 / delivered @ 2 Kings 22:10
+H04,kjv,Ezra 5,161,Ezra 5:10,Ezra 5:14,292,write @ Ezra 5:10 / hand @ Ezra 5:12 / delivered @ Ezra 5:14
+H04,kjv,2 Kings 13,162,2 Kings 13:3,2 Kings 13:8,75,written @ 2 Kings 13:8 / hand @ 2 Kings 13:5 / delivered @ 2 Kings 13:3
+H04,kjv,Deuteronomy 5,163,Deuteronomy 5:15,Deuteronomy 5:22,380,wrote @ Deuteronomy 5:22 / hand @ Deuteronomy 5:15 / delivered @ Deuteronomy 5:22
+H04,kjv,Daniel 12,177,Daniel 12:1,Daniel 12:7,49,written @ Daniel 12:1 / hand @ Daniel 12:7 / delivered @ Daniel 12:1
+H04,kjv,Mark 7,178,Mark 7:5,Mark 7:13,120,written @ Mark 7:6 / hands @ Mark 7:5 / delivered @ Mark 7:13
+H04,kjv,Matthew 26,182,Matthew 26:15,Matthew 26:24,270,written @ Matthew 26:24 / hand @ Matthew 26:23 / deliver @ Matthew 26:15
+H04,kjv,2 Chronicles 25,187,2 Chronicles 25:20,2 Chronicles 25:26,726,written @ 2 Chronicles 25:26 / hand @ 2 Chronicles 25:20 / deliver @ 2 Chronicles 25:20
+H04,kjv,Deuteronomy 9,197,Deuteronomy 9:10,Deuteronomy 9:15,346,written @ Deuteronomy 9:10 / hands @ Deuteronomy 9:15 / delivered @ Deuteronomy 9:10
+H04,kjv,1 Kings 15,201,1 Kings 15:18,1 Kings 15:23,432,written @ 1 Kings 15:23 / hand @ 1 Kings 15:18 / delivered @ 1 Kings 15:18
+H04,kjv,Esther 6,215,Esther 6:2,Esther 6:9,31,written @ Esther 6:2 / hand @ Esther 6:2 / delivered @ Esther 6:9
+H04,kjv,Mark 15,218,Mark 15:15,Mark 15:27,256,written @ Mark 15:26 / hand @ Mark 15:27 / delivered @ Mark 15:15
+H04,kjv,1 Samuel 10,228,1 Samuel 10:18,1 Samuel 10:25,569,wrote @ 1 Samuel 10:25 / hand @ 1 Samuel 10:18 / delivered @ 1 Samuel 10:18
+H04,kjv,Acts 7,238,Acts 7:34,Acts 7:42,780,written @ Acts 7:42 / hands @ Acts 7:41 / deliver @ Acts 7:34
+H04,kjv,Luke 23,267,Luke 23:25,Luke 23:38,486,written @ Luke 23:38 / hand @ Luke 23:33 / delivered @ Luke 23:25
+H04,kjv,Revelation 20,282,Revelation 20:4,Revelation 20:13,144,written @ Revelation 20:12 / hands @ Revelation 20:4 / delivered @ Revelation 20:13
+H04,kjv,Deuteronomy 24,292,Deuteronomy 24:3,Deuteronomy 24:13,79,write @ Deuteronomy 24:3 / hand @ Deuteronomy 24:3 / deliver @ Deuteronomy 24:13
+H04,kjv,2 Thessalonians 3,310,2 Thessalonians 3:2,2 Thessalonians 3:17,29,write @ 2 Thessalonians 3:17 / hand @ 2 Thessalonians 3:17 / delivered @ 2 Thessalonians 3:2
+H04,kjv,Acts 21,330,Acts 21:11,Acts 21:25,290,written @ Acts 21:25 / hands @ Acts 21:11 / deliver @ Acts 21:11
+H04,kjv,Nehemiah 9,347,Nehemiah 9:28,Nehemiah 9:38,971,write @ Nehemiah 9:38 / hand @ Nehemiah 9:30 / deliver @ Nehemiah 9:28
+H04,kjv,Acts 23,348,Acts 23:19,Acts 23:33,521,wrote @ Acts 23:25 / hand @ Acts 23:19 / delivered @ Acts 23:33
+H04,kjv,2 Chronicles 23,359,2 Chronicles 23:9,2 Chronicles 23:18,317,written @ 2 Chronicles 23:18 / hand @ 2 Chronicles 23:18 / delivered @ 2 Chronicles 23:9
+H04,kjv,John 19,375,John 19:3,John 19:19,43,wrote @ John 19:19 / hands @ John 19:3 / delivered @ John 19:16
+H04,kjv,Mark 9,389,Mark 9:13,Mark 9:31,308,written @ Mark 9:13 / hand @ Mark 9:27 / delivered @ Mark 9:31
+H04,kjv,Habakkuk 2,390,Habakkuk 2:2,Habakkuk 2:16,39,write @ Habakkuk 2:2 / hand @ Habakkuk 2:16 / delivered @ Habakkuk 2:9
+H04,kjv,Joshua 24,432,Joshua 24:11,Joshua 24:26,358,wrote @ Joshua 24:26 / hand @ Joshua 24:11 / delivered @ Joshua 24:11
+H04,kjv,Ezekiel 13,440,Ezekiel 13:9,Ezekiel 13:21,210,written @ Ezekiel 13:9 / hand @ Ezekiel 13:21 / deliver @ Ezekiel 13:21
+H04,kjv,2 Kings 20,465,2 Kings 20:6,2 Kings 20:20,172,written @ 2 Kings 20:20 / hand @ 2 Kings 20:6 / deliver @ 2 Kings 20:6
+H04,kjv,Luke 24,497,Luke 24:20,Luke 24:44,394,written @ Luke 24:44 / hands @ Luke 24:40 / delivered @ Luke 24:20
+H04,kjv,2 Chronicles 28,554,2 Chronicles 28:9,2 Chronicles 28:26,298,written @ 2 Chronicles 28:26 / hand @ 2 Chronicles 28:9 / deliver @ 2 Chronicles 28:11
+H04,kjv,1 Chronicles 16,584,1 Chronicles 16:7,1 Chronicles 16:40,184,written @ 1 Chronicles 16:40 / hand @ 1 Chronicles 16:7 / deliver @ 1 Chronicles 16:35
+H04,kjv,Mark 10,627,Mark 10:5,Mark 10:33,99,wrote @ Mark 10:5 / hands @ Mark 10:16 / delivered @ Mark 10:33
+H04,kjv,1 Kings 22,713,1 Kings 22:15,1 Kings 22:39,452,written @ 1 Kings 22:39 / hand @ 1 Kings 22:34 / deliver @ 1 Kings 22:15
+H04,kjv,Jeremiah 22,745,Jeremiah 22:3,Jeremiah 22:30,61,write @ Jeremiah 22:30 / hand @ Jeremiah 22:25 / deliver @ Jeremiah 22:3
+H04,kjv,Deuteronomy 31,760,Deuteronomy 31:9,Deuteronomy 31:29,260,wrote @ Deuteronomy 31:22 / hands @ Deuteronomy 31:29 / delivered @ Deuteronomy 31:9
+H04,kjv,Joshua 8,786,Joshua 8:7,Joshua 8:31,237,written @ Joshua 8:31 / hand @ Joshua 8:26 / deliver @ Joshua 8:7
+H04,kjv,Jeremiah 51,992,Jeremiah 51:25,Jeremiah 51:60,728,wrote @ Jeremiah 51:60 / hand @ Jeremiah 51:25 / deliver @ Jeremiah 51:45
+H05,1830,Mosiah 22,18,Mosiah 22:10,Mosiah 22:10,385,tribute @ Mosiah 22:10 / wine @ Mosiah 22:10 / king @ Mosiah 22:10
+H05,1830,Mosiah 11,386,Mosiah 11:6,Mosiah 11:15,238,taxes @ Mosiah 11:6 / vineyards @ Mosiah 11:15 / king @ Mosiah 11:8
+H05,modern,Mosiah 22,18,Mosiah 22:10,Mosiah 22:10,379,tribute @ Mosiah 22:10 / wine @ Mosiah 22:10 / king @ Mosiah 22:10
+H05,modern,Mosiah 11,386,Mosiah 11:6,Mosiah 11:15,238,taxes @ Mosiah 11:6 / vineyards @ Mosiah 11:15 / king @ Mosiah 11:8
+H05,kjv,Nehemiah 5,10,Nehemiah 5:4,Nehemiah 5:4,78,tribute @ Nehemiah 5:4 / vineyards @ Nehemiah 5:4 / king @ Nehemiah 5:4
+H05,kjv,Ezra 6,48,Ezra 6:8,Ezra 6:9,261,tribute @ Ezra 6:8 / wine @ Ezra 6:9 / king @ Ezra 6:8
+H05,kjv,Ezra 7,81,Ezra 7:22,Ezra 7:24,615,tribute @ Ezra 7:24 / wine @ Ezra 7:22 / king @ Ezra 7:23
+H06,1830,Alma 14,12,Alma 14:8,Alma 14:8,433,records @ Alma 14:8 / fire @ Alma 14:8 / scriptures @ Alma 14:8
+H06,1830,Mormon 8,227,Mormon 8:14,Mormon 8:20,520,record @ Mormon 8:14 / fire @ Mormon 8:17 / scripture @ Mormon 8:20
+H06,1830,Ether 12,246,Ether 12:11,Ether 12:20,369,record @ Ether 12:20 / fire @ Ether 12:14 / law @ Ether 12:11
+H06,1830,Mosiah 2,293,Mosiah 2:33,Mosiah 2:38,1665,records @ Mosiah 2:34 / fire @ Mosiah 2:38 / law @ Mosiah 2:33
+H06,1830,4 Nephi 1,424,4 Nephi 1:7,4 Nephi 1:19,320,record @ 4 Nephi 1:19 / burned @ 4 Nephi 1:7 / law @ 4 Nephi 1:12
+H06,1830,1 Nephi 19,495,1 Nephi 19:11,1 Nephi 19:23,712,book @ 1 Nephi 19:23 / fire @ 1 Nephi 19:11 / scriptures @ 1 Nephi 19:23
+H06,1830,Mosiah 12,668,Mosiah 12:8,Mosiah 12:28,340,record @ Mosiah 12:8 / fire @ Mosiah 12:10 / law @ Mosiah 12:28
+H06,1830,2 Nephi 26,769,2 Nephi 26:1,2 Nephi 26:17,34,book @ 2 Nephi 26:17 / fire @ 2 Nephi 26:6 / law @ 2 Nephi 26:1
+H06,1830,3 Nephi 27,771,3 Nephi 27:5,3 Nephi 27:25,153,books @ 3 Nephi 27:25 / fire @ 3 Nephi 27:17 / scriptures @ 3 Nephi 27:5
+H06,1830,Mormon 9,1144,Mormon 9:5,Mormon 9:32,210,record @ Mormon 9:32 / fire @ Mormon 9:5 / scriptures @ Mormon 9:8
+H06,modern,Alma 14,12,Alma 14:8,Alma 14:8,417,records @ Alma 14:8 / fire @ Alma 14:8 / scriptures @ Alma 14:8
+H06,modern,Mormon 8,227,Mormon 8:14,Mormon 8:20,520,record @ Mormon 8:14 / fire @ Mormon 8:17 / scripture @ Mormon 8:20
+H06,modern,Ether 12,246,Ether 12:11,Ether 12:20,368,record @ Ether 12:20 / fire @ Ether 12:14 / law @ Ether 12:11
+H06,modern,Mosiah 2,293,Mosiah 2:33,Mosiah 2:38,1659,records @ Mosiah 2:34 / fire @ Mosiah 2:38 / law @ Mosiah 2:33
+H06,modern,4 Nephi 1,422,4 Nephi 1:7,4 Nephi 1:19,319,record @ 4 Nephi 1:19 / burned @ 4 Nephi 1:7 / law @ 4 Nephi 1:12
+H06,modern,1 Nephi 19,498,1 Nephi 19:11,1 Nephi 19:23,707,books @ 1 Nephi 19:23 / fire @ 1 Nephi 19:11 / scriptures @ 1 Nephi 19:23
+H06,modern,Mosiah 12,669,Mosiah 12:8,Mosiah 12:28,339,record @ Mosiah 12:8 / fire @ Mosiah 12:10 / law @ Mosiah 12:28
+H06,modern,2 Nephi 26,764,2 Nephi 26:1,2 Nephi 26:17,33,book @ 2 Nephi 26:17 / fire @ 2 Nephi 26:6 / law @ 2 Nephi 26:1
+H06,modern,3 Nephi 27,771,3 Nephi 27:5,3 Nephi 27:25,153,books @ 3 Nephi 27:25 / fire @ 3 Nephi 27:17 / scriptures @ 3 Nephi 27:5
+H06,modern,Mormon 9,1140,Mormon 9:5,Mormon 9:32,209,record @ Mormon 9:32 / fire @ Mormon 9:5 / scriptures @ Mormon 9:8
+H06,kjv,Joshua 8,25,Joshua 8:31,Joshua 8:31,1025,book @ Joshua 8:31 / burnt @ Joshua 8:31 / law @ Joshua 8:31
+H06,kjv,Psalms 40,38,Psalms 40:6,Psalms 40:8,147,book @ Psalms 40:7 / burnt @ Psalms 40:6 / law @ Psalms 40:8
+H06,kjv,Hebrews 10,39,Hebrews 10:7,Hebrews 10:8,136,book @ Hebrews 10:7 / burnt @ Hebrews 10:8 / law @ Hebrews 10:8
+H06,kjv,2 Kings 14,54,2 Kings 14:4,2 Kings 14:6,95,book @ 2 Kings 14:6 / burnt @ 2 Kings 14:4 / law @ 2 Kings 14:6
+H06,kjv,2 Kings 23,130,2 Kings 23:20,2 Kings 23:24,888,book @ 2 Kings 23:21 / burned @ 2 Kings 23:20 / law @ 2 Kings 23:24
+H06,kjv,Isaiah 30,165,Isaiah 30:8,Isaiah 30:14,212,book @ Isaiah 30:8 / fire @ Isaiah 30:14 / law @ Isaiah 30:9
+H06,kjv,Exodus 24,194,Exodus 24:5,Exodus 24:12,133,book @ Exodus 24:7 / burnt @ Exodus 24:5 / law @ Exodus 24:12
+H06,kjv,2 Kings 22,204,2 Kings 22:11,2 Kings 22:17,348,book @ 2 Kings 22:16 / burned @ 2 Kings 22:17 / law @ 2 Kings 22:11
+H06,kjv,2 Chronicles 34,208,2 Chronicles 34:19,2 Chronicles 34:25,644,book @ 2 Chronicles 34:24 / burned @ 2 Chronicles 34:25 / law @ 2 Chronicles 34:19
+H06,kjv,2 Kings 10,224,2 Kings 10:26,2 Kings 10:34,946,book @ 2 Kings 10:34 / burned @ 2 Kings 10:26 / law @ 2 Kings 10:31
+H06,kjv,Mark 12,257,Mark 12:24,Mark 12:33,553,book @ Mark 12:26 / burnt @ Mark 12:33 / scriptures @ Mark 12:24
+H06,kjv,1 Chronicles 16,288,1 Chronicles 16:2,1 Chronicles 16:17,42,record @ 1 Chronicles 16:4 / burnt @ 1 Chronicles 16:2 / law @ 1 Chronicles 16:17
+H06,kjv,Nehemiah 9,335,Nehemiah 9:3,Nehemiah 9:12,58,book @ Nehemiah 9:3 / fire @ Nehemiah 9:12 / law @ Nehemiah 9:3
+H06,kjv,2 Chronicles 35,366,2 Chronicles 35:16,2 Chronicles 35:27,530,book @ 2 Chronicles 35:27 / burnt @ 2 Chronicles 35:16 / law @ 2 Chronicles 35:26
+H06,kjv,2 Kings 21,385,2 Kings 21:6,2 Kings 21:17,146,book @ 2 Kings 21:17 / fire @ 2 Kings 21:6 / law @ 2 Kings 21:8
+H06,kjv,2 Chronicles 25,404,2 Chronicles 25:4,2 Chronicles 25:14,87,book @ 2 Chronicles 25:4 / burned @ 2 Chronicles 25:14 / law @ 2 Chronicles 25:4
+H06,kjv,2 Kings 8,450,2 Kings 8:12,2 Kings 8:27,425,book @ 2 Kings 8:23 / fire @ 2 Kings 8:12 / law @ 2 Kings 8:27
+H06,kjv,2 Chronicles 33,457,2 Chronicles 33:6,2 Chronicles 33:18,135,book @ 2 Chronicles 33:18 / fire @ 2 Chronicles 33:6 / law @ 2 Chronicles 33:8
+H06,kjv,Jeremiah 32,489,Jeremiah 32:12,Jeremiah 32:29,386,book @ Jeremiah 32:12 / fire @ Jeremiah 32:29 / law @ Jeremiah 32:23
+H06,kjv,Acts 19,492,Acts 19:19,Acts 19:38,420,books @ Acts 19:19 / burned @ Acts 19:19 / law @ Acts 19:38
+H06,kjv,Acts 7,597,Acts 7:30,Acts 7:53,674,book @ Acts 7:42 / fire @ Acts 7:30 / law @ Acts 7:53
+H07,1830,3 Nephi 6,71,3 Nephi 6:8,3 Nephi 6:11,293,city @ 3 Nephi 6:8 / riches @ 3 Nephi 6:10 / merchants @ 3 Nephi 6:11
+H07,modern,3 Nephi 6,71,3 Nephi 6:8,3 Nephi 6:11,293,city @ 3 Nephi 6:8 / riches @ 3 Nephi 6:10 / merchants @ 3 Nephi 6:11
+H07,kjv,Revelation 18,30,Revelation 18:15,Revelation 18:16,426,city @ Revelation 18:16 / rich @ Revelation 18:15 / merchants @ Revelation 18:15
+H07,kjv,Ezekiel 27,101,Ezekiel 27:32,Ezekiel 27:36,788,city @ Ezekiel 27:32 / riches @ Ezekiel 27:33 / merchants @ Ezekiel 27:36
+H07,kjv,1 Kings 10,127,1 Kings 10:23,1 Kings 10:28,662,cities @ 1 Kings 10:26 / riches @ 1 Kings 10:23 / merchants @ 1 Kings 10:28
+H07,kjv,2 Chronicles 1,130,2 Chronicles 1:12,2 Chronicles 1:16,347,cities @ 2 Chronicles 1:14 / riches @ 2 Chronicles 1:12 / merchants @ 2 Chronicles 1:16
+H07,kjv,2 Chronicles 9,305,2 Chronicles 9:14,2 Chronicles 9:25,431,cities @ 2 Chronicles 9:25 / riches @ 2 Chronicles 9:22 / merchants @ 2 Chronicles 9:14
+H07,kjv,Luke 7,332,Luke 7:22,Luke 7:37,547,city @ Luke 7:37 / poor @ Luke 7:22 / lawyers @ Luke 7:30
+H07,kjv,Genesis 41,387,Genesis 41:19,Genesis 41:35,447,cities @ Genesis 41:35 / poor @ Genesis 41:19 / officers @ Genesis 41:34
+H07,kjv,Luke 14,455,Luke 14:3,Luke 14:21,47,city @ Luke 14:21 / poor @ Luke 14:13 / lawyers @ Luke 14:3
+H07,kjv,Esther 9,598,Esther 9:2,Esther 9:22,71,cities @ Esther 9:2 / poor @ Esther 9:22 / officers @ Esther 9:3
+H07,kjv,2 Chronicles 18,759,2 Chronicles 18:1,2 Chronicles 18:25,3,city @ 2 Chronicles 18:25 / riches @ 2 Chronicles 18:1 / officers @ 2 Chronicles 18:8
+H08,1830,3 Nephi 4,12,3 Nephi 4:3,3 Nephi 4:3,145,desolate @ 3 Nephi 4:3 / food @ 3 Nephi 4:3 / gathered @ 3 Nephi 4:3
+H08,modern,3 Nephi 4,12,3 Nephi 4:3,3 Nephi 4:3,144,desolate @ 3 Nephi 4:3 / food @ 3 Nephi 4:3 / gathered @ 3 Nephi 4:3
+H08,kjv,Job 38,288,Job 38:23,Job 38:41,358,desolate @ Job 38:27 / food @ Job 38:41 / reserved @ Job 38:23
+H08,kjv,Genesis 47,386,Genesis 47:14,Genesis 47:24,365,desolate @ Genesis 47:19 / food @ Genesis 47:24 / gathered @ Genesis 47:14
+H08,kjv,Luke 13,413,Luke 13:19,Luke 13:35,424,desolate @ Luke 13:35 / grain @ Luke 13:19 / gathered @ Luke 13:34
+H09,1830,Helaman 6,188,Helaman 6:8,Helaman 6:13,324,sell @ Helaman 6:8 / grain @ Helaman 6:12 / women @ Helaman 6:13
+H09,1830,Mosiah 24,625,Mosiah 24:7,Mosiah 24:22,230,trade @ Mosiah 24:7 / grain @ Mosiah 24:18 / women @ Mosiah 24:22
+H09,modern,Helaman 6,188,Helaman 6:8,Helaman 6:13,323,sell @ Helaman 6:8 / grain @ Helaman 6:12 / women @ Helaman 6:13
+H09,modern,Mosiah 24,610,Mosiah 24:7,Mosiah 24:22,229,trade @ Mosiah 24:7 / grain @ Mosiah 24:18 / women @ Mosiah 24:22
+H09,kjv,Luke 22,544,Luke 22:31,Luke 22:57,585,buy @ Luke 22:36 / wheat @ Luke 22:31 / woman @ Luke 22:57
+H09,kjv,Deuteronomy 28,652,Deuteronomy 28:51,Deuteronomy 28:68,1422,buy @ Deuteronomy 28:68 / corn @ Deuteronomy 28:51 / woman @ Deuteronomy 28:56
+H09,kjv,2 Kings 4,1083,2 Kings 4:7,2 Kings 4:42,212,sell @ 2 Kings 4:7 / barley @ 2 Kings 4:42 / woman @ 2 Kings 4:17
+H10,1830,Alma 1,57,Alma 1:26,Alma 1:27,1118,teacher @ Alma 1:26 / labor @ Alma 1:26 / apparel @ Alma 1:27
+H10,1830,Alma 32,167,Alma 32:2,Alma 32:5,48,priests @ Alma 32:5 / labor @ Alma 32:2 / apparel @ Alma 32:2
+H10,1830,Mormon 8,667,Mormon 8:21,Mormon 8:36,808,teachers @ Mormon 8:28 / work @ Mormon 8:21 / apparel @ Mormon 8:36
+H10,1830,4 Nephi 1,1091,4 Nephi 1:5,4 Nephi 1:34,229,priests @ 4 Nephi 1:34 / work @ 4 Nephi 1:5 / apparel @ 4 Nephi 1:24
+H10,modern,Alma 1,57,Alma 1:26,Alma 1:27,1115,teacher @ Alma 1:26 / labor @ Alma 1:26 / apparel @ Alma 1:27
+H10,modern,Alma 32,166,Alma 32:2,Alma 32:5,48,priests @ Alma 32:5 / labor @ Alma 32:2 / apparel @ Alma 32:2
+H10,modern,Mormon 8,665,Mormon 8:21,Mormon 8:36,808,teachers @ Mormon 8:28 / work @ Mormon 8:21 / apparel @ Mormon 8:36
+H10,modern,4 Nephi 1,1089,4 Nephi 1:5,4 Nephi 1:34,229,priests @ 4 Nephi 1:34 / work @ 4 Nephi 1:5 / apparel @ 4 Nephi 1:24
+H10,kjv,Exodus 28,39,Exodus 28:4,Exodus 28:6,143,priest @ Exodus 28:4 / work @ Exodus 28:6 / linen @ Exodus 28:6
+H10,kjv,Leviticus 13,56,Leviticus 13:51,Leviticus 13:53,1551,priest @ Leviticus 13:53 / work @ Leviticus 13:51 / linen @ Leviticus 13:52
+H10,kjv,Exodus 38,65,Exodus 38:21,Exodus 38:24,528,priest @ Exodus 38:21 / work @ Exodus 38:24 / linen @ Exodus 38:23
+H10,kjv,Ezra 3,67,Ezra 3:8,Ezra 3:10,324,priests @ Ezra 3:10 / work @ Ezra 3:8 / apparel @ Ezra 3:10
+H10,kjv,Leviticus 16,99,Leviticus 16:29,Leviticus 16:32,980,priest @ Leviticus 16:32 / work @ Leviticus 16:29 / linen @ Leviticus 16:32
+H10,kjv,Exodus 35,116,Exodus 35:19,Exodus 35:23,372,priest @ Exodus 35:19 / work @ Exodus 35:21 / linen @ Exodus 35:23
+H10,kjv,Exodus 39,286,Exodus 39:29,Exodus 39:41,688,priest @ Exodus 39:41 / work @ Exodus 39:32 / linen @ Exodus 39:29
+H10,kjv,Numbers 4,303,Numbers 4:13,Numbers 4:23,337,priest @ Numbers 4:16 / work @ Numbers 4:23 / cloth @ Numbers 4:13
+H10,kjv,2 Chronicles 5,371,2 Chronicles 5:1,2 Chronicles 5:12,3,priests @ 2 Chronicles 5:11 / work @ 2 Chronicles 5:1 / linen @ 2 Chronicles 5:12
+H10,kjv,Mark 14,979,Mark 14:6,Mark 14:51,148,priest @ Mark 14:47 / work @ Mark 14:6 / linen @ Mark 14:51
+H11,1830,Helaman 11,155,Helaman 11:2,Helaman 11:6,58,war @ Helaman 11:2 / dry @ Helaman 11:6 / famine @ Helaman 11:5
+H11,1830,Mosiah 7,329,Mosiah 7:19,Mosiah 7:25,901,contentions @ Mosiah 7:25 / dry @ Mosiah 7:19 / grain @ Mosiah 7:22
+H11,1830,Ether 9,754,Ether 9:12,Ether 9:30,438,war @ Ether 9:12 / rain @ Ether 9:30 / famine @ Ether 9:28
+H11,modern,Helaman 11,155,Helaman 11:2,Helaman 11:6,58,war @ Helaman 11:2 / dry @ Helaman 11:6 / famine @ Helaman 11:5
+H11,modern,Mosiah 7,330,Mosiah 7:19,Mosiah 7:25,901,contentions @ Mosiah 7:25 / dry @ Mosiah 7:19 / grain @ Mosiah 7:22
+H11,modern,Ether 9,752,Ether 9:12,Ether 9:30,432,war @ Ether 9:12 / rain @ Ether 9:30 / famine @ Ether 9:28
+H11,kjv,Job 5,162,Job 5:10,Job 5:20,137,war @ Job 5:20 / rain @ Job 5:10 / famine @ Job 5:20
+H12,1830,3 Nephi 2,20,3 Nephi 2:8,3 Nephi 2:8,296,years @ 3 Nephi 2:8 / reckon @ 3 Nephi 2:8 / sign @ 3 Nephi 2:8
+H12,1830,3 Nephi 8,24,3 Nephi 8:2,3 Nephi 8:3,84,year @ 3 Nephi 8:2 / reckoning @ 3 Nephi 8:2 / sign @ 3 Nephi 8:3
+H12,modern,3 Nephi 2,20,3 Nephi 2:8,3 Nephi 2:8,296,years @ 3 Nephi 2:8 / reckon @ 3 Nephi 2:8 / sign @ 3 Nephi 2:8
+H12,modern,3 Nephi 8,24,3 Nephi 8:2,3 Nephi 8:3,84,year @ 3 Nephi 8:2 / reckoning @ 3 Nephi 8:2 / sign @ 3 Nephi 8:3

@@ -1,0 +1,64 @@
+# How to check these findings
+
+[Original study notes](FINDINGS.md) · [Christ studies](CHRIST.md) · [Reader](../index.html) · [Rebuild instructions](../README.md)
+
+## Scope of the claim
+
+The study asks what can be measured in the published English text. The most promising candidates are the adjusted link-pair comparison in M01, the edition-sensitive phrase network in M10 and the compressed sequence of teaching, correspondence and trade in H03. Each is a result under a specified rule. No search can establish that nobody previously ran the calculation.
+
+A proposed Egyptian writing tradition, changes in a record-keeping language, Semitic influence and accommodation to KJV readers are hypotheses that can motivate questions. The English text alone cannot choose among translation, English literary convention, stylistic imitation, editorial change or combinations of them. There is no independently aligned source-language corpus here. Consequently there is no proposed decipherment. The historical cases use public evidence from named excavations and publications. Missing records are left unknown. No inference depends on allegations of destruction or concealment.
+
+## Texts and normalization
+
+| Text | Verses | Chapters | Letter tokens |
+|---|---:|---:|---:|
+| 1830 alignment | 6,604 | 239 | 268,391 |
+| Modern | 6,604 | 239 | 267,513 |
+| KJV | 31,102 | 1,189 | 792,313 |
+
+The [BYU Office of Digital Humanities OpenScripture project](https://github.com/BYU-ODH/OpenScripture) supplies aligned transcriptions. This project adapts the 1830 column under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [original license](../raw/byu/LICENSE.md) is included. Each citation collects its cells in row order. Null cells disappear and the visible space symbol becomes a space. We normalized whitespace and removed the bracketed addition “hoofs” after “hoops” in 3 Nephi 20:19. The 1830 reading is a digital transcription, not a fresh collation with the printed sheets or an original manuscript. Modern verse and chapter boundaries affect several statistics.
+
+[bcbooks, Scriptures JSON](https://github.com/bcbooks/scriptures-json) supplies the modern Book of Mormon and the KJV Old and New Testaments. Only verse bodies enter the analysis. Headings, witnesses, modern footnotes and introductory material are excluded. The BYU 2013 column and bcbooks agree on all modern verse token sequences under this rule. The [audit](transcription-audit.csv) therefore has a header only. This checks data assembly, not independence of the source texts.
+
+Tokens are consecutive ASCII letters lowercased. A hyphen, apostrophe or numeral breaks a token. The original measurements use literal spellings. Word explorer can optionally expand plurals and selected variants using [these rules](../app/core/WordForms.js). M13–M24 use exact words and explicitly listed alternatives, including Savior and Saviour for grouped queries. No analysis assigns speakers automatically. “Words” in the reader means these tokens. Scriptural references identify the first and last verse touched. The last verse can be partial. A phrase in the live explorer stays inside one verse and may overlap another occurrence. Research n-grams in M10 and M12 can cross verses within a chapter.
+
+## Selection and controls
+
+We screened 30 partly correlated measures. All results are retained in [the main 1830 scan](1830120.json), [modern scan](modern120.json) and [KJV scan](kjv120.json). The nine selected measures include high values, a genealogy as a regularity check, an edition-dependent result and examples that lose to the KJV. The sevenfold “or” construction was excluded after finding a published treatment. We then investigated three chapter-level questions. All were exploratory. There was no advance registration, discovery holdout, multiple-comparison correction or estimation of a probability of authorship. The KJV provides a related English register and includes parallel material. Neither it nor the modern edition is independent evidence for historicity.
+
+- **M01–M09.** Each eligible verse starts one full 120-token window contained in a modern chapter. The 1830 run has 5,997 windows in 237 chapters. The modern run has 5,995 windows in 237 chapters. The KJV run has 25,826 windows in 1,162 chapters. Longer chapters have more chances to win. Earliest starts break ties inside each chapter. Ranks between chapters are descriptive. The [rules](../tools/scan.py) and [word lists](FINDINGS.md#word-lists) define all memberships, including multifunctional words.
+- **Length and alignment.** Repeating at 90 and 150 tests the window choice. For M01–M03, [every-start scans](all-starts.json) also allow every token as a starting point. At 120 the 1830 and KJV comparisons change from 14/10, 18/16 and 29/27 to 15/11, 18/18 and 31/29 respectively. These tests retain chapter boundaries.
+- **Lexicon dependence.** [Single-term deletions](sensitivity.csv) rerun the full verse-start comparison for each of 65 omissions. A higher 1830 peak persists for 28/29, 8/9 and 24/27 deletions. The winning chapter can change. For example, removing “behold” yields a tie of 10, with the first 1830 maximum in 1 Nephi 10. This tests a list’s fragility, not the probability of a theory.
+- **M10.** For each cross-book chapter pair, scan consecutive triples exclusive to those two chapters and absent from every KJV chapter. Drop triples made entirely of common words. Use their first locations and accept in order of the first chapter, skipping overlaps in either chapter. This deterministic procedure need not find a maximum packing. [1830 pairs](1830-rare.json) and [modern pairs](modern-rare.json) contain zero-based offsets, locators and phrases. The reader shows the top 24. CSV exports every linked pair.
+- **M11.** The first and last 300 words each supply 299 transitions. Assign eight categories using first person, second person, third person, link, negative, verb list, remaining common forms and remaining vocabulary, in order. For transition distributions P and Q, compute (KL(P||M) + KL(Q||M))/2 in bits with M = (P+Q)/2 and zero terms skipped. The output in [1830-shift.json](1830-shift.json) lists categories by contribution. See the [discussion of sample-size effects in text divergence](https://pmc.ncbi.nlm.nih.gov/articles/PMC7514953/). This measures register shifts, with no inference of narrator identity.
+- **M12.** The Bible index retains first locations per book of each eight-word string. A match counts only when exactly one Bible book supplies it. KJV self-comparisons first remove their own book. Repeated hits in one book count once. Common transitions can create matches by chance. See [examples and locators](1830-sources.json).
+
+## The period comparison
+
+[WordTree Foundation’s collection](https://github.com/wordtreefoundation/books) supplies three English samples available before 1830. The samples differ in size and genre, include transcription imperfections and were chosen after seeing the main results. Treat them as checks on register. They do not show which books anyone read.
+
+The [extraction script](../tools/period.py) uses the saved files and one-based inclusive lines. The 1812 First Book of the Chronicles of John uses numbered lines from line 12 onward. The 1815 Chronicles of Andrew uses lines 30–365, excluding chapter, tune and specified calendar headings but retaining a mixed prose and verse style. The 1816 Late War sample uses only lines 274–4,677 beginning with a number, space and letter. This deliberately drops unnumbered lines, including many first lines and continuation lines. It is an excerpt and joins can create artificial adjacency. These three texts are not shipped in the reader.
+
+Each of the six texts is flattened separately and cut into consecutive non-overlapping blocks of 120 tokens with a final partial block omitted. These blocks ignore chapter boundaries and do not use verse starts. [Block summaries](period.csv) include block counts, means, nearest-rank percentiles and maxima. Ratios in [composition.json](composition.json) divide total observed pairs by the sum of expected counts. For a block of size n with k list members, the chance that both members of a given adjacent pair belong to the list under a uniform shuffle is k(k−1)/(n(n−1)). Multiplying by n−1 gives k(k−1)/n. This is an exact expectation. It is not a p-value. A shuffle does not model grammatical English. The result is a difference in adjacency conditional on vocabulary density, not a measure of mathematical intent.
+
+## Historical comparisons
+
+Each case separates a passage, a material finding, at least one mismatch and a test. Publication dates are distinct from archaeological dates. Some finds precede the narrative and many postdate it. H11 deliberately tests an opposite direction. None identifies a population or a Book of Mormon site. The set is not a random sample of archaeology.
+
+The three word groups per case were selected by hand after reading. The [search](../tools/parallels.py) keeps the most recent position of each group. Once every group is present, the span ending at the current token begins at the earliest of those positions. It retains the shortest inclusive span for each chapter, earliest on a tie. [All matches](spans.csv) include locators and zero-based token offsets. A group hit can be a different sense of a word. Joshua 8:31 is particularly instructive in H06. The word “burnt” describes an offering. Mechanical proximity does not imply a burned book.
+
+We initially considered Mosiah 11 for H05. The scan found a much tighter collocation in Mosiah 22. That chapter became the case anchor after inspection. H04 likewise gained its Jarom comparison from the scan. The sequence in H03 is a reading of the selected hit, as the mechanical filter accepts any order. No measure of surprise is warranted for terms chosen in this way.
+
+## Prior work and originality
+
+The [primary query log](search-log.json), [follow-up searches](followup-searches.json) and [adjacency searches](adjacency-searches.json) retain queries and selected search results, including candidates later dropped. Results are discovery leads. Some were reviewed as abstracts or indexed passages only. Search engines miss print work, closed collections, alternate terminology and unindexed material. The queries are not an exhaustive literature review.
+
+| Related work | What is already known | What was measured here |
+|---|---|---|
+| [Welch on chiasmus](https://development.byustudies.byu.edu/article/chiasmus-in-the-book-of-mormon) and [Duke on word pairs](https://scholarsarchive.byu.edu/jbms/vol12/iss2/5/) | Reversal, literary pairing and repetition | Fixed lexical spans and rankings with explicit comparison sets. No claim of a new chiasm. |
+| [Gee on “and now”](https://scholarsarchive.byu.edu/interpreter/vol50/iss1/5/) and [“behold”](https://scholarsarchive.byu.edu/interpreter/vol63/iss1/7/) | Verbal punctuation and differences in usage | Joint adjacency of a 29-form set, conditional expectation by block and term deletion. |
+| [BYU Studies wordprint chart](https://byustudies.byu.edu/online-book/charting-the-book-of-mormon/chart-135-wordprints-and-the-book-of-mormon), [stylometry review](https://scholarsarchive.byu.edu/jbms/vol21/iss1/4/) and [an online analysis with adjacency controls](https://ldstruthclaims.com/full-manuscript) | Function words, classification and dependence among neighboring samples | Within-chapter transition contrast without assigning an author. |
+| [Ricks and Tvedtnes on Egyptian characters](https://scholarsarchive.byu.edu/jbms/vol5/iss2/7/) and [BYU on record handoffs](https://rsc.byu.edu/give-ear-my-words/records-relics) | Script and language can differ. Custody formulas recur. | H01 separates a mnemonic proposal from a script claim. H04 measures how writing and custody terms change sense across two books. |
+| [BYU Studies archaeological review](https://byustudies.byu.edu/article/archaeological-trends-and-the-book-of-mormon-origins), [repeated conjunctions](https://scripturecentral.org/evidence/book-of-mormon-evidence-repeated-conjunctions), [textiles](https://scripturecentral.org/knowhy/did-book-of-mormon-peoples-wear-silk-and-linen) and [road comparisons](https://bhroberts.org/records/dMTmWh-6PPWnk/evidence_central_presents_evidence_for_the_presence_of_highways_in_mesoamerica/) | Several often-cited correspondences already have extensive discussion | Dropped the repeated “or” list, a Maya highway match, timber scarcity as a Maya parallel, monumental group labor and the Caracol textile case. |
+
+Publication priority remains unverified for every case. A next study could freeze these lists and comparison rules, use genuinely unseen contemporary corpora with matches by genre, and have independent readers code whether the spans actually express the proposed relationships.

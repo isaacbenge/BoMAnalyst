@@ -1,0 +1,20 @@
+import {LabStudy} from '#app/core/Lab.js';
+import ModelFactory from '#app/core/ModelFactory.js';
+import Observer from '#app/core/Observer.js';
+import {Pattern,Parallel,Notebook,ChristStudy} from '#app/core/Research.js';
+import AnalystWarehouse from '#app/core/AnalystWarehouse.js';
+
+export default class AnalystInterface {
+  #warehouse;
+  #observer=new Observer();
+  constructor(data){
+    const factory=new ModelFactory().register('pattern',Pattern).register('history',Parallel).register('notebook',Notebook).register('christ',ChristStudy).register('lab',LabStudy);
+    this.#warehouse=new AnalystWarehouse(factory,this.#observer,data);
+  }
+  subscribe(fn){return this.#observer.subscribe(fn);}
+  getSnapshot(){return this.#warehouse.getSnapshot();}
+  command(action,value){this.#warehouse.command(action,value);}
+  exportSave(){return this.#warehouse.exportSave();}
+  restore(save){this.#warehouse.restore(save);}
+  csv(tool=false){return this.#warehouse.csv(tool);}
+}

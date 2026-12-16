@@ -1,0 +1,8 @@
+BoM Analyst | Book of Mormon study
+
+The 1830 transcription is adapted from BYU Office of Digital Humanities, OpenScripture, https://github.com/BYU-ODH/OpenScripture under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. See OpenScripture.txt. We combined cells by verse, normalized spacing, omitted null symbols and removed a bracketed correction at 3 Nephi 20:19. The verse references are modern locators. Search and comparison tables use normalized English tokens.
+
+Modern Book of Mormon, King James Bible, Pearl of Great Price and Doctrine and Covenants (sections 1–138) verse bodies from bcbooks, Scriptures JSON, https://github.com/bcbooks/scriptures-json. Headers, footnotes and other editorial material were excluded.
+Period comparisons use statistical summaries of public domain texts in the WordTree Foundation collection, https://github.com/wordtreefoundation/books.
+Original cover illustration generated for BoM Analyst. Additional citations appear in Methods & sources and the individual historical studies.
+Semantic scores were computed offline with sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0) using the quantized ONNX conversion by Xenova, https://huggingface.co/Xenova/all-MiniLM-L6-v2. Only computed scores and verse indexes are embedded.

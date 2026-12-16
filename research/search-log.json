@@ -1,0 +1,1023 @@
+{
+  "date": "2026-12-14",
+  "note": "Exploratory web search. Selected result titles and URLs are leads, not endorsements or a list of full texts reviewed. M06, H07, H10, H11 include superseded searches.",
+  "queries": [
+    {
+      "id": "M01",
+      "q": "\"Alma 32\" \"behold\" discourse markers adjacent pairs frequency \"Book of Mormon\"",
+      "entries": [
+        {
+          "name": "Alma and the Plan of Redemption | Religious Studies Center",
+          "url": "https://rsc.byu.edu/voices-book-mormon/alma-plan-redemption"
+        },
+        {
+          "name": "Textual Variants in Book of Mormon Manuscripts / 23",
+          "url": "https://www.dialoguejournal.com/wp-content/uploads/sbi/issues/V10N04.pdf#page=25"
+        },
+        {
+          "name": "Textual Variants in Book of Mormon Manuscripts | 23",
+          "url": "https://www.dialoguejournal.com/wp-content/uploads/sbi/articles/Dialogue_V10N04_10.pdf#page=16"
+        },
+        {
+          "name": "Alma 32 - 1830 Edition | The Book of Mormon",
+          "url": "https://bookofmormon.com/1830/alma/32"
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "q": "\"2 Nephi 2:13\" negative words count nor neither \"no\" logic chain",
+      "entries": [
+        {
+          "name": "Structural Forms, Word Forms, Quotations and Thematic Forms",
+          "url": "https://storage.googleapis.com/scripturecentral-prod-strapi-uploads/03_structural_forms_2b0a682b58/03_structural_forms_2b0a682b58.pdf#page=10"
+        },
+        {
+          "name": "And now it came to pass",
+          "url": "https://interpreterfoundation.org/wp-content/uploads/2014/10/Textual-Variants-Vol-4-part6.pdf#page=124"
+        },
+        {
+          "name": "2 Nephi 2 - 1830 Edition | The Book of Mormon",
+          "url": "https://bookofmormon.com/1830/2-nephi/2"
+        },
+        {
+          "name": "The book of Mormon ; an account written by the hand of Mormon upon plates taken from the plates of Nephi. Translated by Josep",
+          "url": "https://iapsop.com/ssoc/1920__smith___the_book_of_mormon.pdf#page=62"
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "q": "\"3 Nephi 27\" auxiliary verbs do shall written grammar frequency Book of Mormon",
+      "entries": [
+        {
+          "name": "A Look at Some “Nonstandard” Book of Mormon Grammar",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/carmack-v11-2014-pp209-262-PDF.pdf#page=41"
+        },
+        {
+          "name": "92 • INTERPRETER: A JOURNAL OF MORMON SCRIPTURE 18 (2016)",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter_Volume_18.pdf#page=104"
+        },
+        {
+          "name": "And now it came to pass",
+          "url": "https://interpreterfoundation.org/wp-content/uploads/2014/10/Textual-Variants-Vol-4-part6.pdf#page=91"
+        },
+        {
+          "name": "A Look at Some “Nonstandard” Book of Mormon Grammar",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/carmack-v11-2014-pp209-262-PDF.pdf#page=43"
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "q": "\"Jacob 5:23\" \"Jacob 5:25\" shared words repetition vineyard parallelism",
+      "entries": [
+        {
+          "name": "83540_000_Quad.pdf",
+          "url": "https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/language-materials/83501_eng.pdf#page=3740"
+        },
+        {
+          "name": "Book of Mormon Minute, Volume 2: Jacob through Mosiah",
+          "url": "https://storage.googleapis.com/scripturecentral-prod-strapi-uploads/00_Book_of_Mormon_Volume_2_87306a6284/00_Book_of_Mormon_Volume_2_87306a6284.pdf#page=39"
+        },
+        {
+          "name": "The Book of Mormon",
+          "url": "https://assets.churchofjesuschrist.org/2d5e0fa7545611ec81e4eeeeac1e6f4d7d08ab17.pdf#page=756"
+        },
+        {
+          "name": "Brant Gardner Commentary on Jacob 5",
+          "url": "https://www.ldslearning.org/gardner-jacob5.htm"
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "q": "\"2 Nephi 6\" \"Alma 18\" pronouns \"Book of Mormon\" first person second person switches",
+      "entries": [
+        {
+          "name": "2 Nephi 6:4 Textual Variants | Commentary on 2 Nephi 6:4–5 by Royal Skousen • Book of Mormon Online",
+          "url": "https://bookofmormon.online/commentary/1077716101"
+        },
+        {
+          "name": "CORRELATION OF THE BOOK OF MORMON",
+          "url": "https://scriptures.info/Downloads/BofM%20Correlation%20Table%208.5%20X%2011.pdf#page=1"
+        },
+        {
+          "name": "BYU Studies Quarterly volume 57 number 3 (2018)",
+          "url": "https://website-files-bucket.s3.us-west-2.amazonaws.com/articles/article_pdfs/The_Language_of_the_Original_Text_of_the_Book_of_Mormon.pdf#page=24"
+        },
+        {
+          "name": "Reformed Egyptian in Book of Mormon Plates | PDF | The Church Of Jesus Christ Of Latter Day Saints | Latter Day Saint Movemen",
+          "url": "https://www.scribd.com/document/905933636/Possibilities-of-a-Reformed-Egyptian-Ver"
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "q": "\"3 Nephi 17:7\" repetition \"or\" seven polysyndeton Book of Mormon",
+      "entries": [
+        {
+          "name": "Repeated Conjunctions | ScriptureCentral",
+          "url": "https://scripturecentral.org/evidence/book-of-mormon-evidence-repeated-conjunctions"
+        },
+        {
+          "name": "3 Nephi 17 - Step by Step",
+          "url": "https://stepbystep.alancminer.com/a-cultural-commentary/volume-6/3-nephi-17/"
+        },
+        {
+          "name": "Our Faithful Lord: Passover to Easter",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/lambert/2022-06-14/rebecca_reynolds_lambert_i_51_our_faithful_lord_2022_81-104.pdf#page=14"
+        },
+        {
+          "name": "Chiasmus within Chiasmus in 3 Nephi 17:5-10? | Latter-Day Saints (Mormonism)",
+          "url": "https://mit.irr.org/chiasmus-within-chiasmus-in-3-nephi-175-10"
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "q": "\"Book of Mormon\" \"1 Nephi 4\" \"Mosiah 29\" singular plural pronoun switches wordprint",
+      "entries": [
+        {
+          "name": "The Case of Plural Was in the Earliest Text",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/carmack/2016-01-15/carmack_the_case_of_plural_was_2016.pdf#page=19"
+        },
+        {
+          "name": "Towards a Critical Edition of the Book of Mormon - BYU Studies",
+          "url": "https://byustudies.byu.edu/article/towards-a-critical-edition-of-the-book-of-mormon"
+        },
+        {
+          "name": "[al",
+          "url": "https://interpreterfoundation.org/wp-content/uploads/2014/10/Textual-Variants-Vol-4-part2.pdf#page=161"
+        },
+        {
+          "name": "Table 4",
+          "url": "https://www.bookofmormonchronology.net/uploads/3/7/7/6/3776503/table_4a._number_names_and_sequence.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "q": "\"Alma 34:32\" conjunctions discourse markers transition words \"Book of Mormon\"",
+      "entries": [
+        {
+          "name": "ALMA 34:11–27 — Page 294",
+          "url": "https://uconstake.org/downloads/BookofMormontabbingguide1.pdf#page=12"
+        },
+        {
+          "name": "The Book of Mormon",
+          "url": "https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/language-materials/34406_eng.pdf#page=333"
+        },
+        {
+          "name": "The Book of Mormon",
+          "url": "https://assets.churchofjesuschrist.org/2d5e0fa7545611ec81e4eeeeac1e6f4d7d08ab17.pdf#page=334"
+        },
+        {
+          "name": "Verbal Punctuation in the Book of Mormon III—Behold",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/gee-v63-2025-83-101-PDF.pdf#page=8"
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "q": "\"Ether 1\" \"Luke 3\" genealogy interval word repetition rhythm distribution Book of Mormon",
+      "entries": [
+        {
+          "name": "The Book of Ether, Chapter 1",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/miner/2016-04-29/1_commentary_ether_chapter_1.pdf#page=62"
+        },
+        {
+          "name": "“He That Wrote This Record Was Ether and He Was a Descendant of Jared” | Commentary on Ether 1:7–32 by Alan C. Miner • Book o",
+          "url": "https://bookofmormon.online/commentary/1601313102"
+        },
+        {
+          "name": "The Book of Ether, Chapter 1",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/miner/2016-04-29/1_commentary_ether_chapter_1.pdf#page=38"
+        },
+        {
+          "name": "Old Testament",
+          "url": "https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/language-materials/83290_eng.pdf#page=26"
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "q": "\"4 Nephi\" \"Helaman 3\" \"3 Nephi 28\" Book of Mormon shared phrases unique trigrams n-grams",
+      "entries": [
+        {
+          "name": "Helaman 3 - Simple English | The Book of Mormon",
+          "url": "https://bookofmormon.com/simple/helaman/3"
+        },
+        {
+          "name": "Notes on Book of Mormon Heads",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/smoot-v40-2020-pp263-282-PDF.pdf#page=3"
+        },
+        {
+          "name": "The History of the Book of Mormon Text - BYU Studies",
+          "url": "https://byustudies.byu.edu/article/the-history-of-the-book-of-mormon-text-parts-5-and-6-of-volume-3-of-the-critical-text"
+        },
+        {
+          "name": "A Detailed Look at Internally Consistent References in the Book of Mormon Text, Part 11 | FAIR",
+          "url": "https://www.fairlatterdaysaints.org/blog/2020/07/27/a-detailed-look-at-internally-consistent-references-in-the-book-of-mormon-text-part-11"
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "q": "\"Book of Mormon\" \"Alma 44\" function word Jensen-Shannon divergence stylometry bigrams",
+      "entries": [
+        {
+          "name": "Alma or Mormon? The Voice",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/smith-v68-2026-53-118-PDF.pdf#page=9"
+        },
+        {
+          "name": "The Witnesses of the Book of Mormon",
+          "url": "https://interpreterfoundation.org/wp-content/uploads/2021/02/Witnesses-of-the-Book-of-Mormon.pdf#page=86"
+        },
+        {
+          "name": "The Original Book of Mormon Manuscript",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/Dean%20C.%20Jessee%2C%20The%20Original%20Book%20of%20Mormon%20Manuscript%2C%201970_0.pdf#page=13"
+        },
+        {
+          "name": "The Witnesses of the Book of Mormon",
+          "url": "https://interpreterfoundation.org/wp-content/uploads/2021/03/Witnesses-of-the-Book-of-Mormon-rev1.pdf#page=89"
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "q": "\"Mormon 9\" \"Mosiah 12\" \"1 Nephi 17\" KJV shared 8-grams Book of Mormon textual reuse",
+      "entries": [
+        {
+          "name": "The History of the Book of Mormon Text - BYU Studies",
+          "url": "https://byustudies.byu.edu/article/the-history-of-the-book-of-mormon-text-parts-5-and-6-of-volume-3-of-the-critical-text"
+        },
+        {
+          "name": "Book of Mormon Seminary Teacher Manual",
+          "url": "https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/language-materials/09411_eng.pdf#page=193"
+        },
+        {
+          "name": "Does the Book of Mormon Read Like an Ancient Record or a Nineteenth-Century Book? | Berean Archive",
+          "url": "https://www.bereanarchive.org/unpublished-ai/book-of-mormon-authorship/"
+        },
+        {
+          "name": "KJV translation errors in the Book of Mormon - FAIR",
+          "url": "https://www.fairlatterdaysaints.org/answers/KJV_translation_errors_in_the_Book_of_Mormon"
+        }
+      ]
+    },
+    {
+      "id": "BYU-S",
+      "q": "site:scholarsarchive.byu.edu \"Book of Mormon\" word pairs wordprint stylometry repetition",
+      "entries": [
+        {
+          "name": "Word Pairs and Distinctive Combinations in the Book of Mormon",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol12/iss2/5/"
+        },
+        {
+          "name": "Poetic Diction and Parallel Word Pairs in the Book of Mormon",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol4/iss2/2/"
+        },
+        {
+          "name": "Stylometry and Wordprints: A Book of Mormon Reevaluation",
+          "url": "https://scholarsarchive.byu.edu/etd/5080/"
+        },
+        {
+          "name": "Stylometric Analyses of the Book of Mormon: A Short History",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol21/iss1/4/"
+        }
+      ]
+    },
+    {
+      "id": "BYU-D",
+      "q": "site:development.byustudies.byu.edu \"Book of Mormon\" wordprints numerology chiasmus",
+      "entries": [
+        {
+          "name": "Does Chiasmus Appear in the Book of Mormon by Chance? - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/does-chiasmus-appear-in-the-book-of-mormon-by-chance"
+        },
+        {
+          "name": "A Study in Seven - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/a-study-in-seven-hebrew-numerology-in-the-book-of-mormon"
+        },
+        {
+          "name": "Chiasmus in the Book of Mormon - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/chiasmus-in-the-book-of-mormon"
+        },
+        {
+          "name": "Chart 135: Wordprints and the Book of Mormon - Charting the Book of Mormon",
+          "url": "https://development.byustudies.byu.edu/online-book/charting-the-book-of-mormon/chart-135-wordprints-and-the-book-of-mormon"
+        }
+      ]
+    },
+    {
+      "id": "Reuse",
+      "q": "\"Book of Mormon\" matching phrases text reuse n-grams KJV computerized database Stanford BYU",
+      "entries": [
+        {
+          "name": "The History of the Book of Mormon Text: Parts 5 and 6 of Volume 3 of the Critical Text",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/skousen/2023-09-28/byus_59.1_royal_skousen_the_history_of_the_bom_text_2020_87-128.pdf#page=6"
+        },
+        {
+          "name": "Pitfalls of the Ngram Viewer",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/carmack/2020-04-14/stanford_carmack_pitfalls_of_the_ngram_viewer_2020.pdf#page=4"
+        },
+        {
+          "name": "Pitfalls of the Ngram Viewer",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/carmack/2020-04-14/stanford_carmack_pitfalls_of_the_ngram_viewer_2020.pdf#page=27"
+        },
+        {
+          "name": "BYU Studies Quarterly volume 57 number 3 (2018)",
+          "url": "https://website-files-bucket.s3.us-west-2.amazonaws.com/articles/article_pdfs/The_Language_of_the_Original_Text_of_the_Book_of_Mormon.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "id": "Methods",
+      "q": "Jensen Shannon divergence text analysis n-grams stylometry authorship attribution information divergence entropies article",
+      "entries": [
+        {
+          "name": "Evaluation of text representation schemes and distance measures for authorship linking",
+          "url": "https://academic.oup.com/dsh/article/34/1/189/5032370"
+        },
+        {
+          "name": "Rank‑Turbulence Delta and interpretable approaches to stylometric Delta measures",
+          "url": "https://publications.hse.ru/en/articles/1165997279"
+        },
+        {
+          "name": "pone.0111445 1..12",
+          "url": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0111445&type=printable#page=1"
+        },
+        {
+          "name": "Rank‑Turbulence Delta and interpretable approaches to stylometric Delta measures",
+          "url": "https://academic.oup.com/dsh/article-abstract/41/3/1616/8692587"
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "q": "\"Book of Mormon\" \"TT99\" Halaham Egyptian script learning Nephi abecedary",
+      "entries": [
+        {
+          "name": "CATALOGUE OF DIGITAL LIBRARY - EGYPTOLOGY - CATALOGO DE BIBLIOTECA DIGITAL - EGIPTOLOGIA - ( UPDATED JANUARY 2018 )",
+          "url": "https://www.academia.edu/35806390/CATALOGUE_OF_DIGITAL_LIBRARY_EGYPTOLOGY_CATALOGO_DE_BIBLIOTECA_DIGITAL_EGIPTOLOGIA_UPDATED_JANUARY_2018_"
+        },
+        {
+          "name": "CATALOGUE OF DIGITAL LIBRARY - EGYPTOLOGY - CATALOGO DE BIBLIOTECA DIGITAL - EGIPTOLOGIA - ( UPDATED FEBRUARY 2020 )",
+          "url": "https://www.academia.edu/41973976/CATALOGUE_OF_DIGITAL_LIBRARY_EGYPTOLOGY_CATALOGO_DE_BIBLIOTECA_DIGITAL_EGIPTOLOGIA_UPDATED_FEBRUARY_2020_"
+        },
+        {
+          "name": "CATALOGUE OF DIGITAL LIBRARY - EGYPTOLOGY - CATALOGO DE BIBLIOTECA DIGITAL - EGIPTOLOGIA - ( UPDATED AUGUST 2019 ) - PDFCOFFE",
+          "url": "https://pdfcoffee.com/catalogue-of-digital-library-egyptology-catalogo-de-biblioteca-digital-egiptologia-updated-august-2019--pdf-free.html"
+        },
+        {
+          "name": "CATALOGUE OF DIGITAL LIBRARY - EGYPTOLOGY - CATALOGO DE BIBLIOTECA DIGITAL - EGIPTOLOGIA - ( UPDATED JULY 2024 )",
+          "url": "https://www.academia.edu/121970160/CATALOGUE_OF_DIGITAL_LIBRARY_EGYPTOLOGY_CATALOGO_DE_BIBLIOTECA_DIGITAL_EGIPTOLOGIA_UPDATED_JULY_2024_"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "q": "\"Book of Mormon\" \"Merer\" ship record \"1 Nephi\" cargo Wadi Jarf",
+      "entries": [
+        {
+          "name": "Alma at the Waters of Mormon: What it Meant to Belong to the World's First Church #BOM2016 - By Common Consent, a Mormon Blog",
+          "url": "https://bycommonconsent.com/2016/05/17/alma-at-the-waters-of-mormon-what-conversion-meant-in-the-worlds-first-church/"
+        },
+        {
+          "name": "Name a person who lived before the year 1 AD · Krillion #149",
+          "url": "https://krillionquestions.today/krillion-answers/2026-12-11/p1-name-a-person-who-lived-before-ad-1"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "q": "\"Book of Mormon\" \"Athribis\" \"Mosiah\" learning trade Lamanites",
+      "entries": [
+        {
+          "name": "Historia y Traducción del Libro de Abraham | PDF | José Smith | Libros",
+          "url": "https://es.scribd.com/document/741609824/Introduccio-n-al-libro-de-Abraham-John-Gee"
+        },
+        {
+          "name": "Historia del Libro de Abraham y sus Papiros | PDF | José Smith",
+          "url": "https://es.scribd.com/document/970348790/Una-Introduccion-Al-Libro-de-Abraham"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "q": "\"Book of Mormon\" \"Arad\" \"many records\" handwriting Helaman 3 number hands",
+      "entries": [
+        {
+          "name": "Brent Lee Metcalfe, ed., New Approaches to the Book of Mormon: Explorations in Critical Methodology",
+          "url": "https://scripturecentral.org/archive/periodicals/journal-article/brent-lee-metcalfe-ed-new-approaches-to-the-book-of-mormon-explorations-in-critical-methodology"
+        },
+        {
+          "name": "Chapter 25 (1)",
+          "url": "https://www.academia.edu/128809505/Chapter_25_1_"
+        },
+        {
+          "name": "A comprehensive annotated Book of Mormon bibliography",
+          "url": "https://www.academia.edu/69965795/A_comprehensive_annotated_Book_of_Mormon_bibliography"
+        },
+        {
+          "name": "A Comprehensive Annotated Book of Mormon Bibliography | PDF | Book Of Mormon | Joseph Smith",
+          "url": "https://www.scribd.com/document/556334010/A-Comprehensive-Annotated-Book-of-Mormon-Bibliography"
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "q": "\"Book of Mormon\" \"Samaria ostraca\" Mosiah 11 kings wine taxation",
+      "entries": [
+        {
+          "name": "Liahona: “Prepared of the Lord, a Compass”",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/tolman/2022-06-14/calvin_d._tolman_i_51_liahona_2022.pdf#page=16"
+        },
+        {
+          "name": "Faith",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/tolman-v51-2022-pp211-252-PDF.pdf#page=15"
+        },
+        {
+          "name": "Book of Mormon Event Structure: The Ancient Near East",
+          "url": "https://scripturecentral.org/archive/periodicals/journal-article/book-mormon-event-structure-ancient-near-east"
+        },
+        {
+          "name": "Week 24: Israel's Kings Begin",
+          "url": "https://www.everyversematters.com/2026/week/24/"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "q": "\"Book of Mormon\" \"En-Gedi scroll\" \"Alma 14\" records burned",
+      "entries": [
+        {
+          "name": "Week 45: Ezekiel",
+          "url": "https://www.everyversematters.com/2026/week/45/"
+        },
+        {
+          "name": "Week 25: David",
+          "url": "https://www.everyversematters.com/2026/week/25/"
+        },
+        {
+          "name": "Week 43: Jeremiah (Part 1)",
+          "url": "https://www.everyversematters.com/2026/week/43/"
+        },
+        {
+          "name": "Week 45: Ezekiel",
+          "url": "https://everyversematters.com/2026/week/45/"
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "q": "\"Book of Mormon\" \"Aguada Fénix\" \"King Benjamin\" labor assembly",
+      "entries": [
+        {
+          "name": "BOOK of MORMON RESOURCES: August 2020",
+          "url": "https://bookofmormonresources.blogspot.com/2020/08/?m=0"
+        },
+        {
+          "name": "American Testament: The Book of Mormon: Book of Mormon evidence",
+          "url": "https://www.americantestament.com/search/label/Book%20of%20Mormon%20evidence"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: August 2020",
+          "url": "https://bookofmormonresources.blogspot.com/2020/08/"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: August 2020",
+          "url": "https://bookofmormonresources.blogspot.com/2020/08/?m=1"
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "q": "\"Book of Mormon\" Cerén Maya \"3 Nephi 4\" abandoned fields food reserves crops",
+      "entries": [
+        {
+          "name": "3 Nephi 4 - Simple English | The Book of Mormon",
+          "url": "https://bookofmormon.com/simple/3-nephi/4"
+        },
+        {
+          "name": "3 Nephi 4",
+          "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/4?lang=eng"
+        },
+        {
+          "name": "Agriculture in Lehi's World: Some Textual, Historical, Archaeological, and Botanical Insights",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/ball/2019-08-05/06_terry_b._ball_and_wilford_m._hess_agriculture_in_lehis_world_149-192.pdf#page=3"
+        },
+        {
+          "name": "Book of Mormon Central",
+          "url": "https://archive.dev-bookofmormoncentral.org/sites/default/files/archive-files/pdf/sorenson/2018-04-25/09_john_l._sorenson_nephite_culture_and_society_1997.pdf#page=16"
+        }
+      ]
+    },
+    {
+      "id": "H09",
+      "q": "\"Book of Mormon\" \"Calakmul\" murals \"Helaman 6\" economy trade grain",
+      "entries": [
+        {
+          "name": "Out of Place? Tracking all 46 anachronism claims — Mormon Evidence",
+          "url": "https://www.mormonevidence.com/out-of-place.html"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: Kaminaljuyu",
+          "url": "https://bookofmormonresources.blogspot.com/2016/02/kaminaljuyu.html"
+        },
+        {
+          "name": "“Put Away Childish Things”",
+          "url": "https://2understandlatterdaysaints.com/documents/Scholarly/BofM_with_mature_historical_understanding.pdf#page=17"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: Maya Place Names",
+          "url": "https://bookofmormonresources.blogspot.com/2018/01/maya-place-names.html"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "q": "\"Book of Mormon\" \"Tikal\" \"Helaman 3\" \"timber\" beam widths tree species",
+      "entries": [
+        {
+          "name": "Interpreter: A Journal of Latter-day Saint Faith and Scholarship, Volume 32 (2019)",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter-Volume-32-PDF.pdf#page=158"
+        },
+        {
+          "name": "Insights, Vol. 11, No. 3 (May 1991)",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/farms-staff/2019-09-30/insights_11-3_may_1991.pdf#page=3"
+        },
+        {
+          "name": "Section 9: Nephite Structures | FAIR",
+          "url": "https://www.fairlatterdaysaints.org/archive/publications/reviews-of-dna-evidence-for-book-of-mormon-geography/section-9-nephite-structures"
+        },
+        {
+          "name": "Concrete Evidence for the Book of Mormon",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/reexploring_61_-_concrete_evidence.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "q": "\"Book of Mormon\" \"Sacbe 1\" 3 Nephi 6 Coba settlement bends Yaxuna highways",
+      "entries": [
+        {
+          "name": "Evidence Central presents evidence for the presence of highways in Mesoamerica. | B. H. Roberts",
+          "url": "https://bhroberts.org/records/dMTmWh-6PPWnk/evidence_central_presents_evidence_for_the_presence_of_highways_in_mesoamerica/"
+        },
+        {
+          "name": "KnoWhy #470",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/book-mormon-central-staff/2018-09-25/knowhy_470.pdf#page=2"
+        },
+        {
+          "name": "Book of Mormon Evidence: Highways | ScriptureCentral",
+          "url": "https://scripturecentral.org/evidence/book-of-mormon-evidence-highways"
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "q": "\"Book of Mormon\" Xultun \"3 Nephi 2\" calendar epoch reckoning time",
+      "entries": [
+        {
+          "name": "Lesson 117: 3 Nephi 2–5",
+          "url": "https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-teacher-manual-2013-obs/3-nephi/lesson-117?lang=eng"
+        },
+        {
+          "name": "Lesson 117: 3 Nephi 2â&#128;&#147;5",
+          "url": "https://www.churchofjesuschrist.org/study/manual/book-of-mormon-seminary-teacher-manual-2013/3-nephi/lesson-117?lang=eng"
+        },
+        {
+          "name": "Chapter 39: 3 Nephi 1–7",
+          "url": "https://www.churchofjesuschrist.org/study/manual/book-of-mormon-student-manual/chapter-39-3-nephi-1-7?lang=eng"
+        },
+        {
+          "name": "Calendars and Chronology of the Book of Mormon",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/grover/2024-01-16/jerry_d._grover_jr._calendars_and_chronology_of_the_book_of_mormon_2023.pdf#page=102"
+        }
+      ]
+    },
+    {
+      "id": "BYU-H",
+      "q": "site:scholarsarchive.byu.edu \"Book of Mormon\" writing Egyptian hieratic Hebrew records archaeology",
+      "entries": [
+        {
+          "name": "\"Jewish and Other Semitic Texts Written in Egyptian Characters\" by Stephen D. Ricks and John A. Tvedtnes",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol5/iss2/7/"
+        },
+        {
+          "name": "\"Language and Script in the Book of Mormon\" by Stephen D. Ricks",
+          "url": "https://scholarsarchive.byu.edu/insights/vol12/iss2/3/"
+        },
+        {
+          "name": "Out of the Dust: Ancient Semitic in Egyptian Pyramids?",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol16/iss1/9/"
+        },
+        {
+          "name": "The Book of Mormon as Translation English",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol4/iss1/23/"
+        }
+      ]
+    },
+    {
+      "id": "BYU-A",
+      "q": "site:development.byustudies.byu.edu archaeology Book of Mormon Mesoamerica highways cement timbers",
+      "entries": [
+        {
+          "name": "Animals in the Book of Mormon - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/animals-in-the-book-of-mormon-challenges-and-perspectives"
+        },
+        {
+          "name": "Archaeological Trends and the Book of Mormon Origins - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/archaeological-trends-and-the-book-of-mormon-origins"
+        },
+        {
+          "name": "Geology of the Book of Mormon - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/geology-of-the-book-of-mormon"
+        },
+        {
+          "name": "Chart 158: From Nephi to Zarahemla: The Missionary Journeys of Mosiah's Sons - Charting the Book of Mormon",
+          "url": "https://development.byustudies.byu.edu/online-book/charting-the-book-of-mormon/chart-158-from-nephi-to-zarahemla-the-missionary-journeys-of-mosiahs-sons"
+        }
+      ]
+    },
+    {
+      "id": "BH",
+      "q": "Book of Mormon archaeology \"roads\" \"cement\" Helaman 3 timber Maya Book of Mormon Central Scripture Central",
+      "entries": [
+        {
+          "name": "It Happened in Mexico",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/sharp/2023-04-11/ie_43.01_james_p._sharp_it_happened_in_mexico_january_1940_22_37.pdf#page=2"
+        },
+        {
+          "name": "The Nature of Book of Mormon Society",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/nibley/2024-05-15/29_hugh_nibley_the_nature_of_book_of_mormon_society_400-415.pdf#page=14"
+        },
+        {
+          "name": "Religious Studies Center",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/ludlow/2015-12-01/01_daniel_h._ludlow_the_challenge_of_the_book_of_mormon_1988.pdf#page=20"
+        },
+        {
+          "name": "A Steady Stream of Significant Recognitions | ScriptureCentr",
+          "url": "https://scripturecentral.org/archive/books/book-chapter/steady-stream-significant-recognitions"
+        }
+      ]
+    },
+    {
+      "id": "Academia",
+      "q": "Book of Mormon archeological evidence Americas origins problems DNA scholarly BYU position geography Americas",
+      "entries": [
+        {
+          "name": "Basic Methodological Problems with the Anti-Mormon Approach to the Geography and Archaeology of the Book of Mormon",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol2/iss1/11/"
+        },
+        {
+          "name": "Book of Mormon Geography",
+          "url": "https://www.churchofjesuschrist.org/study/manual/gospel-topics/book-of-mormon-geography?lang=eng"
+        },
+        {
+          "name": "Before DNA",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol12/iss1/4/"
+        },
+        {
+          "name": "DNA and the Book of Mormon: A Phylogenetic Perspective",
+          "url": "https://scholarsarchive.byu.edu/jbms/vol12/iss1/5/"
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "q": "\"Mosiah 8\" paired word frequency twice vocabulary counts translation book of mormon",
+      "entries": [
+        {
+          "name": "122 · *Interpreter 63 (2025)*",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter-Volume-63-PDF.pdf#page=140"
+        },
+        {
+          "name": "xxviii  NAME AS KEY-WORD",
+          "url": "https://templethemes.net/publications/180603-Bradshaw-Foreword%20to%20Bowen-Pages%20from%20180524-Bowen%20Book%2020180524-2.pdf#page=20"
+        },
+        {
+          "name": "Word Pairs | Religious Studies Center",
+          "url": "https://rsc.byu.edu/preserved-translation/word-pairs"
+        },
+        {
+          "name": "Timing the Translation of the Book of Mormon - BYU Studies",
+          "url": "https://development.byustudies.byu.edu/article/timing-the-translation-of-the-book-of-mormon-days-and-hours-never-to-be-forgotten"
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "q": "\"Book of Mormon\" Uxbenká \"3 Nephi 6\" wealth Gini Belize wealth inequality houses",
+      "entries": [
+        {
+          "name": "The Book of Mormon: Helaman Through 3 Nephi 8, According to Thy Word",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/nyman/2015-12-09/nyman_helaman_through_3_nephi_8_according_to_thy_word.pdf#page=60"
+        },
+        {
+          "name": "3 Nephi 6 - Paraphrase | The Book of Mormon",
+          "url": "https://bookofmormon.com/paraphrase/3-nephi/6"
+        },
+        {
+          "name": "3 Nephi 6",
+          "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/6?id=1&lang=eng"
+        },
+        {
+          "name": "Learning to Love the Book of Mormon",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/preece/2016-05-16/learning_to_love_the_book_of_mormon.pdf#page=1696"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "q": "\"Book of Mormon\" \"Caracol\" \"spindle whorls\" \"Alma 1\" clothing wealth",
+      "entries": [
+        {
+          "name": "Did Book of Mormon Peoples Wear Silk and Linen? | ScriptureC",
+          "url": "https://scripturecentral.org/knowhy/did-book-of-mormon-peoples-wear-silk-and-linen"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "q": "\"Book of Mormon\" \"Helaman 11\" \"Mayapan\" drought civil unrest rainfall 2022 Maya",
+      "entries": [
+        {
+          "name": "Criticism of Mormonism/Books/Becoming Gods/Chapter 2 - FAIR",
+          "url": "https://www.fairlatterdaysaints.org/answers/Criticism_of_Mormonism/Books/Becoming_Gods/Index/Chapter_2"
+        },
+        {
+          "name": "Reexploring the Book of Mormon: A Decade of New Research",
+          "url": "https://www.academia.edu/126618730/Reexploring_the_Book_of_Mormon_A_Decade_of_New_Research"
+        },
+        {
+          "name": "Criticism of Mormonism/Books/Becoming Gods/Chapter 2 - FAIR",
+          "url": "https://fairlatterdaysaints.org/answers/Specific_works/Becoming_Gods/Index/Chapter_2"
+        },
+        {
+          "name": "Animals in the Book of Mormon - BYU Studies",
+          "url": "https://byustudies.byu.edu/article/animals-in-the-book-of-mormon-challenges-and-perspectives"
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "q": "\"Book of Mormon\" \"Xultun\" dates time calendar cycles 3 Nephi reckoning",
+      "entries": [
+        {
+          "name": "Blessed April- Hebrew Moon- Mayan Sun – Book of Mormon Evidence",
+          "url": "https://bookofmormonevidence.org/blessed-april-hebrew-moon-mayan-sun/"
+        },
+        {
+          "name": "The Aztec/Mayan Calendar (And its similarities to the Hebrew/Biblical Calendar & Book of Mormon dates) – GatheredIn.One",
+          "url": "https://gatheredin.one/11680/the-aztec-mayan-calendar-its-similarities-to-the-hebrew-biblical-calendar-and-book-of-mormon-dates/"
+        },
+        {
+          "name": "Book of Mormon \"Trinitarianism\" and the Nature of Jesus Christ | Religious Studies Center",
+          "url": "https://rsc.byu.edu/i-glory-my-jesus/book-mormon-trinitarianism-nature-jesus-christ"
+        },
+        {
+          "name": "PRE-COLUMBIAN STUDIES INSTITUTE • JAN / FEB / MAR 2019 • VOLUME 26 NUMBER 1",
+          "url": "https://precolumbiansi.org/assets/glyph-notes-vol-26-no-1-janfebmar2019.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "id": "H09",
+      "q": "\"Book of Mormon\" Calakmul murals \"maize\" \"Helaman\" exchange merchants",
+      "entries": [
+        {
+          "name": "Joseph Smith: The World’s Greatest Guesser (A Bayesian Statistical Analysis of Positive and Negative Correspondences between ",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/dale/2019-05-06/bruce_c._dale_and_brian_dale_joseph_smith_the_worlds_greatest_guesser_2019.pdf#page=44"
+        },
+        {
+          "name": "Cumorah and the Limited Mesoamerican Theory",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/hedges/2016-04-08/andrew_h._hedges_cumorah_and_the_limited_mesoamerican_theory_2009.pdf#page=18"
+        },
+        {
+          "name": "Out of Place? Tracking all 46 anachronism claims — Mormon Evidence",
+          "url": "https://www.mormonevidence.com/out-of-place.html"
+        },
+        {
+          "name": "A Survey of Pre-1830 Historical Sources Relating to the Book of Mormon",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/David%20Palmer%2C%20A%20Survey%20of%20Pre-1830%20Historical%20Sources%2C%201976_0.pdf#page=7"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "q": "\"Book of Mormon\" number of writers Arad ostraca literacy multiple scribes Hebrew",
+      "entries": [
+        {
+          "name": "Book of Mormon Manuscripts",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/book_of_mormon_manuscripts.pdf#page=2"
+        },
+        {
+          "name": "Book of Mormon Central",
+          "url": "https://www.archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/gee/2022-06-13/john_gee_i_50_verbal_punctuation_in_the_book_of_mormon_i_and_now_2022_33-50.pdf#page=15"
+        },
+        {
+          "name": "Literacy and Orality in the Book of Mormon",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/gardner-v9-2014-pp29-85-PRINT.pdf#page=11"
+        },
+        {
+          "name": "The Structure of the Book of Mormon",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/monson/2023-04-11/ie_49.07_leland_h._monson_the_structure_of_the_book_of_mormon_july_1946_436-37_474-75.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "q": "\"Book of Mormon\" \"Helaman 3\" \"4 Nephi\" literary parallels cycle prosperity humility shared themes parallel textual repetition",
+      "entries": [
+        {
+          "name": "appendix-cycle",
+          "url": "https://www.churchofjesuschrist.org/study/manual/book-of-mormon-student-manual/appendix-cycle?lang=eng"
+        },
+        {
+          "name": "“In one who is who",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/church-jesus-christ-latter-day-saints/2018-11-08/chapter_47_-_4_nephi.pdf#page=5"
+        },
+        {
+          "name": "Nephite Cycle of Righteousness: Mormon's Warning for Us Today",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/welch/2016-03-08/144.pdf#page=1"
+        },
+        {
+          "name": "Nephi’s Good Inclusio",
+          "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/bowen/2015-12-30/matthew_l._bowen_nephis_good_inclusio_2015.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "q": "\"Jensen-Shannon\" divergence authorship stylometry ngram usage corpora genre text linguistic analysis function words site:pmc.ncbi.nlm.nih.gov",
+      "entries": [
+        {
+          "name": "Studying Lexical Dynamics and Language Change via Generalized Entropies: The Problem of Sample Size",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7514953/"
+        },
+        {
+          "name": "Using text analysis to quantify the similarity and evolution of scientific disciplines",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5792934/"
+        },
+        {
+          "name": "Local information sources received the most attention from Puerto Ricans during the aftermath of Hurricane Maria",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8189509/"
+        },
+        {
+          "name": "An Information Theoretic Clustering Approach for Unveiling Authorship Affinities in Shakespearean Era Plays and Poems",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4210181/"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "q": "\"Aguateca\" elite craft specialists \"Alma 1\" priests labor spinning cloth \"Book of Mormon\"",
+      "entries": [
+        {
+          "name": "BOOK of MORMON RESOURCES: Maya Place Names",
+          "url": "https://bookofmormonresources.blogspot.com/2018/01/maya-place-names.html?m=0"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: May 2015",
+          "url": "https://bookofmormonresources.blogspot.com/2015/05/?m=1"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: Maya Place Names",
+          "url": "https://bookofmormonresources.blogspot.com/2018/01/maya-place-names.html"
+        },
+        {
+          "name": "BOOK of MORMON RESOURCES: January 2018",
+          "url": "https://bookofmormonresources.blogspot.com/2018/01/?m=1"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "q": "\"Book of Mormon\" \"Omni\" Chemish Arad ostraca handwriting \"own hand\"",
+      "entries": [
+        {
+          "name": "The Book of Mormon",
+          "url": "https://assets.churchofjesuschrist.org/2d/5e/2d5e0fa7545611ec81e4eeeeac1e6f4d7d08ab17/book_of_mormon_missionary_english.pdf#page=164"
+        },
+        {
+          "name": "The Book of Mormon",
+          "url": "https://www.churchofjesuschrist.org/bc/content/shared/content/english/pdf/language-materials/34406_eng.pdf?lang=eng#page=163"
+        },
+        {
+          "name": "Book of Mormon (1981)/Omni - Wikisource, the free online library",
+          "url": "https://en.wikisource.org/wiki/Book_of_Mormon_%281981%29/Omni"
+        },
+        {
+          "name": "Book of Mormon (1830)/Omni/Chapter 1 - Wikisource, the free online library",
+          "url": "https://en.wikisource.org/wiki/Book_of_Mormon_%281830%29/Omni/Chapter_1"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "q": "\"Book of Mormon\" \"Merer\" papyri \"Helaman 3\" temple timber stone shipping",
+      "entries": [
+        {
+          "name": "Name a person who lived before the year 1 AD · Krillion #149",
+          "url": "https://krillionquestions.today/krillion-answers/2026-12-11/p1-name-a-person-who-lived-before-ad-1"
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "q": "\"they did fill\" \"4 Nephi\" \"helaman 3\" textual variant \"build\" 1830 parallel",
+      "entries": [
+        {
+          "name": "Exploring the 1830 Book of Mormon Edition – Medicine and Faith",
+          "url": "https://medicineandfaith.com/2026/03/20/exploring-the-1830-book-of-mormon-edition/"
+        },
+        {
+          "name": "Interpreter: A Journal of Latter-day Saint Faith and Scholarship, Volume 46 (2021)",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter-Volume-46-PDF.pdf#page=219"
+        },
+        {
+          "name": "BoM by Book | Church Historical Document Corpus",
+          "url": "https://bcgmaxwell.wordpress.com/tag/bom-by-book/"
+        },
+        {
+          "name": "Helaman 1-6 | ScriptureCentral",
+          "url": "https://scripturecentral.org/archive/books/book-chapter/helaman-1-6"
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "q": "\"Mosiah 8:11\" \"hath\" \"have\" hilts variant spelling text Book Mormon",
+      "entries": [
+        {
+          "name": "102 • Interpreter: A Journal of Mormon Scripture 18 (2016)",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter_Volume_18.pdf#page=114"
+        },
+        {
+          "name": "The Book Of Mormon | Project Gutenberg",
+          "url": "https://www.gutenberg.org/files/17/17-h/17-h.htm"
+        },
+        {
+          "name": "Do We Need to Make Changes to the Book of Mormon Text? | FAIR",
+          "url": "https://www.fairlatterdaysaints.org/conference_home/2014-2010-fair-conferences/august-2012-fair-conference/do-we-need-to-make-changes-to-the-book-of-mormon-text"
+        },
+        {
+          "name": "8:5b [13:28b] And were it not for the aton",
+          "url": "https://cjccf.org/wp-content/uploads/2024/08/uBoM_2024_MS-hardback-2.pdf#page=248"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "q": "\"Aguateca\" \"Book of Mormon\" priests work with their own hands scribe artisans M8-8",
+      "entries": [
+        {
+          "name": "Dr. Michael Coe - An Outsider's View of Book of Mormon Archaeology Ep. 268-270 - Mormon Stories",
+          "url": "https://www.mormonstories.org/michael-coe-an-outsiders-view-of-book-of-mormon-archaeology/"
+        },
+        {
+          "name": "Interpreter: A Journal of Latter-day Saint Faith and Scholarship, Volume 32 (2019)",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/Interpreter-Volume-32-PDF.pdf#page=121"
+        },
+        {
+          "name": "Journal of Book of Mormon Studies",
+          "url": "https://faithfulscholarship.org/wp-content/uploads/2024/08/Last-Ditch-Warfare-in-Ancient-Mesoamerica-Recalls-the-Book-of-Mor.pdf#page=3"
+        },
+        {
+          "name": "Transcript of Mormon Stories 2011 interview with Michael Coe | by Jonathan Ellis | Medium",
+          "url": "https://medium.com/%40jellistx/transcript-of-mormon-stories-2011-interview-with-michael-coe-73dc6438e99"
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "q": "\"Book of Mormon\" agriculture stored food \"Ceren\" manioc village fields caracol",
+      "entries": [
+        {
+          "name": "Anachronisms: Accidental Evidence in Book of Mormon Criticisms — Chapter 4: Ancient Culture",
+          "url": "https://cdn.interpreterfoundation.org/jnlpdf/roper-v65-2025-113-152-PDF.pdf#page=12"
+        },
+        {
+          "name": "MORIANCUMER: 06/07/11",
+          "url": "https://moriancumr.blogspot.com/2011_06_07_archive.html"
+        },
+        {
+          "name": "The Jaredites",
+          "url": "https://moriancumr2.blogspot.com/?m=0"
+        },
+        {
+          "name": "MORIANCUMER: 03/13/15",
+          "url": "https://moriancumr.blogspot.com/2015_03_13_archive.html"
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "q": "\"book of mormon\" \"TT 99\" \"Schneider\" abecedary Nephi Semitic Egyptian",
+      "entries": []
+    }
+  ]
+}

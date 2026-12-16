@@ -1,0 +1,66 @@
+﻿metric,removed,1830 max,1830 start,modern max,modern start,KJV max,KJV start
+chains,after,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,also,14,Alma 32:29,14,Alma 32:30,9,Joshua 14:10
+chains,although,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,and,11,Alma 32:29,11,Alma 32:30,9,1 Corinthians 13:8
+chains,as,13,Alma 32:29,13,Alma 32:30,10,Leviticus 26:41
+chains,because,13,Alma 32:29,13,Alma 32:30,10,1 Corinthians 13:8
+chains,before,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,behold,10,1 Nephi 10:9,11,4 Nephi 1:6,10,Leviticus 26:41
+chains,but,13,Helaman 8:18,13,Helaman 8:18,10,Leviticus 26:41
+chains,even,14,Alma 32:29,14,Alma 32:30,9,1 Chronicles 28:13
+chains,except,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,for,13,Helaman 8:16,13,Helaman 8:16,9,Leviticus 26:41
+chains,if,13,Helaman 8:16,13,Helaman 8:16,10,1 Corinthians 13:8
+chains,lest,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,nevertheless,14,Alma 32:30,14,Alma 32:30,10,Leviticus 26:41
+chains,notwithstanding,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,now,12,Helaman 8:18,12,Helaman 8:18,10,Leviticus 26:41
+chains,or,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,since,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,that,14,Alma 32:29,14,Alma 32:30,9,1 Chronicles 28:13
+chains,then,13,Alma 32:29,14,Alma 32:30,9,Leviticus 26:41
+chains,therefore,13,Alma 32:29,13,Alma 32:30,10,Leviticus 26:41
+chains,thus,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,until,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,when,14,Alma 32:29,14,Alma 32:30,9,Leviticus 26:41
+chains,wherefore,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,while,14,Alma 32:29,14,Alma 32:30,10,Leviticus 26:41
+chains,yea,13,Alma 32:30,13,Alma 32:30,10,Leviticus 26:41
+chains,yet,14,Alma 32:29,14,Alma 32:30,10,1 Corinthians 13:8
+neg,cannot,18,2 Nephi 2:13,18,2 Nephi 2:13,16,1 Corinthians 6:5
+neg,neither,16,2 Nephi 2:13,16,2 Nephi 2:13,15,1 Corinthians 6:5
+neg,never,18,2 Nephi 2:13,18,2 Nephi 2:13,16,1 Corinthians 6:5
+neg,no,13,2 Nephi 2:11,13,2 Nephi 2:11,15,1 Corinthians 6:5
+neg,none,18,2 Nephi 2:13,18,2 Nephi 2:13,16,1 Corinthians 6:5
+neg,nor,15,2 Nephi 2:13,15,2 Nephi 2:13,13,1 Corinthians 13:2
+neg,not,16,2 Nephi 2:13,16,2 Nephi 2:13,14,Jeremiah 35:6
+neg,nothing,18,2 Nephi 2:13,18,2 Nephi 2:13,16,1 Corinthians 6:5
+neg,without,18,2 Nephi 2:13,18,2 Nephi 2:13,16,1 Corinthians 6:5
+aux,am,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,are,27,3 Nephi 27:21,27,3 Nephi 27:21,26,Leviticus 11:32
+aux,be,25,3 Nephi 27:21,25,3 Nephi 27:21,22,1 Corinthians 15:43
+aux,been,26,Helaman 12:20,26,Helaman 12:20,27,Leviticus 11:32
+aux,being,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,can,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,could,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,did,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,do,28,3 Nephi 27:23,27,3 Nephi 27:22,27,Leviticus 11:32
+aux,doth,29,3 Nephi 27:21,29,3 Nephi 27:21,26,Leviticus 11:32
+aux,had,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,has,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,hath,27,3 Nephi 27:21,27,3 Nephi 27:21,27,Leviticus 11:32
+aux,have,27,Helaman 12:20,27,Helaman 12:20,27,Leviticus 11:32
+aux,is,28,3 Nephi 27:21,28,3 Nephi 27:21,25,Leviticus 11:32
+aux,may,29,3 Nephi 27:21,29,3 Nephi 27:21,25,Leviticus 11:31
+aux,might,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,must,28,3 Nephi 27:21,28,3 Nephi 27:21,26,Leviticus 11:32
+aux,shall,25,2 Nephi 2:22,25,2 Nephi 2:22,22,1 Corinthians 15:43
+aux,shalt,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,should,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,was,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,were,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,will,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,wilt,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,would,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32
+aux,wouldst,29,3 Nephi 27:21,29,3 Nephi 27:21,27,Leviticus 11:32

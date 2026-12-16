@@ -1,0 +1,90 @@
+[
+  {
+    "id": "M01",
+    "q": "\"Book of Mormon\" \"adjacent\" conjunctions observed expected shuffled discourse markers KJV ratio connectors behold stylometry",
+    "entries": [
+      {
+        "name": "Journal of Book of Mormon Studies",
+        "url": "https://dl1.icdst.org/pdfs/files4/ce5a24c97050be14501f546eb10b72be.pdf#page=7"
+      },
+      {
+        "name": "On Verifying Wordprint Studies - BYU Studies",
+        "url": "https://byustudies.byu.edu/article/on-verifying-wordprint-studies-book-of-mormon-authorship"
+      },
+      {
+        "name": "Book of Mormon Central",
+        "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/carmack/2018-03-16/stanford_carmack_is_the_book_of_mormon_a_pseudo-archaic_text_2018.pdf#page=26"
+      },
+      {
+        "name": "The Implications of Past-Tense Syntax in the Book of Mormon",
+        "url": "https://archive.bookofmormoncentral.org/sites/default/files/archive-files/pdf/carmack/2015-12-29/carmack_the_implications_2015.pdf#page=7"
+      }
+    ]
+  },
+  {
+    "id": "M01",
+    "q": "\"Book of Mormon\" clustering \"function words\" adjacency KJV \"Late War\" bigram statistic stylometry transition matrix n-grams",
+    "entries": [
+      {
+        "name": "Stylometric Analysis of the Book of Mormon — Full Manuscript",
+        "url": "https://ldstruthclaims.com/full-manuscript"
+      },
+      {
+        "name": "Stylometric Analysis of the Book of Mormon — Full Manuscript",
+        "url": "https://www.ldstruthclaims.com/full-manuscript"
+      },
+      {
+        "name": "Book of Mormon Evidence, Part 4 of 10: The Wordprint Track Record | TheBookofMormon.AI",
+        "url": "https://thebookofmormon.ai/2026/10/21/book-of-mormon-evidence-part-4-wordprint-track-record/"
+      },
+      {
+        "name": "Was the Book of Mormon Plagiarized from View of the Hebrews and The Late War? | Answering the CES Letter",
+        "url": "https://www.cesletter.info/bom-sources/"
+      }
+    ]
+  },
+  {
+    "id": "M01",
+    "q": "site:scholarsarchive.byu.edu \"Book of Mormon\" conjunctions behold verbal punctuation discourse markers frequency biblical and now",
+    "entries": [
+      {
+        "name": "Verbal Punctuation in the Book of Mormon I: (And) Now",
+        "url": "https://scholarsarchive.byu.edu/interpreter/vol50/iss1/5/"
+      },
+      {
+        "name": "Verbal Punctuation in the Book of Mormon III—<i>Behold</i>",
+        "url": "https://scholarsarchive.byu.edu/interpreter/vol63/iss1/7/"
+      },
+      {
+        "name": "Word Pairs and Distinctive Combinations in the Book of Mormon",
+        "url": "https://scholarsarchive.byu.edu/jbms/vol12/iss2/5/"
+      },
+      {
+        "name": "What's in a Word?: The Language of Scriptures",
+        "url": "https://scholarsarchive.byu.edu/jbms/vol12/iss2/11/"
+      }
+    ]
+  },
+  {
+    "id": "M01",
+    "q": "site:development.byustudies.byu.edu discourse markers \"behold\" frequencies and lexical adjacent word patterns Book of Mormon",
+    "entries": [
+      {
+        "name": "Hebraisms in the Book of Mormon - BYU Studies",
+        "url": "https://development.byustudies.byu.edu/article/hebraisms-in-the-book-of-mormon-a-preliminary-survey"
+      },
+      {
+        "name": "Behold I - BYU Studies",
+        "url": "https://development.byustudies.byu.edu/article/behold-i"
+      },
+      {
+        "name": "“With strong hand and with outstretched arm” (Deuteronomy 4:34); “With outstretched hand and with strong arm” (Jeremiah 21:5)",
+        "url": "https://development.byustudies.byu.edu/article/with-strong-hand-and-with-outstretched-arm-deuteronomy-43-4-with-outstretched-hand-and-with-strong-arm-jeremiah-21-5-chiasmus-in-deuteronomy-and-jeremiah"
+      },
+      {
+        "name": "The Language of the Original Text of the Book of Mormon - BYU Studies",
+        "url": "https://development.byustudies.byu.edu/article/the-language-of-the-original-text-of-the-book-of-mormon"
+      }
+    ]
+  }
+]
