@@ -106,7 +106,7 @@ export function search(s){
       ${s.shelf==='books'?byBook(s):s.shelf==='saved'?saved(s):related(s)}
       <details class="compare"><summary>Compare all works</summary>
         <p class="note">Full texts · ${s.paired?'matching verses':'occurrences'} per 10,000 words</p>
-        ${s.searches.map(r=>`<div class="row"><b>${esc(corpora[r.key])}</b><small>${fmt(r.count)} · ${r.rate.toFixed(2)} per 10k</small></div>`).join('')}
+        ${s.searches.map(r=>`<div class="row"><b>${r.key==='modern'?'BoM Modern':esc(corpora[r.key])}</b><small>${fmt(r.count)} · ${r.rate.toFixed(2)} per 10k</small></div>`).join('')}
       </details>
     </section>
     <section class="readings">
