@@ -91,9 +91,9 @@ for key,book in texts.items():
         source=byte[target][j]
         base=cost(block)
         # Random word orders preserve the dictionary vocabulary and general byte length.
-        shuffled=sorted(cost(block,b' '.join(rng.permutation(source.split()).tolist())) for _ in range(5))[2]
-        rows.append([change,*mirrors,int(j),scaled(v@Y[j]),base,cost(block,source),shuffled,
-                     cost(block,byte[key][i-1]) if prev else None,*map(scaled,xy[i])])
+        shuffled=sorted(cost(block,b' '.join(rng.permutation(source.split()).tolist())) for _ in range(5))
+        rows.append([change,*mirrors,int(j),scaled(v@Y[j]),base,cost(block,source),shuffled[2],
+                     cost(block,byte[key][i-1]) if prev else None,*map(scaled,xy[i]),shuffled])
     out[key]=rows
     print(key,len(rows),'scores',flush=True)
 (root/'data/semantic.json').write_text(json.dumps(out,separators=(',',':')),encoding='utf-8')

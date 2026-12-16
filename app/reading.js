@@ -89,11 +89,11 @@ export function search(s){
     <div class="row options"><div class="row">${bookPicker(s)}${s.work==='bom'?editions(s):''}${seg('expand',[[true,'Word forms'],[false,'Exact']],s.expand)}</div>
     <div class="row">${questionMenu(s)}${btn('chapter',s.start,'Browse',false,'plain')}${btn('clear','','Clear',false,'plain')}</div></div>
     <div class="query-line">
-      <label><span>Find a word or phrase</span><input id="query" type="search" placeholder="Try faith or light of Christ" aria-label="Word or phrase" maxlength="150" value="${esc(s.query)}"></label>
+      <label><span>${s.tool==='M29'?'Group A · any of these':'Find a word or phrase'}</span><input id="query" type="search" placeholder="Try faith or light of Christ" aria-label="Word or phrase" maxlength="150" value="${esc(s.query)}"></label>
       <label class="relation"><span>In one verse</span><select data-pick="relation" aria-label="How words connect">
         ${[['with','With'],['or','Or'],['without','Without']].map(([v,t])=>`<option value="${v}" ${v===s.relation?'selected':''}>${t}</option>`).join('')}
       </select></label>
-      <label><span>Connect another idea</span><input id="other" type="search" placeholder="Optional, e.g. grace, mercy" aria-label="Second word or phrase" maxlength="150" value="${esc(s.other)}"></label>
+      <label><span>${s.tool==='M29'?'Group B · any of these':'Connect another idea'}</span><input id="other" type="search" placeholder="${s.tool==='M29'?'Try evil, sin':'Optional, e.g. grace, mercy'}" aria-label="Second word or phrase" maxlength="150" value="${esc(s.other)}"></label>
     </div>
     ${typo?`<p class="note">Did you mean ${btn('query',s.query.replace(/\bchirst\b/ig,'Christ'),'Christ',false,'inline')}?</p>`:''}
     ${wordForms(s)}

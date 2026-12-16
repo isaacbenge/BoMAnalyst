@@ -241,6 +241,8 @@ test('open charts and passages, export every series and reproduce a book interse
 });
 
 import {labDefs} from '#app/core/Lab.js';
+import {analysis} from '#app/labView.js';
+import {sharedRun} from '#app/core/StudyGuide.js';
 import {haar,entropy,information,locking} from '#app/core/Signals.js';
 import {deflateRawSync} from 'node:zlib';
 const complete={atlas,studies,texts:{...texts,pearl:read('pearl'),dc:read('dc')},scores:read('semantic'),lab:read('lab')};
@@ -288,6 +290,12 @@ test('all seven tools, mode controls, live term changes, edition switches and ex
       act('mode',mode);
       const v=state().view;
       assert(v.total>0,id+mode);
+      assert(v.guide.how&&v.guide.metric&&v.explanation.heading&&v.explanation.why&&v.explanation.question&&v.explanation.caution,id+mode);
+      const rendered=analysis(state(),v);
+      assert.match(rendered,/As you read/);
+      assert.match(rendered,/How does the tool figure this out/);
+      const unclear=rendered.match(/\b(undefined|NaN|seeded|median|dictionary|phase lock)\b/i);
+      assert(!unclear,id+' '+mode+' showed “'+unclear?.[0]+'”');
       assert(v.current.passages.every(r=>r.body&&r.ref));
       assert.equal(x.csv().length,v.total+1);
       assert(v.shown.every(r=>Number.isFinite(r.score)));
@@ -346,6 +354,9 @@ test('audit ordered phrase links, compression bytes, semantic locations and role
     for(const [i,r] of complete.scores[key].entries()){
       const [change,,,,j,cos,alone,packed,,,a,b]=r;
       assert(Number.isFinite(a)&&Number.isFinite(b)&&other[j]&&Math.abs(cos)<=1000);
+      const tries=r[12];
+      assert(tries.length===5&&tries.every((n,i)=>n>0&&(!i||n>=tries[i-1])));
+      assert.equal(tries[2],r[8]);
       assert(change==null||change>=0&&change<=2000);
       if(i%401===0){
         const bytes=Buffer.from(rows[i].join(' ')),dictionary=Buffer.from(other[j].join(' '));
@@ -355,4 +366,172 @@ test('audit ordered phrase links, compression bytes, semantic locations and role
     }
   }
   function onlyLength(bytes,dictionary){return deflateRawSync(bytes,{level:9,dictionary}).length;}
+});
+
+test('Themes in step explains the Proverbs example and lets a reader follow the actual words',()=>{
+  const x=new AnalystInterface(complete);
+  const act=(a,b)=>x.command(a,b),result=()=>x.getSnapshot().analysis;
+  act('work','kjv');act('query','knowledge, knowing, wisdom');act('other','evil, sin');act('tool','M29');
+  const choice=result().shown.find(row=>row.label.startsWith('Proverbs 14:13'));
+  act('rank',choice.rank);
+  const v=result(),{current:c,explanation:e}=v;
+  assert.equal(c.end,'Proverbs 15:9');assert.equal(c.signal.cells.length,32);
+  assert.deepEqual(c.counts,[4,5]);assert.equal(c.signal.both,0);assert.equal(c.steps,9);
+  assert.deepEqual(e.facts.map(f=>[f.label,f.value]),[['Steadiness','0.8932 / 1'],['Timing','−2°']]);
+  assert.match(e.why,/No verse contains both/);
+  assert.match(e.question,/Proverbs 14:18 and Proverbs 14:19/);
+  const markup=analysis(x.getSnapshot(),v);
+  assert.match(markup,/4 verses/);assert.match(markup,/5 verses/);
+  assert.doesNotMatch(markup,/4 \+ 5 hits/);
+  for(const [step,m] of c.signal.matches.entries()){
+    act('step',step);
+    const {current,explanation}=result();
+    assert.equal(current.passages[0].ref,m.ref);
+    assert(explanation.verseWhy.includes(m.found));
+    assert.equal(current.signal.cells.find(t=>t.ref===m.ref).step,step);
+  }
+  assert.equal(result().current.passages[0].ref,'Proverbs 15:7');
+  act('rank',0);
+  const {current}=result();
+  assert(current.signal.both>0);
+  assert.equal(current.steps,current.counts[0]+current.counts[1]-current.signal.both);
+  assert.match(result().explanation.verseWhy,/group A and .*group B/);
+  act('mode','8');
+  assert.equal(result().current.signal.cells.length,16);
+  act('other','');
+  assert(!result().current);assert(result().guide.how);
+  act('tool','M27');act('work','bom');act('query','dissention');
+  const first=result().current;
+  assert(first.signal.matches.every(m=>/^dissen[st]ions?$/.test(m.terms[0][0])));
+  act('query','<script>alert(1)</script>, Christ');
+  assert(!analysis(x.getSnapshot(),result()).includes('<script>'));
+});
+
+test('Shared wording makes the five tries and the real verse comparison inspectable',()=>{
+  const x=new AnalystInterface(complete);
+  x.command('work','kjv');x.command('tool','M31');x.command('mode','shuffle');
+  const v=x.getSnapshot().analysis,{current:c}=v;
+  assert.equal(c.label,'Isaiah 2:3');assert.equal(c.passages[1].ref,'2 Nephi 12:3');
+  assert.deepEqual(c.reuse.shuffles,[91,91,94,95,96]);
+  assert.equal(c.reuse.length,60);assert(c.reuse.identical);
+  assert.equal(c.before,94);assert.equal(c.after,6);
+  const markup=analysis(x.getSnapshot(),v);
+  assert.match(markup,/middle-size">94</);assert.match(markup,/88 bytes saved/);
+  assert.deepEqual(sharedRun(['a','b','c','d'],['z','a','b','e']),{startA:0,startB:1,length:2,identical:false});
+  x.command('mode','prior');
+  assert.equal(x.getSnapshot().analysis.current.reuse.shuffles,null);
+});
+
+test('D&C 11 and 14 · compare the selected turn, then explore the whole section and its edges',()=>{
+  const x=new AnalystInterface(complete);
+  const act=(a,b)=>x.command(a,b),v=()=>x.getSnapshot().analysis;
+  act('work','dc');act('book','D&C 11');act('query','give heed');act('other','word');
+  act('tool','M28');act('mode','turn');act('onlyHits',true);
+  assert.equal(v().total,1);assert.equal(v().current.score,.728);
+  let html=analysis(x.getSnapshot(),v());
+  assert.equal(v().current.trail[0].value,null);
+  assert.equal((html.match(/<i title=/g)||[]).length,v().current.trail.length-1);
+  assert(html.includes('D&amp;C 11:1 → D&amp;C 11:2 · 0.728'));
+  act('followPair');
+  const chapter=v().current.chapter;
+  assert.equal(chapter.pairs.length,29);assert.equal(chapter.larger,2);
+  assert.equal(chapter.active.score,.728);
+  assert.equal(v().current.score,.768);
+  assert.equal(v().current.passages[1].spots.length,6);
+  act('step',27);
+  assert.equal(v().current.chapter.active.score,.768);
+  const save=x.exportSave();
+  act('mode','turn');x.restore(save);
+  assert.equal(v().current.passages[0].ref,'D&C 11:28');
+  assert.throws(()=>act('step',29));
+  assert.equal(v().current.passages[1].ref,'D&C 11:29');
+  act('book','D&C 14');
+  assert.equal(v().current.steps,10);assert.equal(v().current.chapter.active.score,.637);
+  act('step',9);assert.equal(v().current.chapter.active.to,'D&C 14:11');
+  act('mode','opening');
+  assert.equal(v().current.ends.length,5);
+  assert.equal(v().current.passages[0].ref,'D&C 14:2');
+  act('onlyHits',false);act('book','D&C 11');
+  assert.equal(v().current.label,'D&C 11 ↔ D&C 12');
+  assert.equal(v().current.score,128);
+  for(let step=0;step<5;step++){
+    act('step',step);
+    const {passages,ends}=v().current;
+    const highlighted=passages.map(p=>p.spots.map(([i,j])=>p.body.slice(i,j).toLowerCase()));
+    assert.deepEqual(highlighted[0],highlighted[1]);
+    assert.equal(highlighted[0].length,ends[step].words);
+  }
+  act('depth',1);assert.equal(v().current.steps,1);
+  assert.equal(v().current.score,15);
+  assert.throws(()=>act('depth',2));
+  act('depth',3);act('mode','closing');
+  assert(v().shown.some(r=>r.label==='D&C 11 ↔ D&C 14'));
+  assert.deepEqual(v().current.passages.map(p=>p.ref),['D&C 11:28','D&C 14:9']);
+  assert.equal(x.csv(true)[1].at(-1),3);
+});
+
+test('A missing verse, a real zero and a tie are different. No comparisons wrap.',()=>{
+  const x=new AnalystInterface(complete);
+  const act=(a,b)=>x.command(a,b),v=()=>x.getSnapshot().analysis;
+  act('work','dc');act('book','D&C 13');act('tool','M28');
+  for(const mode of ['5','7','9','turn','whole']){
+    act('mode',mode);assert.equal(v().total,0);assert.equal(x.csv(true).length,1);
+  }
+  act('mode','near');assert.equal(v().current.trail.length,1);
+  const html=analysis(x.getSnapshot(),v());
+  assert(!html.includes('signal drift'));assert(html.includes('no pair'));
+  act('tool','M31');act('mode','prior');assert.equal(v().total,0);
+  act('tool','M29');act('book','D&C 11');act('query','God');act('other','God, Moroni');
+  assert.equal(v().total,0);assert(v().notice.includes('same verses'));
+  act('tool','M27');act('query','Moroni');
+  assert(v().notice.includes('your selection'));
+  const data=structuredClone(complete),refs=Object.keys(data.texts.dc);
+  for(const n of [2,3])data.scores.dc[refs.indexOf('D&C 17:'+n)][0]=0;
+  const y=new AnalystInterface(data);
+  for(const [a,b] of [['work','dc'],['book','D&C 17'],['tool','M28'],['mode','whole']])y.command(a,b);
+  const s=y.getSnapshot(),c=s.analysis.current;
+  assert.equal(c.chapter.active.score,0);assert(c.chapter.equal>=1);
+  assert(analysis(s,s.analysis).includes('style="height:0%"'));
+  assert.equal(c.chapter.pairs[0].from,'D&C 17:1');
+  act('tool','M28');act('mode','5');act('rank',v().total-1);
+  const last=v().shown.at(-1);
+  assert(v().hasNegative&&last.score<0);
+  const bars=[...analysis(x.getSnapshot(),v()).matchAll(/tiny-bar" style="left:([\d.]+)%;width:([\d.]+)%/g)];
+  const [,left,width]=bars.at(-1);
+  assert(+left<50&&Math.abs(+left + +width-50)<1e-7);
+});
+
+test('All seven tools · all modes, empty filters, first and last results, sections and invalid scores',()=>{
+  const x=new AnalystInterface(complete);
+  const act=(a,b)=>x.command(a,b),v=()=>x.getSnapshot().analysis;
+  act('work','dc');
+  for(const {id,modes} of labDefs){
+    act('tool',id);
+    act('query','God');act('other',id==='M29'?'Lord':'');
+    for(const [mode] of modes){
+      act('mode',mode);
+      const total=v().total;
+      if(total){
+        act('rank',total-1);
+        if(v().current.steps)act('step',v().current.steps-1);
+        const state=x.getSnapshot(),result=state.analysis;
+        assert(result.current.passages.length>0);
+        assert(!/\b(undefined|NaN|Infinity)\b/.test(analysis(state,result)),id+mode);
+        if(result.current.series||id==='M30'){
+          assert.equal(result.current.label.split(':')[0],result.current.end.split(':')[0]);
+        }
+        if(result.current.signal){
+          for(const [j,line] of result.current.series.entries()){
+            assert.equal(line.reduce((n,v)=>n+v,0),id==='M29'?result.current.counts[j]:result.current.counts[0]+result.current.counts[1]);
+          }
+        }
+      }
+    }
+    act('query','neverfindthisword');if(!['M27','M29'].includes(id))act('onlyHits',true);
+    for(const [mode] of modes){
+      act('mode',mode);assert.equal(v().total,0,id+mode);assert(!v().current);
+      assert.equal(x.csv(true).length,1);assert(v().notice);
+      assert(!analysis(x.getSnapshot(),v()).includes('class="lab-read"'));
+    }
+  }
 });

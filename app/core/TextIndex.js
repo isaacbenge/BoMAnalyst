@@ -101,6 +101,14 @@ export default class TextIndex {
     const hits=q=>find(row.x,compile(alternatives(q),expand));
     return highlight({row,left:hits(query),right:hits(other)});
   }
+  // Keep each field separate so the same phrase can belong to both groups.
+  matchedForms(ids,query,expand){
+    const compiled=compile(alternatives(query),expand);
+    return ids.map(id=>{
+      const {x}=this.lines[id];
+      return [...new Set(find(x,compiled).map(([i,n])=>x.slice(i,i+n).join(' ')))];
+    });
+  }
   marked(id,spans=[]){
     const row=this.lines[id];
     return highlight({row,left:spans.slice(0,1),right:spans.slice(1)});

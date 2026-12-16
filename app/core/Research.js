@@ -97,7 +97,7 @@ export class Notebook extends BaseModel {
   constructor(json) {
     super(json,{edition:'1830',width:120,selected:null,tab:'search',pattern:'M13',history:'H01',
       query:'Christ',other:'',relation:'with',expand:true,book:'',page:0,rate:true,common:false,
-      work:'bom',chapter:'',tool:'',mode:'',rank:0,step:0,span:128,theme:1,actor:'',action:'',onlyHits:false,
+      work:'bom',chapter:'',tool:'',mode:'',rank:0,step:0,span:128,depth:5,theme:1,actor:'',action:'',onlyHits:false,
       focus:0,verse:0,scale:'percent',shelf:'words',marked:[]});
   }
 }

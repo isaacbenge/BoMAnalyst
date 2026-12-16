@@ -55,11 +55,15 @@ export function information(tags,lag=1){
   const n=tags.length-lag;
   return Math.max(0,entropy(a,n)+entropy(b,n)-entropy(pairs,n));
 }
-export function landscapes(rows,size,lex){
+export function wordClasses(lex){
   const categories=new Map();
   ['first','second','third','links','neg','aux','common'].forEach((key,i)=>{
     for(const w of lex[key])if(!categories.has(w))categories.set(w,i);
   });
+  return categories;
+}
+export function landscapes(rows,size,lex){
+  const categories=wordClasses(lex);
   const results=[];
   for(let i=0;i<rows.length;i++){
     const counts=new Map(),tags=[];

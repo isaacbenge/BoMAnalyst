@@ -15,9 +15,11 @@ function controls(s,v){
     '<div class="segments">'+v.modes.map(([id,name])=>btn('mode',id,name,id===v.mode)).join('')+'</div>'+
     (v.id==='M26'?menu('actor','Subject',v.actors.map(x=>[x,x[0].toUpperCase()+x.slice(1)]),s.actor,'All subjects')+
       menu('action','Action',v.actions.map(x=>[x,x]),s.action,'All actions'):'')+
+    (v.chapters?.length>1?menu('rank','Choose a chapter or section',v.chapters,s.rank):'')+
+    (v.mode==='opening'||v.mode==='closing'?menu('depth','Verses to compare',[1,3,5].map(n=>[n,(v.mode==='opening'?'First ':'Last ')+(n===1?'verse':n+' verses')]),s.depth):'')+
     (v.id==='M30'?menu('span','Window length',[64,128,256].map(x=>[x,x+' words']),s.span):'')+
     (signal?menu('preset','Suggested themes',themes.map(([pair,a],i)=>[i,v.id==='M29'?pair:a]),live?-1:s.theme,live?'Try a theme…':''):'')+
-    (live&&!signal?'<div class="segments">'+btn('onlyHits',false,s.book?'Selected book':'Whole work',!s.onlyHits)+btn('onlyHits',true,'Search results',s.onlyHits)+'</div>':'')+
+    (live&&!signal?'<div class="segments">'+btn('onlyHits',false,s.book?(v.key==='dc'?'Selected section':'Selected book'):'Whole work',!s.onlyHits)+btn('onlyHits',true,'Search results',s.onlyHits)+'</div>':'')+
     '</div>';
 }
 const nav=(key,i,n,by=1)=>'<div class="row pages">'+
@@ -34,47 +36,128 @@ function projection(trail){
     trail.map((p,i)=>'<circle cx="'+points[i].split(',')[0]+'" cy="'+points[i].split(',')[1]+'" r="'+(p.active?5:2.5)+'" fill="'+(p.active?'#a85138':'#39312b')+'"><title>'+esc(p.ref)+'</title></circle>').join('')+
     '</svg><small>'+esc(trail[0].ref)+' → '+esc(trail.at(-1).ref)+' · 2D projection</small>';
 }
-function trace(v,c){
-  if(c.parts)return '<div class="roles">'+c.parts.map(t=>'<span>'+esc(t)+'</span>').join('<b>→</b>')+'</div>';
-  if(c.series)return c.series.map((line,i)=>'<div class="strip-label">'+esc(i?v.other:v.query)+'</div><div class="signal wave'+i+'">'+line.map((x,j)=>
-    '<i class="'+(x?'lit ':'')+(j===line.length/2?'middle':'')+'" title="Verse '+(j+1)+' · '+(x?'match':'absent')+'"></i>').join('')+'</div>').join('')+
-    '<small>Each block is a verse. Filled blocks contain the search term.</small>';
-  if(c.trail)return projection(c.trail)+'<div class="strip-label">Movement between verses</div><div class="signal drift">'+c.trail.map(t=>
-    '<i title="'+esc(t.ref)+' · '+(t.value==null?'chapter start':t.value/1000)+'" class="'+(t.active?'lit':'')+'" style="height:'+Math.max(4,Math.min(100,(t.value||0)/10))+'%"></i>').join('')+'</div><small>Higher bars indicate a larger change in meaning. Terracotta marks your verse.</small>';
+
+function marks(s,v,c){
+  const {matches,cells}=c.signal;
+  const pair=c.series.length===2;
+  return c.series.map((line,i)=>{
+    const label=pair?'Group '+(i?'B':'A'):'Search';
+    const hits=c.counts[i];
+    const count=pair?hits+' verse'+(hits===1?'':'s'):'First half · '+c.counts[0]+'   Second half · '+c.counts[1];
+    const boxes=line.map((lit,j)=>{
+      const {ref,step}=cells[j];
+      const mid=j===line.length/2?'middle':'';
+      if(!lit)return '<i class="'+mid+'" title="'+esc(ref)+'"></i>';
+      const active=s.step===step,word=matches[step].terms[i].join(', ');
+      const hint=esc(ref+' · '+label+' · '+word);
+      return '<button type="button" data-act="step" data-x="'+step+'" aria-pressed="'+active+'" title="'+hint+'" aria-label="'+hint+'" class="lit '+mid+(active?' active':'')+'"></button>';
+    }).join('');
+    return '<div class="strip-label legend-'+i+'"><span><b>'+label+'</b> '+esc(i?v.other:v.query)+'</span><strong>'+count+'</strong></div>'+
+      '<div class="signal match-strip wave'+i+'">'+boxes+'</div>';
+  }).join('')+'<small class="strip-help">One block per verse. Pick a colored block to read it.</small>';
+}
+function chapterChart(s,c){
+  const {pairs}=c.chapter;
+  const bars=pairs.map(({name,from,to,score},i)=>{
+    const hint=esc(from+' → '+to+' · '+fmt(score));
+    return '<button type="button" data-act="step" data-x="'+i+'" aria-pressed="'+(s.step===i)+'" title="'+hint+'" aria-label="'+hint+'">'+
+      '<span class="change-track"><i style="height:'+(c.score?100*score/c.score:0)+'%"></i></span><small>'+esc(name)+'</small></button>';
+  }).join('');
+  return '<div class="pair-chart" role="group" aria-label="Verse pairs in reading order">'+bars+'</div>'+
+    '<small class="strip-help">Each bar compares two verses. The tallest shows the biggest change here. A score of zero leaves the space empty.</small>'+
+    (c.chapter.larger?btn('step',c.chapter.peakStep,'Go to the biggest change →',false,'inline'):'')+
+    '<div class="match-nav">'+(s.step?btn('step',s.step-1,'← Previous'):'<span></span>')+
+    menu('step','Choose a verse pair',pairs.map(({name,score},i)=>[i,name+' · '+fmt(score)]),s.step)+
+    (s.step+1<pairs.length?btn('step',s.step+1,'Next →'):'<span></span>')+'</div>';
+}
+function changes(trail){
+  const pairs=trail.filter(t=>t.value!=null);
+  if(!pairs.length)return '<p>This chapter has just one verse. There is no pair to compare.</p>';
+  const scale=Math.max(...pairs.map(t=>t.value),1);
+  const active=pairs.some(t=>t.active);
+  return '<div class="strip-label">Change between neighbors</div><div class="signal drift">'+pairs.map(t=>
+    '<i title="'+esc(t.from+' → '+t.ref+' · '+fmt(t.value/1000))+'" class="'+(t.active?'lit':'')+'" style="height:'+100*t.value/scale+'%"></i>').join('')+'</div>'+
+    '<small>The first bar compares '+esc(pairs[0].from)+' and '+esc(pairs[0].ref)+'. A taller bar means a bigger change here. '+(active?'The orange dot marks your verse. Its change is measured from the verse before it.':'The orange dot marks the first verse. It has no verse before it, so it gets no bar.')+'</small>';
+}
+function trace(s,v,c){
+  if(c.parts)return '<div class="roles">'+c.parts.map((t,i)=>'<span><small>'+['Who','Action','Who or what'][i]+'</small>'+esc(t)+'</span>').join('<b>→</b>')+'</div>';
+  if(c.series)return marks(s,v,c);
+  if(c.trail)return '<details class="path-guide"><summary>See the ideas move through the chapter</summary>'+
+    '<p>Each dot is a verse. The line follows the order you read them in. Dots that sit close together may share ideas. This small map leaves out some details.</p>'+
+    projection(c.trail)+changes(c.trail)+'</details>';
   return '';
 }
+function evidenceNav(s,c){
+  if(c.chapter||c.steps<2)return '';
+  if(c.ends)return '<div class="match-nav">'+(s.step?btn('step',s.step-1,'← Previous'):'<span></span>')+
+    menu('step','Read a matching pair',c.ends.map((p,i)=>[i,p.label+' · '+p.words+' words']),s.step)+
+    (s.step+1<c.steps?btn('step',s.step+1,'Next →'):'<span></span>')+'</div>';
+  if(!c.signal)return nav('step',s.step,c.steps);
+  const choices=c.signal.matches.map((m,i)=>[i,(i+1)+' of '+c.steps+' · '+m.ref]);
+  return '<div class="match-nav">'+(s.step>0?btn('step',s.step-1,'← Previous'):'<span></span>')+
+    menu('step','Read a matching verse',choices,s.step)+
+    (s.step<c.steps-1?btn('step',s.step+1,'Next →'):'<span></span>')+'</div>';
+}
+function spaceComparison(c){
+  const trials=c.reuse.shuffles;
+  const sizes=trials?'<div class="trial-title">Five tries, from smallest to biggest</div>'+
+    '<ol class="trials" aria-label="Space used in bytes">'+trials.map((n,i)=>'<li'+(i===2?' class="middle-size"':'')+'>'+n+'</li>').join('')+'</ol>'+
+    '<p>We use the middle size, '+c.before+' bytes. That way one very big or small try won’t decide the result.</p>':'';
+  const row=(size,label)=>'<div class="size-row"><span>'+label+'</span><span class="size-track"><i style="width:'+100*size/Math.max(c.before,c.after)+'%"></i></span><b>'+size+' bytes</b></div>';
+  return '<div class="space-demo">'+sizes+row(c.before,trials?'Mixed up':'Verse alone')+row(c.after,trials?'Real order':'With help')+'</div>';
+}
 function reading(s,v){
-  const c=v.current;
+  const c=v.current,x=v.explanation;
   if(!c)return '';
-  const head=c.end?c.label+' – '+c.end:c.parts?'Relationship':c.label;
-  return '<section class="lab-read">'+
-    '<div class="caps red">'+esc(head)+'</div><h2>'+fmt(c.score)+' '+v.metricUnit+'</h2>'+
-    (c.parts?'':'<p class="note">'+esc(c.note)+'</p>')+
-    (c.detail?'<p class="note">'+esc(c.detail)+'</p>':'')+trace(v,c)+
-    (c.steps>1?nav('step',s.step,c.steps):'')+
+  const head=c.whole?c.label:c.end?c.label+' – '+c.end:c.parts?'Who does what':c.label;
+  const facts=x.facts.map(f=>'<div class="score-fact"><div><b>'+esc(f.label)+'</b><strong>'+esc(f.value)+'</strong></div><p>'+esc(f.meaning)+'</p></div>').join('');
+  return '<section class="lab-read" aria-label="Why this result">'+
+    '<div class="caps red">'+esc(head)+'</div><h2>'+esc(x.heading)+'</h2>'+
+    (c.parts?trace(s,v,c):'')+
+    '<p class="result-why">'+esc(x.why)+'</p>'+
+    (c.chapter?chapterChart(s,c):'')+
+    (v.mode==='turn'?btn('followPair','','See this pair in the whole chapter →',false,'inline follow-pair'):'')+
+    (c.series?trace(s,v,c):'')+(c.reuse?spaceComparison(c):'')+
+    (facts?'<div class="score-facts">'+facts+'</div>':'')+
+    '<div class="read-prompt"><b>As you read</b> '+esc(x.question)+'</div>'+
+    evidenceNav(s,c)+
+    (x.verseWhy?'<div class="why-match" role="status">'+esc(x.verseWhy)+'</div>':'')+
     '<div class="lab-passages">'+c.passages.map(r=>'<div class="fragment">'+
       '<div class="row"><b>'+esc(r.ref)+'</b><small>'+esc(r.caption||'')+'</small>'+
       btn('chapter',r.mark,'Read',false,'inline')+btn('mark',r.mark,s.marked.includes(r.mark)?'✓ Saved':'+ Save',s.marked.includes(r.mark),'pin')+'</div>'+
-      '<div class="passage">'+passage([r])+'</div></div>').join('')+'</div></section>';
+      '<div class="passage">'+passage([r])+'</div></div>').join('')+'</div>'+
+    (c.trail?trace(s,v,c):'')+'</section>';
+}
+function rankBar(v,score){
+  const width=Math.abs(score)*(v.hasNegative?50:100)/v.max;
+  const start=v.hasNegative?(score<0?50-width:50):0;
+  return (v.hasNegative?'<i class="rank-zero"></i>':'')+'<span class="tiny-bar" style="left:'+start+'%;width:'+width+'%"></span>';
+}
+function ranking(s,v){
+  return '<section class="rank-list"><div class="row"><small>'+esc(v.guide.metric)+'</small><small>'+(v.mode==='low'?'Lowest first':'Highest first')+'</small></div>'+
+    (v.hasNegative?'<small class="signed-key">Left of center is below zero. Right is above.</small>':'')+
+    v.shown.map(r=>btn('rank',r.rank,rankBar(v,r.score)+'<b>'+esc(r.label)+'</b><strong>'+fmt(r.score)+(v.id==='M31'?'%':'')+'</strong><small>'+esc(r.note)+'</small>',s.rank===r.rank,'rank')).join('')+
+    (v.total>8?nav('rank',v.page,v.total,8):'')+'</section>';
 }
 export function analysis(s,v,editionToggle=''){
   const live=s.tab==='search',c=v.current;
   const scope=live&&s.book?s.book:corpora[v.key];
   return '<section class="panel lab">'+
-    '<div class="row lab-top">'+(live?'<div><div class="caps red">'+esc(v.unit)+'</div><h2>'+esc(v.title)+'</h2></div>':editionToggle)+
+    '<div class="row lab-top">'+(live?'<div><div class="caps red">Study tool '+v.id.slice(1)+'</div><h2>'+esc(v.title)+'</h2></div>':editionToggle)+
       '<div class="lab-actions">'+btn('toolcsv','','↓ Analysis CSV',false,'plain')+
       (live?btn('tool','','Close',false,'plain'):btn('customize','','Use in Word explorer →',false,'inline'))+'</div></div>'+
-    (live?'<p class="note">'+esc(v.summary)+'</p>':'')+controls(s,v)+
+    (live?'<p class="lab-summary">'+esc(v.summary)+'</p>':'')+
+    controls(s,v)+
+    '<div class="guide-line"><span aria-hidden="true">i</span><div>'+esc(v.guide.how)+
+      (v.guide.scope?'<small>'+esc(v.guide.scope)+'</small>':'')+'</div></div>'+
     '<p class="scope">'+esc(scope)+
-    (v.id==='M25'||v.id==='M28'&&v.mode==='near'||v.id==='M31'&&v.mode!=='prior'?' × '+esc(v.comparison):'')+
-    (isSignal(v.id)?' · '+(v.query?'“'+esc(v.query)+'”':'First search')+(v.id==='M29'?' × '+(v.other?'“'+esc(v.other)+'”':'second search')+' · each counted separately':' · first search only'):'')+
-    ' · '+fmt(v.total)+' results</p>'+
-    (c?'<div class="lab-body"><section class="rank-list"><div class="row"><small>Ranked by '+esc(v.metricUnit)+'</small><small>'+(v.mode==='low'?'Lowest first':'Highest first')+'</small></div>'+
-      v.shown.map(r=>btn('rank',r.rank,'<span class="tiny-bar" style="width:'+Math.abs(r.score)*100/v.max+'%"></span><b>'+esc(r.label)+'</b><strong>'+fmt(r.score)+'</strong><small>'+esc(r.note)+'</small>',s.rank===r.rank,'rank')).join('')+
-      (v.total>8?nav('rank',v.page,v.total,8):'')+'</section>'+reading(s,v)+'</div>':
+    (v.id==='M25'||v.id==='M28'&&v.mode==='near'||v.id==='M31'&&v.mode!=='prior'?' compared with '+esc(v.comparison):'')+
+    ' · '+fmt(v.total)+' result'+(v.total===1?'':'s')+(v.total>1?' · Pick a row to see why it matched.':'')+'</p>'+
+    (c?(v.total===1&&c.whole?'<div class="one-chapter">'+reading(s,v)+'</div>':'<div class="lab-body">'+ranking(s,v)+reading(s,v)+'</div>'):
       '<div class="lab-empty">'+esc(v.notice)+'</div>')+
-    '<details><summary>How this works</summary><p>'+esc(v.method)+'</p>'+
-    (v.id==='M25'?'<p class="note">A KJV search reverses the comparison and uses phrase counts from the modern Book of Mormon.</p>':'')+
-    (live&&!isSignal(v.id)?'<p class="note">Search results restrict the selected verse or start of the passage to your matches. Surrounding verses stay in context.</p>':'')+
+    (c?'<div class="lab-caution"><b>Keep in mind</b> '+esc(v.explanation.caution)+'</div>':'')+
+    '<details class="lab-how"><summary>How does the tool figure this out?</summary><p>'+esc(v.method)+'</p>'+
+    (v.id==='M25'?'<p class="note">When you start in the Bible, we look for phrases that appear once in the modern Book of Mormon.</p>':'')+
+    (live&&!isSignal(v.id)&&!['opening','closing','whole','turn'].includes(v.mode)?'<p class="note">With Search results on, the starting verse (or the center of a mirror) must match your search. You can still read the verses around it.</p>':'')+
     '</details></section>';
 }

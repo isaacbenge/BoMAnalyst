@@ -73,11 +73,18 @@ function render(s){
   const focus=field?.matches('#query,#other')?'#'+field.id:null;
   const range=focus?[field.selectionStart,field.selectionEnd]:null;
   const savedScroll=$('.lab-passages')?.scrollTop||0;
+  const pairScroll=$('.pair-chart')?.scrollTop||0;
   const side=$('.side')?.scrollTop||0;
   $('#app').innerHTML=s.tab==='search'?search(s):`<div class="layout">${catalog(s)}<main>${s.tab==='pattern'?pattern(s):history(s)}</main></div>`;
   if(focus&&$(focus)){$(focus).focus({preventScroll:true});$(focus).setSelectionRange(...range);}
   if($('.side'))$('.side').scrollTop=side;
   if($('.lab-passages'))$('.lab-passages').scrollTop=savedScroll;
+  const pairs=$('.pair-chart'),activePair=$('.pair-chart [aria-pressed=true]');
+  if(pairs&&activePair){
+    pairs.scrollTop=pairScroll;
+    const y=activePair.offsetTop;
+    if(y<pairs.scrollTop||y+activePair.offsetHeight>pairs.scrollTop+pairs.clientHeight)pairs.scrollTop=y;
+  }
   if($('.chart') && $('.pointer circle')){
     const marker=$('.pointer circle').getBoundingClientRect();
     const box=$('.chart').getBoundingClientRect();
@@ -96,8 +103,8 @@ function methods(){
     <p>The 31 text patterns and 12 historical comparisons are starting points for study. First publication has not been established. An English pattern cannot establish authorship, a source language or a historical identification.</p>
     <h2>Texts</h2><p>BYU Office of Digital Humanities, ${articleLink('https://github.com/BYU-ODH/OpenScripture','OpenScripture')} (${articleLink('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}). We joined the 1830 cells, removed the bracketed correction at 3 Nephi 20:19, and kept modern locators. The modern text, KJV, Pearl of Great Price and Doctrine and Covenants come from ${articleLink('https://github.com/bcbooks/scriptures-json','bcbooks, Scriptures JSON')}. Headings and notes are excluded.</p>
     <p>Doctrine and Covenants includes sections 1–138. The source omits the Official Declarations. The Pearl of Great Price contains its five books. Word explorer counts verses separately in each work. Select a work to read the results.</p>
-    <h2>Study tools · M25–M31</h2><p>Choose an analysis below your query. Select a result to read the passages and open How this works for the scoring rule. Wavelets use the first search. Phase synchronization uses each field separately. Other tools can filter by matching verses or analyze the whole selection.</p>
-    <p>Semantic comparisons use a local calculation with ${articleLink('https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2','all-MiniLM-L6-v2')}. The KJV is compared with the modern Book of Mormon. Other works are compared with the KJV. Scores are exploratory rankings. A match can come from ordinary language, quotations or shared subject matter.</p>
+    <h2>Study tools · M25–M31</h2><p>Choose a study tool below your search. Pick a result to see why it came up and what you might look for as you read. “Where a theme changes” uses the first box. “Themes in step” follows each box separately. Pick a colored block to read a verse. For the other tools you can choose the whole work or just your search results.</p>
+    <p>To find verses that sound alike, we used a computer model called ${articleLink('https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2','all-MiniLM-L6-v2')}. The KJV is compared with the modern Book of Mormon. Other works are compared with the KJV. A high score is a reason to read closely. Two writers can use the same words for different reasons.</p>
     <h2>Study words together</h2>
     <p>Word forms includes common English plurals and selected spelling variants such as Savior and Saviour, or dissention and dissension. Each position in a phrase can vary. This is a rule-based aid, so some words may be missed or have more than one sense. Select Exact for a literal token search. Commas separate alternatives in either field. With requires both groups, Or allows either, and Without excludes the second.</p>
     <p>For one field, counts record occurrences. For two fields they record qualifying verses. Related words count once per verse and exclude the query terms and, by default, the common list. The list follows your book filter. Select a word to pair it with the first search. Saved verses last until the page is closed or reloaded.</p>
@@ -132,7 +139,9 @@ document.addEventListener('click',e=>{
   if(act==='save-list')return download(true);
   ui.command(act,['width','page','focus','verse','question','rank','step'].includes(act)?Number(x):['rate','common','expand','onlyHits'].includes(act)?x==='true':x);
   if(act!=='mark'&&$('.lab-passages'))$('.lab-passages').scrollTop=0;
-  if(act==='rank'&&$('.lab-read')&&matchMedia('(max-width: 700px)').matches)$('.lab-read').scrollIntoView({block:'start'});
+  if((act==='rank'||act==='followPair')&&$('.lab-read')&&(matchMedia('(max-width: 700px)').matches||$('.lab-read').getBoundingClientRect().top<0))$('.lab-read').scrollIntoView({block:'start'});
+  if(act==='step'&&t.closest('.pair-chart'))$('.pair-chart [aria-pressed=true]')?.focus({preventScroll:true});
+  if(act==='step'&&$('.why-match'))$('.why-match').scrollIntoView({block:'nearest'});
   if(act==='clear')$('#query').focus();
   if(act==='page')$('.readings').scrollIntoView({block:'start'});
   if(act==='selected' && $('.study-evidence')){
@@ -145,7 +154,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.matches('#query,#other'))ui.command(e.target.id,e.target.value);});
 document.addEventListener('change',e=>{const key=e.target.dataset.pick;if(key){
-  ui.command(key,['question','span','preset'].includes(key)?Number(e.target.value):e.target.value);
+  ui.command(key,['question','span','depth','preset','rank','step'].includes(key)?Number(e.target.value):e.target.value);
+  if(key==='rank'&&$('.lab-read')&&matchMedia('(max-width: 700px)').matches)$('.lab-read').scrollIntoView({block:'start'});
   if($('.lab-passages')&&key!=='chapter')$('.lab-passages').scrollTop=0;
 }});
 document.addEventListener('pointermove',e=>{

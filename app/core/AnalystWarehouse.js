@@ -104,7 +104,7 @@ export default class AnalystWarehouse {
       !(parsed.book===''||this.#index(corpusKey(parsed)).books.includes(parsed.book))||
       !(parsed.tool===''||this.#studies.get(parsed.tool) instanceof LabStudy)||
       ![parsed.rank,parsed.step,parsed.theme].every(n=>Number.isSafeInteger(n)&&n>=0)||parsed.theme>=themes.length||
-      ![64,128,256].includes(parsed.span)||typeof parsed.onlyHits!=='boolean'||
+      ![64,128,256].includes(parsed.span)||![1,3,5].includes(parsed.depth)||typeof parsed.onlyHits!=='boolean'||
       ![parsed.actor,parsed.action,parsed.mode].every(v=>typeof v==='string'&&/^[a-z0-9]{0,24}$/.test(v))||
       !['with','or','without'].includes(parsed.relation)||typeof parsed.other!=='string'||parsed.other.length>150||
       !['words','books','saved'].includes(parsed.shelf)||typeof parsed.expand!=='boolean'||typeof parsed.common!=='boolean'||
@@ -134,6 +134,18 @@ export default class AnalystWarehouse {
       case 'work':s.work=value;reset();break;
       case 'tool':s.tool=value;break;
       case 'mode':s.mode=value;break;
+      case 'depth':s.depth=value;break;
+      case 'followPair':{
+        const old=this.#state.getJson();
+        if(old.mode!=='turn'||(s.tab==='search'?s.tool:s.pattern)!=='M28')throw Error('Select a turn first');
+        const model=this.#studies.get('M28');
+        const turn=model.run(old,this.#lab).current;
+        const row=this.#index(s.tab==='search'?corpusKey(s):s.edition).lines[turn.i];
+        s.mode='whole';
+        s.rank=model.run(s,this.#lab).chapters.find(([,c])=>c===row.chapter)[0];
+        s.step=row.index-1;
+        break;
+      }
       case 'rank':s.rank=value;s.step=0;break;
       case 'step':s.step=value;break;
       case 'onlyHits':s.onlyHits=value;break;
