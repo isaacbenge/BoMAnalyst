@@ -1,6 +1,17 @@
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:4});
-export const btn=(name,x,label,active=false,cls='')=>`<button data-act="${name}" data-x="${esc(x)}" class="${cls} ${active?'on':''}" aria-pressed="${active}">${label}</button>`;
+const switches=new Set(['work','book','speaker','edition','expand','focus','rate','scale','shelf','titleSource','width',
+  'mark','cleanStyle','common','mode','onlyHits','rank','titleId']);
+export function buttonState(name,x,label,active){
+  let state=switches.has(name)?' aria-pressed="'+active+'"':name==='study'&&active?' aria-current="true"':'';
+  if(name==='mark'||(name==='chapter'&&x&&['Read','Read section','Read chapter','Read in context','← Previous','Next →'].includes(label))){
+    const ref=String(x).replace(/^modern\|/,'');
+    const purpose=name==='mark'?(active?'Saved, remove':'Save'):label.replace(/[←→]/g,'').trim();
+    state+=' aria-label="'+esc(purpose+' '+ref)+'"';
+  }
+  return state;
+}
+export const btn=(name,x,label,active=false,cls='')=>`<button type="button" data-act="${name}" data-x="${esc(x)}" class="${cls} ${active?'on':''}"${buttonState(name,x,label,active)}>${label}</button>`;
 export const pick=(act,items,value,label)=>`<select aria-label="${label}" data-pick="${act}">${items.map(x=>`<option ${x===value?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
 const abbr=b=>b.replace('Nephi','Ne.').replace('Helaman','Hel.').replace('Words of Mormon','W of M');
 const book=c=>c.slice(0,c.lastIndexOf(' '));
@@ -40,11 +51,16 @@ export function bars(v) {
     <circle cx="${activeX}" cy="${y(current[0])}" r="4.7"/>
     <rect x="${center-77}" width="154" y="${py}" height="28" rx="4"/>
     <text x="${center}" y="${py+19}">${esc(tag)} · ${fmt(current[0])}</text></g>`;
+  const neighbor=(delta,word)=>{
+    const item=chart[selected+delta];
+    return item?btn('selected',item[0],word+' '+(pair?'pair':'chapter'),false,'plain'):'<span></span>';
+  };
   return `<div class="chart" aria-label="${pair?'Top 24 pairs by rank':'Chapter peaks in reading order'}">
    <svg viewBox="-42 -6 1010 240" class="plot" role="img" aria-label="${esc(v.unit)}. Selected ${esc(selection)} at ${fmt(current[0])}.">
    ${[0,.25,.5,.75,1].map(f=>`<line class="grid" x1="0" x2="${w}" y1="${y(f*max)}" y2="${y(f*max)}"/><text class="tick" x="-10" y="${y(f*max)+5}">${Number((max*f).toFixed(2))}</text>`).join('')}
    ${cells.join('')}${labels.join('')}
-   ${kj===undefined?'':`<path class="kj" d="M0 ${y(kj)}h${w}"/>`}${marker}</svg><div class="tip" hidden></div></div>`;
+   ${kj===undefined?'':`<path class="kj" d="M0 ${y(kj)}h${w}"/>`}${marker}</svg><div class="tip" hidden></div></div>
+    <div class="chart-steps">${neighbor(-1,'← Previous')}${neighbor(1,'Next')} </div>`;
 }
 // One keyboard stop per verse. Pointer readers can choose a word directly.
 // Keep the original spacing and punctuation so selecting and copying still works.

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import ReadingTrail from '#app/trail.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -248,6 +249,8 @@ test('Home opens with four works and keeps all three study destinations availabl
   assert.equal(s.home,'start');
   assert.deepEqual(s.homeData.workChoices.map(([key])=>key),['bom','kjv','pearl','dc']);
   assert.match(html,/Read a chapter/);
+  assert.match(html,/type="button" data-act="startSearch"/);
+  assert.doesNotMatch(html,/<form\b|type="submit"/);
   assert.match(html,/Start with a question/);
   assert.match(html,/Names and titles/);
   assert.doesNotMatch(html,/Continue studying/);
@@ -434,4 +437,136 @@ test('Rock of Israel connects exact title and word matches across works without 
       }
     }
   }
+});
+
+test('Scripture lookup resolves every book, chapter and verse and offers corrections for missing verses',()=>{
+  for(const [key,text] of Object.entries(texts)){
+    if(key==='1830'||key==='modern')act('edition',key);
+    for(const ref of Object.keys(text)){
+      const hit=app.reference(ref);
+      assert.equal(hit?.ref,ref,ref);
+      assert.equal(hit.key,key,ref);
+    }
+  }
+  for(const [value,expected] of [
+    ['1 Ne. 3:7','1 Nephi 3:7'],['2ne2:25','2 Nephi 2:25'],['DC 14','D&C 14:1'],
+    ['D & C 14 : 2','D&C 14:2'],['First John 3:2','1 John 3:2'],['Ps. 23:1','Psalms 23:1'],
+    ['JSH 1:17','Joseph Smith—History 1:17'],['JS–M 1:2','Joseph Smith—Matthew 1:2'],
+    ['A of F 13','Articles of Faith 1:13'],['Song of Solomon 2:1',"Solomon's Song 2:1"],
+    ['Moro. 10:4','Moroni 10:4'],['Matt 5','Matthew 5:1'],['3 Nephi 11','3 Nephi 11:1']]){
+    assert.equal(app.reference(value)?.ref,expected,value);
+  }
+  const before=app.exportSave();
+  for(const bad of ['John 3:99','D&C 139','Alma 5:42–38','Alma 5:3–2:2','No book 3:4','1 Ne 3:0','John 3:','Gen 1:1–2:999']){
+    assert(app.reference(bad)?.error,bad);assert.throws(()=>act('reference',bad));
+    assert.deepEqual(app.exportSave(),before);
+  }
+  for(const phrase of ['the good shepherd','Jacob','1 Nephi','hope, faith','God of Israel'])assert.equal(app.reference(phrase),null);
+});
+
+test('Reference ranges highlight each included verse and leave unrelated word filters out of the reader',()=>{
+  act('homeSearch',{term:'Christ',work:'kjv'});act('book','John');act('page',1);
+  const before=app.exportSave();
+  act('reference','Alma 5:38 - 40');
+  let v=state().reader;
+  assert.deepEqual(v.lines.filter(r=>r.chosen).map(r=>r.ref),['Alma 5:38','Alma 5:39','Alma 5:40']);
+  assert(v.lines.every(r=>!r.spots.length));
+  assert.equal(reader(state()).match(/reading-now/g).length,3);
+  act('chapter','');assert.deepEqual(app.exportSave(),before);
+  act('reference','Alma 5:61–6:2');
+  v=state().reader;assert(v.continues);
+  act('chapter',v.next);
+  assert.deepEqual(state().reader.lines.filter(r=>r.chosen).map(r=>r.ref),['Alma 6:1','Alma 6:2']);
+  assert(!state().reader.continues);
+  act('chapter',state().reader.next);assert.equal(state().reference,'');
+});
+
+test('Revisiting snapshots restores study choices and open passages while keeping bookmarks and Comfort settings',()=>{
+  act('startTool','M28');
+  const tool=app.checkpoint();
+  act('reference','D&C 14:1–3');
+  const inChapter=app.checkpoint();
+  act('chapter','D&C 15:1');
+  act('mark','D&C 15:1');
+  const p=app.preferences({enabled:true,size:'largest',room:true,contrast:false});
+  app.revisit(inChapter);assert.equal(state().chapter,'D&C 14:1');
+  app.revisit(tool);assert.equal(state().analysis.current.label,'D&C 14');
+  assert.deepEqual(state().marked,['D&C 15:1']);
+  assert.deepEqual(app.preferences(),p);
+  assert.throws(()=>app.preferences({size:'giant'}));
+  assert.throws(()=>app.preferences({enabled:1}));
+  assert.deepEqual(app.preferences(),p);
+  app.preferences({enabled:false,size:'large',room:true,contrast:true});
+});
+
+test('Connection lesson matches real results for all three rules and both Book of Mormon editions',()=>{
+  for(const edition of ['1830','modern']){
+    act('edition',edition);
+    for(const [rule,expected] of [['with',[true,false,false]],['or',[true,true,true]],['without',[false,true,false]]]){
+      const demo=app.connections(rule);
+      assert.deepEqual(demo.examples.map(e=>e.kept),expected);
+      assert(demo.examples.every(e=>e.why&&e.row.body===texts[edition][e.row.ref]));
+      act('tryConnection',rule);
+      const s=state();
+      assert.equal(demo.total,s.total);
+      assert.deepEqual([s.query,s.relation,s.other,s.work,s.expand],['faith',rule,'hope','bom',false]);
+    }
+  }
+  assert.throws(()=>app.connections('unknown'));
+});
+
+test('Back, Forward and Close preserve the right passage and filters with or without browser history',()=>{
+  for(const native of [true,false]){
+    app.restore(original);
+    let listener,position=0,cursor=0;
+    const pages=[];
+    const browser={
+      document:{querySelectorAll:()=>[]},
+      addEventListener(name,fn){assert.equal(name,'popstate');listener=fn;},
+      history:{
+        replaceState(id){if(!native)throw Error('Unavailable');pages[0]=id;},
+        pushState(id){pages.splice(++cursor,Infinity,id);},
+        go(delta){cursor+=delta;listener({state:pages[cursor]});}
+      }
+    };
+    const trail=new ReadingTrail(app,()=>position,y=>{position=y;},()=>{},browser);
+    assert(!trail.canGoBack);
+    trail.run('homeSearch',{term:'heed',work:'dc'});
+    trail.run('book','D&C 14');
+    position=301;
+    trail.run('reference','D&C 14:1–2');
+    position=62;
+    trail.run('chapter','D&C 15:1');
+    trail.run('mark','D&C 15:1');
+    trail.back();
+    assert.equal(position,62);assert.equal(state().reader.target,'D&C 14:1–2');
+    if(native){
+      browser.history.go(1);assert.equal(state().chapter,'D&C 15:1');
+      browser.history.go(-1);assert.equal(state().reader.target,'D&C 14:1–2');
+      assert(pages.every(p=>Object.keys(p).sort().join(',')==='page,readingTrail'));
+    }
+    trail.run('wordStudy',{ref:'D&C 14:2',word:'word',choice:'with'});
+    assert.equal(state().other,'word');
+    trail.back('returnReading');
+    assert.equal(state().chapter,'D&C 14:1');
+    trail.run('chapter','D&C 15:1');
+    trail.run('chapter','');
+    assert.equal(position,301);
+    assert.equal(state().book,'D&C 14');
+    assert.equal(state().query,'heed');
+    assert.deepEqual(state().marked,['D&C 15:1']);
+    trail.run('tryConnection','without');
+    trail.back();
+    assert.equal(state().book,'D&C 14');
+  }
+});
+
+test('Reading controls give repeated actions a verse name and reserve pressed state for switches',()=>{
+  act('reference','1 Nephi 3:7');
+  const html=reader(state());
+  assert.match(html,/aria-label="Save 1 Nephi 3:7"/);
+  assert.match(html,/aria-label="Next 1 Nephi 4:1"/);
+  assert.doesNotMatch(html,/data-act="chapter"[^>]*aria-pressed/);
+  act('mark','1 Nephi 3:7');
+  assert.match(reader(state()),/aria-pressed="true" aria-label="Saved, remove 1 Nephi 3:7"/);
 });

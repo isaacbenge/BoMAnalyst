@@ -1,8 +1,8 @@
-import {esc,passage} from '#app/charts.js';
+import {esc,passage,buttonState} from '#app/charts.js';
 import {saved} from '#app/reading.js';
 
 function btn(act,x,body,pressed,cls){
-  const toggle=act==='mark'?' aria-pressed="'+pressed+'"':'';
+  const toggle=buttonState(act,x,body,pressed);
   return '<button type="button" data-act="'+act+'" data-x="'+esc(x)+'" class="'+cls+'"'+toggle+'>'+body+'</button>';
 }
 
@@ -41,13 +41,15 @@ function landing(s){
     <section class="welcome">
       <div class="welcome-copy">
         <h1>What would you like to study?</h1>
-        <form id="startSearch" role="search">
+        <div id="startSearch" role="search" aria-label="Find a word or scripture reference">
           <label class="work-choice">Search in <select name="work">${workOptions(s,s.work)}</select></label>
           <div class="start-input">
-            <input type="search" name="term" aria-label="Word or phrase" placeholder="Word or phrase" required maxlength="150" enterkeyhint="search">
-            <button type="submit" class="main-action">${icon('search')}Search</button>
+            <input type="search" name="term" aria-label="Word, phrase or reference" aria-describedby="start-hint" placeholder="Word or verse" required maxlength="150" enterkeyhint="search">
+            <button type="button" data-act="startSearch" class="main-action">${icon('search')}Search</button>
           </div>
-        </form>
+          <div id="start-hint">Try <b>faith</b>, <b>John 3:16</b> or <b>Alma 5:38–40</b></div>
+          <div class="ref-message" role="status"></div>
+        </div>
       </div>
     </section>
     ${resume||s.marked.length?`<div class="recent-study">

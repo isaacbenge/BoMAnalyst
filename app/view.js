@@ -1,3 +1,5 @@
+import ReadingTrail from '#app/trail.js';
+import {ComfortPanel,ConnectionLesson} from '#app/accessibility.js';
 import WordMenu from '#app/wordMenu.js';
 import {navigation,homeView} from '#app/homeView.js';
 import {analysis} from '#app/labView.js';
@@ -14,14 +16,15 @@ const articleLink=(url,title)=>`<a target="_blank" rel="noopener noreferrer" hre
 function catalog(s) {
   const active=s[s.tab];
   return `<aside><div class="row"><div class="caps">${s.tab==='pattern'?'Pattern index':'Case index'}</div><small>${s.list.length} studies</small></div>
-    <div class="catalog">${s.list.map(({id,title,ref,place})=>
+    <button type="button" class="browse-list" data-act="toggleList" aria-controls="study-list" aria-expanded="false">Browse all ${s.list.length} ${s.tab==='pattern'?'patterns':'comparisons'} <span aria-hidden="true">⌄</span></button>
+    <div id="study-list" class="catalog">${s.list.map(({id,title,ref,place})=>
     btn('study',id,`<span class="num">${id.slice(1)}</span><span>${esc(title)}<small>${ref}${place?' · '+place:''}</small></span>`,id===active)).join('')}</div></aside>`;
 }
 function intro(s){
   const v=s.view,history=s.tab==='history';
   const i=s.list.findIndex(r=>v.id===r.id);
   return `<div class="row"><div class="caps red">${history?'Case':'Pattern'} ${v.id.slice(1)} <span> / </span> ${history?v.place:v.unit}</div>
-    <div class="arrows">${btn('study',s.list.at(i-1).id,'←')}${btn('study',s.list[(i+1)%s.list.length].id,'→')}</div></div>
+    <div class="arrows"><button data-act="study" data-x="${s.list.at(i-1).id}" aria-label="Previous study">←</button><button data-act="study" data-x="${s.list[(i+1)%s.list.length].id}" aria-label="Next study">→</button></div></div>
     <h1>${v.title}</h1>
     <p class="lead">${!history && v.windowed && (s.edition!=='1830'||s.width!==120)?'<b>1830 study · 120 words. </b>':''}${v.type==='christ'&&!v.titleInfo&&v.metric!=='variants'&&s.edition==='modern'?'<b>1830 finding · </b>':''}${history?`<b>${v.chapter}:${v.verses}.</b> `:''}${history?esc(v.reading.why):v.summary}</p>`;
 }
@@ -88,13 +91,25 @@ window.addEventListener('resize',()=>{
   scroll.scrollTop=verse.offsetTop+lead+fraction*verse.offsetHeight;
   rememberReadingPlace(scroll);
 });
+function homeDraft(){
+  const term=$('#startSearch [name=term]');
+  return term?{term:term.value,work:$('#startSearch [name=work]').value}:null;
+}
+function restoreDraft(draft){
+  if(!draft||!$('#startSearch'))return;
+  $('#startSearch [name=term]').value=draft.term;
+  $('#startSearch [name=work]').value=draft.work;
+}
 function render(s){
   const dialog=$('#chapterReader');
   if(s.reader){
+    // Rebuild the page underneath the reader when returning from a word search.
+    if(!dialog.open&&$('#app').dataset.screen!==(s.home||s.tab))render({...s,reader:null});
     const oldPosition=dialog.dataset.position===s.chapter?$('.chapter-scroll')?.scrollTop:null;
     const control=document.activeElement;
     dialog.dataset.position=s.chapter;
     dialog.innerHTML=reader(s);
+    dialog.querySelector('[data-act="comfort"]').setAttribute('aria-pressed',ui.preferences().enabled);
     if(!dialog.open)dialog.showModal();
     else {
       const next=[...dialog.querySelectorAll('select,button')].find(el=>
@@ -114,9 +129,10 @@ function render(s){
   if(closing){dialog.close();dialog.dataset.position='';readingPlace=undefined;}
   $('nav').innerHTML=navigation(s);
   $('#app').dataset.screen=s.home||s.tab;
+  describePlace(s);
   const caseOpen=closing&&$('.case-read details')?.open;
   const keepNotes=$('.israel-study')&&s.israel?[...document.querySelectorAll('.israel-study details')].map(d=>d.open):[];
-  const draft=$('#startSearch');
+  const draft=homeDraft();
   const top=$('.catalog')?.scrollTop||0;
   const field=document.activeElement;
   const focus=field?.matches('#query,#other')?'#'+field.id:null;
@@ -128,14 +144,10 @@ function render(s){
   $('#app').innerHTML=s.home?homeView(s):s.tab==='search'?search(s):`<div class="layout">${catalog(s)}<main>${s.tab==='pattern'?pattern(s):history(s)}</main></div>`;
   if(caseOpen&&$('.case-read details'))$('.case-read details').open=true;
   if(keepNotes.length)document.querySelectorAll('.israel-study details').forEach((d,i)=>{d.open=!!keepNotes[i];});
-  if(draft&&$('#startSearch')){
-    $('#startSearch').elements.term.value=draft.elements.term.value;
-    $('#startSearch').elements.work.value=draft.elements.work.value;
-  }
+  restoreDraft(draft);
   if(closing){
     $('#app').querySelectorAll('[data-act="chapter"]')[chapterOpener]?.focus({preventScroll:true});
     chapterOpener=undefined;
-    if(wordPosition?.returning)restorePosition();
   }
   if(focus&&$(focus)){$(focus).focus({preventScroll:true});$(focus).setSelectionRange(...range);}
   if($('.side'))$('.side').scrollTop=side;
@@ -158,7 +170,6 @@ function render(s){
     $('.catalog').scrollTop=top;
     const item=$('.catalog .on');
     if(item.offsetTop<top||item.offsetTop+item.offsetHeight>top+$('.catalog').clientHeight) $('.catalog').scrollTop=item.offsetTop;
-    if(matchMedia('(max-width: 850px)').matches)$('.catalog').scrollLeft=item.offsetLeft;
   }
 }
 function methods(){
@@ -219,54 +230,136 @@ function showMatches(){
 }
 // Scroll offsets and expanded notes belong to the view. The warehouse owns
 // the study itself, including which verse, edition and filters to restore.
-let wordPosition;
 function rememberPosition(){
-  return {y:window.scrollY,opener:chapterOpener,
+  return {y:window.scrollY,opener:chapterOpener,study:studyPosition,
+    draft:homeDraft(),
     chapter:$('#chapterReader').open?$('.chapter-scroll').scrollTop:null,
     expanded:[...document.querySelectorAll('#app details')].map(d=>d.open),
-    offsets:['.readings','.side','.lab-passages','.catalog','.voice-bars','.pair-chart','.source-text .scroll'].map(q=>[q,$(q)?.scrollTop||0])};
+    focus:[...document.querySelectorAll('#app button,#app input,#app select,#app summary')].indexOf(document.activeElement),
+    offsets:['.readings','.side','.lab-passages','.catalog','.voice-bars','.pair-chart','.source-text .scroll','.chart','.voice-trail'].map(q=>[q,$(q)?.scrollTop||0,$(q)?.scrollLeft||0])};
 }
-function restorePosition(){
-  if(!wordPosition)return;
-  const pos=wordPosition;wordPosition=undefined;
+function restorePosition(pos){
+  if(!pos)return;
+  studyPosition=pos.study;
+  restoreDraft(pos.draft);
   document.querySelectorAll('#app details').forEach((d,i)=>{d.open=!!pos.expanded[i];});
-  for(const [q,top] of pos.offsets)if($(q))$(q).scrollTop=top;
+  for(const [q,top,left] of pos.offsets)if($(q)){$(q).scrollTop=top;$(q).scrollLeft=left;}
+  if($('#chapterReader').open){
+    chapterOpener=pos.opener;
+    $('.chapter-scroll').scrollTop=pos.chapter||0;
+    rememberReadingPlace($('.chapter-scroll'));
+  }else{
+    let target=document.querySelectorAll('#app button,#app input,#app select,#app summary')[pos.focus];
+    if(target?.closest('.catalog')&&!target.getClientRects().length)target=$('.browse-list');
+    if(!target)target=$('main');
+    if(target?.matches('main'))target.tabIndex=-1;
+    target?.focus({preventScroll:true});
+  }
   window.scrollTo(0,pos.y);
 }
+function refreshPath(){
+  const path=$('.study-path');
+  path.hidden=$('#app').dataset.screen==='start';
+  path.querySelector('[data-act="back"]').disabled=!trail.canGoBack;
+}
+function describePlace(s){
+  const where=s.home?{start:'Home',questions:'Example studies',read:'Read a chapter',saved:'Saved verses',guide:'Guided study'}[s.home]:
+    s.tab==='search'?s.book||({bom:'BoM · '+(s.edition==='1830'?'1830':'Modern'),dc:'D&C',pearl:'Pearl of Great Price',kjv:'KJV Bible'})[s.work]:s.tab==='pattern'?'Text Patterns':'Historical Comparisons';
+  const detail=s.home?s.homeData.guide?.heading||s.homeData.read?.chapter||'':s.tab!=='search'?s.view.title:
+    s.studyQuestion||s.analysis?.title||[s.query,s.other].filter(Boolean).join(' '+s.relation+' ')||'Word Explorer';
+  const button=$('.place');
+  button.innerHTML='<span>'+esc(where)+'</span>'+(detail?'<b>'+esc(detail)+'</b>':'')+'<i aria-hidden="true">⌄</i>';
+  button.setAttribute('aria-expanded','false');
+  button.title='Show full study title and return to top';
+  refreshPath();
+}
+function restoreLine(){
+  if(!readingPlace||!$('#chapterReader').open)return;
+  const scroll=$('.chapter-scroll'),{verse,lead,fraction}=readingPlace;
+  scroll.scrollTop=verse.offsetTop+lead+fraction*verse.offsetHeight;
+  rememberReadingPlace(scroll);
+}
+let beforeEdit,typing=false;
+const trail=new ReadingTrail(ui,rememberPosition,restorePosition,refreshPath);
+const comfort=new ComfortPanel(ui,()=>{
+  if($('#chapterReader').open)rememberReadingPlace($('.chapter-scroll'));
+},restoreLine);
+const lesson=new ConnectionLesson(ui,relation=>{trail.run('tryConnection',relation);showMatches();});
 new WordMenu($('#word-menu'),choice=>ui.wordOptions(choice),choice=>{
-  wordPosition=rememberPosition();
-  ui.command('wordStudy',choice);
+  $('#connections').close();
+  trail.run('wordStudy',choice);
   showMatches();
 });
-document.addEventListener('submit',e=>{
-  if(e.target.id!=='startSearch')return;
-  e.preventDefault();
-  const input=e.target.elements.term;
-  if(/\d+\s*:\s*\d+/.test(input.value)){
-    input.setCustomValidity('To find a verse by number, choose Read a chapter below.');
-    input.reportValidity();return;
+function checkReference(input,open){
+  const found=ui.reference(input.value);
+  const message=$('.ref-message');
+  if(!message)return false;
+  message.innerHTML='';
+  if(!found)return false;
+  if(found.error){
+    message.textContent=found.error;
+    if(open)input.focus();
+  }else if(open){
+    if(input.id==='query'&&beforeEdit)ui.revisit(beforeEdit);
+    beforeEdit=null;
+    trail.run('reference',found.label);
+  }else if(input.id==='query'){
+    message.innerHTML='<button type="button" data-act="openRef">Read '+esc(found.label)+' · '+esc(found.work)+' →</button>';
+  }else message.textContent='Search opens '+found.label+' in '+found.work+'.';
+  return true;
+}
+document.addEventListener('focusin',e=>{
+  if(!typing&&e.target.id==='query')beforeEdit=ui.checkpoint();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  if(e.target.name==='term'){
+    e.preventDefault();
+    startSearch();
+  }else if(e.target.id==='query'){
+    e.preventDefault();
+    if(!checkReference(e.target,true))showMatches();
   }
+});
+// An embedded reader may be allowed to run scripts but forbidden to submit forms.
+function startSearch(){
+  const input=$('#startSearch [name=term]');
+  if(checkReference(input,true))return;
   if(!/[a-z]/i.test(input.value)){
-    input.setCustomValidity('Enter a word or phrase to search for.');
+    input.setCustomValidity('Enter a word, phrase or reference.');
     input.reportValidity();return;
   }
-  ui.command('homeSearch',Object.fromEntries(new FormData(e.target)));
+  trail.run('homeSearch',homeDraft());
   showMatches();
-});
+}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
   if(!t)return;
   e.preventDefault();
   const {act,x}=t.dataset;
+  const keyboard=e.detail===0||t.matches(':focus-visible');
+  if(act==='toggleList'){
+    const list=$('#study-list'),chosen=list.querySelector('.on');
+    const open=t.getAttribute('aria-expanded')!=='true';
+    t.setAttribute('aria-expanded',open);
+    if(open){
+      list.scrollTop=chosen.offsetTop;
+      if(keyboard)chosen.focus({preventScroll:true});
+    }
+    return;
+  }
+  if(act==='startSearch')return startSearch();
+  if(act==='comfort')return comfort.open();
+  if(act==='connections')return lesson.show(ui.exportSave().notebook.relation);
+  if(act==='openRef')return checkReference($('#query'),true);
   if(act==='help')return methods();
-  if(act==='israelPhrase')wordPosition=rememberPosition();
-  if(act==='returnReading'){
-    ui.command('returnReading');
-    if($('#chapterReader').open){
-      if(wordPosition)wordPosition.returning=true;
-      chapterOpener=wordPosition?.opener;
-      $('.chapter-scroll').scrollTop=wordPosition?.chapter||0;
-    }else restorePosition();
+  if(act==='showControls')return $('#study-controls').focus();
+  if(act==='back'||act==='returnReading')return trail.back(act);
+  if(act==='top'){
+    const expanded=t.getAttribute('aria-expanded')==='true';
+    t.setAttribute('aria-expanded',!expanded);
+    t.querySelector('i').textContent=expanded?'⌄':'↑ Top';
+    if(expanded)showStart();
     return;
   }
   if(act==='editSearch'){
@@ -286,7 +379,7 @@ document.addEventListener('click',e=>{
   if(act==='voicecsv')return download(false,'voices');
   if(act==='csv')return download();
   if(act==='save-list')return download(true);
-  ui.command(act,['width','page','focus','verse','question','rank','step','speaker','guideStep'].includes(act)?Number(x):['rate','common','expand','onlyHits','cleanStyle'].includes(act)?x==='true':x);
+  trail.run(act,['width','page','focus','verse','question','rank','step','speaker','guideStep'].includes(act)?Number(x):['rate','common','expand','onlyHits','cleanStyle'].includes(act)?x==='true':x);
   if(act==='resume'||(act==='tab'&&fromHome&&studyPosition?.screen===x)){
     if(studyPosition){
       for(const [selector,top] of studyPosition.offsets)if($(selector))$(selector).scrollTop=top;
@@ -311,6 +404,10 @@ document.addEventListener('click',e=>{
     return;
   }
   if(act==='chapter')return;
+  if(act==='study'&&keyboard)return showStart();
+  if(keyboard&&!document.activeElement.closest('dialog')){
+    [...document.querySelectorAll('[data-act]')].find(el=>el.dataset.act===act&&el.dataset.x===x)?.focus({preventScroll:true});
+  }
   if(act==='mark'&&!$('#chapterReader').open){
     const marks=[...$('#app').querySelectorAll('[data-act="mark"]')];
     (marks.find(b=>b.dataset.x===x&&b.getClientRects().length)||marks[0]||$('.back-home'))?.focus({preventScroll:true});
@@ -330,10 +427,18 @@ document.addEventListener('click',e=>{
   if(['shelf','work'].includes(act)&&$('.side'))$('.side').scrollTop=0;
   if(['tab','study','names','explore','question','customize'].includes(act))window.scrollTo(0,0);
 });
-document.addEventListener('input',e=>{if(e.target.name==='term')e.target.setCustomValidity('');if(e.target.matches('#query,#other'))ui.command(e.target.id,e.target.value);});
+document.addEventListener('input',e=>{
+  if(e.target.name==='term'){
+    e.target.setCustomValidity('');checkReference(e.target,false);return;
+  }
+  if(!e.target.matches('#query,#other'))return;
+  if(e.target.id==='query'&&checkReference(e.target,false))return;
+  typing=true;
+  try{trail.run(e.target.id,e.target.value);}finally{typing=false;}
+});
 document.addEventListener('change',e=>{const key=e.target.dataset.pick;if(key){
   const fieldIndex=[...document.querySelectorAll('[data-pick="'+key+'"]')].indexOf(e.target);
-  ui.command(key,['question','span','depth','voice','preset','rank','step','focus'].includes(key)?Number(e.target.value):e.target.value);
+  trail.run(key,['question','span','depth','voice','preset','rank','step','focus'].includes(key)?Number(e.target.value):e.target.value);
   if((key==='question'||key==='titleId')&&$('.israel-study'))return showIsrael();
   if(key==='question')return showMatches();
   if(key==='starter'){
@@ -341,7 +446,7 @@ document.addEventListener('change',e=>{const key=e.target.dataset.pick;if(key){
     $('.tool-start').scrollIntoView({block:'nearest'});
   }
   if(key==='tool'&&e.target.value)($('.title-panel')||$('.lab'))?.scrollIntoView({block:'start'});
-  if(key==='readingRef'||key==='readingWork')document.querySelectorAll('[data-pick="'+key+'"]')[fieldIndex]?.focus({preventScroll:true});
+  if(!['chapter','tool','rank'].includes(key))document.querySelectorAll('[data-pick="'+key+'"]')[fieldIndex]?.focus({preventScroll:true});
   if(key==='rank'&&$('.lab-read')&&matchMedia('(max-width: 700px)').matches)$('.lab-read').scrollIntoView({block:'start'});
   if($('.lab-passages')&&key!=='chapter')$('.lab-passages').scrollTop=0;
 }});
@@ -355,7 +460,7 @@ document.addEventListener('pointermove',e=>{
     tip.style.top=e.clientY-bounds.top-42+'px';
   }
 });
-$('#chapterReader').addEventListener('cancel',e=>{e.preventDefault();ui.command('chapter','');});
+$('#chapterReader').addEventListener('cancel',e=>{e.preventDefault();trail.run('chapter','');});
 const start=ui.getSnapshot();
 
 const unsubscribe=ui.subscribe(render);

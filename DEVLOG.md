@@ -1,3 +1,11 @@
+# 📖 Make Yourself Comfortable Update
+
+- 👓 Tap **Aa Comfort** and try the same verse in three print sizes. Turn up the contrast or give each line a little more breathing room.
+- 🔎 Type **1 Ne. 3:7–8** on Home to jump straight to Nephi’s answer. Both verses light up. Try **D&C 14** next.
+- 💛 What changes when you search for *faith* without *hope*? Try **How do With, Or and Without work?** in Word Explorer and watch three real verses move in and out of your results.
+- 🧭 Take a detour! **Back** retraces one step. **Close** brings you back from a chapter to your study, with your saved verses still there.
+- 📱 Bigger buttons and **Browse all** make it easier to explore all 42 patterns and 12 historical comparisons on a phone. Use **Previous** and **Next** to pick those skinny chart bars.
+
 # Good Shepherd Update · The Shepherd and the Stone
 
 - 🐑 Try **Why the Rock of Israel?** in **Choose an Example Study**. Genesis and D&C put a shepherd and a stone in the same verse. Follow the trail to David, then see what changes when you read all six verses that pair “rock” with “fall.”

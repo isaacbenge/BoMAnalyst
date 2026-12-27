@@ -12,7 +12,7 @@ export function walkthrough(s,v){
   return '<section class="walk" aria-label="Study walkthrough">'+
     '<div class="row"><button class="walk-toggle" data-act="walkthrough" data-x="'+(open?'':id)+'" aria-expanded="'+open+'">'+
     (open?'Hide walkthrough −':'Show me how +')+'</button>'+
-    (open?'<a href="#study-controls" class="skip-guide">Go to the tool ↓</a>':'')+'</div>'+
+    (open?'<button data-act="showControls" class="skip-guide">Go to the tool ↓</button>':'')+'</div>'+
     (open?'<div class="walk-content"><p>'+esc(lesson.intro)+'</p><ol>'+lesson.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+
     '<p class="walk-current">'+context+'</p>'+
     btn('startTool',id,'Try the example · '+esc(lesson.example)+' →',false,'inline')+

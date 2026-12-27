@@ -1,3 +1,5 @@
+import References from '#app/core/References.js';
+import {wordConnections} from '#app/core/WordConnections.js';
 import {israelPhrases,israelStudy} from '#app/core/IsraelStudy.js';
 import {guideFor,starterFor} from '#app/core/StudyGuides.js';
 import {guidedReading,guideLength,guideQuery} from '#app/core/HomeStudy.js';
@@ -18,10 +20,13 @@ export default class AnalystWarehouse {
   #lex;
   #lab;
   #keys;
+  #references;
+  #preferences;
   #beforeWord=null;
   #israel={};
   constructor(factory,observer,{atlas,texts,studies=[],lab,scores,voices}){
     this.factory=factory;
+    this.#preferences=factory.create('readingPreferences',{id:'display'});
     this.observer=observer;
     this.#texts=structuredClone(texts);
     this.#lex=structuredClone(atlas.lex);
@@ -33,6 +38,27 @@ export default class AnalystWarehouse {
       this.#studies.set(record.id,factory.create(record.type,record));
     }
     this.#state=factory.create('notebook',{id:'reader',pattern:this.#lab?'M25':studies[0]?.id||'M01'});
+  }
+  preferences(changes){
+    if(changes){
+      this.#preferences=this.factory.create('readingPreferences',{...this.#preferences.choices(),...changes,id:'display'});
+    }
+    return this.#preferences.choices();
+  }
+  reference(text,edition=this.#state.getJson().edition){
+    this.#references??=new References(this.#texts);
+    return this.#references.lookup(text,edition);
+  }
+  connections(relation){
+    return wordConnections(this.#index(this.#state.getJson().edition),relation);
+  }
+  // A history entry remembers study choices. Saved verses and display preferences
+  // stay current even when revisiting an earlier chapter or search.
+  checkpoint(){return {save:this.exportSave(),beforeWord:structuredClone(this.#beforeWord)};}
+  revisit(entry){
+    const {save,beforeWord}=structuredClone(entry);
+    save.notebook.marked=this.#state.getJson().marked;
+    this.restore(save,beforeWord);
   }
   #index(key){return this.#indexes[key]??=new TextIndex(this.#texts[key]);}
   #saved(state){
@@ -74,9 +100,26 @@ export default class AnalystWarehouse {
       if(state.home==='saved')s.saved=this.#saved(state);
     }
     const title=tab==='search'&&state.tool===titleTool.id?state.titleId:'';
+    if(tab==='search')s.studyQuestion=prompts.find(([,a,b,id])=>id?title===id:
+      !title&&a===query&&b===other&&relation==='with')?.[0]||'';
+    if(state.reference&&!state.chapter)throw Error('Reference requires an open chapter');
     if(state.chapter){
       const {key,ref,prefix}=locate(this.#texts,state.chapter,edition);
-      s.reader={work:corpora[key],...this.#index(key).chapter(ref,prefix,!state.home&&tab==='search'?query:'',!state.home&&tab==='search'?other:'',expand,state.home?'':title)};
+      const showQuery=!state.home&&tab==='search'&&!state.reference;
+      const idx=this.#index(key);
+      s.reader={work:corpora[key],...idx.chapter(ref,prefix,showQuery?query:'',showQuery?other:'',expand,showQuery?title:'')};
+      if(state.reference){
+        const target=this.reference(state.reference,edition);
+        if(!target?.ref||target.key!==key)throw Error('Invalid reference');
+        const start=idx.line(target.ref).id,end=idx.line(target.through).id;
+        for(const row of s.reader.lines){
+          const i=idx.line(row.ref).id;
+          row.chosen=i>=start&&i<=end;
+        }
+        if(!s.reader.lines.some(r=>r.chosen))throw Error('Reference outside chapter');
+        s.reader.target=target.label;
+        s.reader.continues=end>idx.line(s.reader.lines.at(-1).ref).id;
+      }
       for(const r of s.reader.lines)r.voices=voiceParts(this.#lab?.voices,key,this.#index(key).line(r.ref));
     }
     if(tab==='search'){
@@ -160,7 +203,7 @@ export default class AnalystWarehouse {
       ![parsed.starter,parsed.walkthrough].every(id=>id===''||this.#tools().some(t=>t.id===id))||
       !Number.isInteger(parsed.guideStep)||parsed.guideStep<0||parsed.guideStep>=guideLength||
       typeof parsed.readFrom!=='string'||(parsed.readFrom&&!locate(this.#texts,parsed.readFrom,parsed.edition))||
-      typeof parsed.chapter!=='string'||!Object.hasOwn(works,parsed.work)||!this.#keys.includes(corpusKey(parsed))||
+      typeof parsed.reference!=='string'||typeof parsed.chapter!=='string'||!Object.hasOwn(works,parsed.work)||!this.#keys.includes(corpusKey(parsed))||
       (parsed.tool===titleTool.id&&(parsed.query!==titleById.get(parsed.titleId)?.label||parsed.relation==='or'))||
       !(parsed.book===''||this.#index(corpusKey(parsed)).books.includes(parsed.book))||
       !(parsed.patternBook===''||this.#index(parsed.edition).books.includes(parsed.patternBook))||
@@ -191,6 +234,17 @@ export default class AnalystWarehouse {
   }
   command(action,value){
     const save=this.exportSave(),s=save.notebook;
+    if(action==='reference'){
+      const result=this.reference(value);
+      if(!result?.ref)throw Error(result?.error||'Choose a scripture reference');
+      s.reference=result.label;s.chapter=result.ref;
+      return this.restore(save,this.#beforeWord);
+    }
+    if(action==='chapter'&&s.reference&&value){
+      const range=this.reference(s.reference),next=this.reference(value);
+      if(!next?.ref||next.book!==range.book||next.firstChapter<range.firstChapter||next.firstChapter>range.lastChapter)
+        s.reference='';
+    }else if(action!=='mark')s.reference='';
     if(action==='returnReading'){
       if(!this.#beforeWord)throw Error('No previous reading');
       const previous={...this.#beforeWord,marked:s.marked};
@@ -226,7 +280,7 @@ export default class AnalystWarehouse {
     if(action!=='chapter'&&action!=='mark'){
       s.home='';s.hasStudy=true;
     }
-    const newStudy=['homeSearch','homeTitles','guideResults','startTool','wordStudy','israelPhrase'].includes(action);
+    const newStudy=['homeSearch','homeTitles','guideResults','startTool','wordStudy','israelPhrase','tryConnection'].includes(action);
     if(newStudy||['tool','study','tab','names','explore','question','clear'].includes(action))s.walkthrough='';
     if(newStudy){s.speaker=0;s.chapter='';}
     const reset=()=>{s.page=0;s.book='';};
@@ -250,6 +304,10 @@ export default class AnalystWarehouse {
         s.chapter=value;
         if(value&&fromHome==='read')s.readFrom=value;
         break;
+      case 'tryConnection':{
+        const {first,second}=this.connections(value);
+        openQuery(first,second);s.work='bom';s.relation=value;break;
+      }
       case 'wordStudy':{
         const plan=this.factory.create('wordStudy',value).search(this.#texts,previous);
         openQuery(plan.query);Object.assign(s,plan);break;

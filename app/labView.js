@@ -44,7 +44,7 @@ function projection(trail){
 function marks(s,v,c){
   const {matches,cells}=c.signal;
   const pair=c.series.length===2;
-  return c.series.map((line,i)=>{
+  return '<div class="signal-scroll" tabindex="0" aria-label="Verse markers, scroll sideways to see more" style="--blocks:'+cells.length+'">'+c.series.map((line,i)=>{
     const label=pair?'Group '+(i?'B':'A'):'Search';
     const hits=c.counts[i];
     const count=pair?hits+' verse'+(hits===1?'':'s'):'First half · '+c.counts[0]+'   Second half · '+c.counts[1];
@@ -58,7 +58,7 @@ function marks(s,v,c){
     }).join('');
     return '<div class="strip-label legend-'+i+'"><span><b>'+label+'</b> '+esc(i?v.other:v.query)+'</span><strong>'+count+'</strong></div>'+
       '<div class="signal match-strip wave'+i+'">'+boxes+'</div>';
-  }).join('')+'<small class="strip-help">One block per verse. Pick a colored block to read it.</small>';
+  }).join('')+'</div><small class="strip-help">One block per verse. Scroll sideways and pick a colored block to read it.</small>';
 }
 function chapterChart(s,c){
   const {pairs}=c.chapter;

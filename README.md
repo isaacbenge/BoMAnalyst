@@ -2,7 +2,17 @@
 
 Open [index.html](index.html) in a current browser. All text, chart data and code are embedded. Only the external citations need a connection. The reader does not upload searches.
 
+## Get comfortable
+
+Choose **Aa Comfort** at the top, or **Aa** while reading. Turn it on for larger print, stronger contrast and more space between lines. Try Regular, Large or Extra large with the sample verse. Change contrast and spacing separately. **Done** takes you back to the passage. Switching Comfort mode off keeps your choices for next time. Only the display settings use browser storage. If your browser blocks storage, they last until you reload.
+
+Enter a reference on Home or in Word Explorer and press Enter. Try `D&C 14`, `1 Ne. 3:7–8`, `John 3:16` or `JS-H 1:17`. References open their own scripture work even when another work is selected. Book of Mormon passages use your selected edition. A range highlights each verse. For `Alma 5:61–6:2`, choose **Next** to read the rest.
+
+**Back** retraces one step, including a chapter change. **Close** takes you out of the reader to the search or study you started from. Browser Back and Forward also work when the browser allows page history. You can save a verse along the way. Returning keeps it in your study list. The study title stays at the top as you scroll. Tap it to see the full title, then tap **Top** to go back up. On a phone use **Browse all** to open the pattern or comparison list. Use **Previous** and **Next** to move between narrow chart bars.
+
 ## Study the text
+
+In Word Explorer, choose **How do With, Or and Without work?** Follow *faith* and *hope* through Ether 12:9, Ether 12:10 and Moroni 10:22. Try each choice to see why each verse stays or leaves. Open the full results, then use **Back** to return to your own study.
 
 Try **Start with a study tool** on Home. Pick a tool for a short preview, then choose **Start study** to open a real example with numbered instructions. **Show me how** opens the guide inside each tool. The example button replaces your current search.
 

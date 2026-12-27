@@ -14,13 +14,37 @@
 <path d="M3 12v21c8-2 14 0 21 4 7-4 13-6 21-4V12M7 8v21c7-1 13 2 17 5 4-3 10-6 17-5V8M11 5v20q7 0 13 6 6-6 13-6V5M15 4l1 18 8 6 8-6 1-18M20 7l1 14 3 3 3-3 1-14M24 2v17"/>
 </svg>BoM Analyst</a>
 <nav aria-label="Main navigation"></nav>
-<button class="plain help" data-act="help"><span>i</span> Methods &amp; sources</button>
+<div class="header-actions">
+<button class="comfort-btn" data-act="comfort" type="button" aria-label="Comfort mode"><b>Aa</b> Comfort</button>
+<button class="plain help" data-act="help" aria-label="Methods and sources"><span>i</span><span class="help-name">Methods &amp; sources</span></button>
+</div>
 </div></header>
+<div class="study-path" hidden>
+  <button data-act="back" type="button">← Back</button>
+  <button data-act="top" type="button" class="place" aria-expanded="false"></button>
+  <button data-act="home" data-x="start" type="button">Home</button>
+  <button data-act="comfort" type="button" aria-label="Comfort mode">Aa</button>
+</div>
 <div id="app"><p class="loading">Indexing the Book of Mormon…</p></div>
 <footer>BoM Analyst <span>·</span> BYU OpenScripture, 1830 text <span>·</span> bcbooks, modern text &amp; KJV <span>·</span> Exploratory research</footer>
-<dialog><button data-act="close" class="close" aria-label="Close">×</button><div id="methods"></div></dialog>
+<dialog aria-label="Methods and sources"><button data-act="close" class="close" aria-label="Close">×</button><div id="methods"></div></dialog>
 <p id="word-help" hidden>Press Enter to choose a word in this verse, or tap a word to see search choices.</p>
 <dialog id="word-menu" aria-labelledby="word-title"></dialog>
+<dialog id="comfort" aria-label="Comfort mode">
+  <div class="row"><h2 id="comfort-title">Comfort mode</h2><button class="dialog-done">Done</button></div>
+  <label class="enable-comfort"><input name="enabled" type="checkbox"> Use Comfort mode</label>
+  <div class="sample-box"><div class="sample-state" aria-live="polite"></div><div class="passage">And see that ye have faith, hope, and charity, and then ye will always abound in good works.</div><small>Alma 7:24 · Modern</small></div>
+  <fieldset><legend>Text size</legend>
+    <label><input type="radio" name="size" value="standard">Regular</label>
+    <label><input type="radio" name="size" value="large">Large</label>
+    <label><input type="radio" name="size" value="largest">Extra large</label>
+  </fieldset>
+  <label><input type="checkbox" name="contrast"> Stronger contrast</label>
+  <label><input type="checkbox" name="room"> More space between lines</label>
+  <p>Changing a setting turns Comfort mode on. Switch it off to return to the original view.</p>
+  <p class="display-note"></p>
+</dialog>
+<dialog id="connections" aria-label="How words connect"></dialog>
 <dialog id="chapterReader" aria-label="Chapter reader"></dialog>
 <script type="application/json" id="data">/*DATA*/</script>
 <script type="module">import '#app/view.js'</script>

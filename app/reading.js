@@ -100,11 +100,16 @@ export function search(s){
     <div class="row options"><div class="row">${bookPicker(s)}${s.work==='bom'?editions(s):''}${seg('expand',[[true,'Word forms'],[false,'Exact']],s.expand)}</div>
     <div class="row">${questionMenu(s)}${btn('chapter',s.start,'Browse',false,'plain')}${btn('clear','','Clear',false,'plain')}</div></div>
     <div class="query-line">
-      ${s.titleInfo?'<label><span>Name or title</span>'+titleSelect(s.titleInfo)+'</label>':`<label><span>${s.tool==='M29'?'Group A · any of these':'Find a word or phrase'}</span><input id="query" type="search" placeholder="Try faith or light of Christ" aria-label="Word or phrase" maxlength="150" value="${esc(s.query)}"></label>`}
+      ${s.titleInfo?'<label><span>Name or title</span>'+titleSelect(s.titleInfo)+'</label>':`<label><span>${s.tool==='M29'?'Group A · any of these':'Word, phrase or reference'}</span><input id="query" type="search" placeholder="Try faith or John 3:16" aria-label="Word, phrase or reference" enterkeyhint="search" maxlength="150" value="${esc(s.query)}"></label>`}
       <label class="relation"><span>In one verse</span><select data-pick="relation" aria-label="How words connect">
         ${[['with','With'],...(s.titleInfo?[]:[['or','Or']]),['without','Without']].map(([v,t])=>`<option value="${v}" ${v===s.relation?'selected':''}>${t}</option>`).join('')}
       </select></label>
       <label><span>${s.tool==='M29'?'Group B · any of these':'Connect another idea'}</span><input id="other" type="search" placeholder="${s.tool==='M29'?'Try evil, sin':'Optional, e.g. grace, mercy'}" aria-label="Second word or phrase" maxlength="150" value="${esc(s.other)}"></label>
+    </div>
+    <div class="ref-message" role="status"></div>
+    <div class="join-help">
+      <button data-act="connections" type="button">How do With, Or and Without work?</button>
+      <span>${s.other?({with:'Keep verses with both.',or:'Keep verses with either or both.',without:'Keep the first and leave out the second.'})[s.relation]:'The second box is optional.'}</span>
     </div>
     ${typo?`<p class="note">Did you mean ${btn('query',s.query.replace(/\bchirst\b/ig,'Christ'),'Christ',false,'inline')}?</p>`:''}
     ${wordForms(s)}
@@ -182,10 +187,14 @@ export function devotional(s){
 }
 export function reader(s){
   const v=s.reader;
-  const menu=(label,choices,value)=>'<select aria-label="'+label+'" data-pick="chapter">'+choices.map(([name,r])=>'<option value="'+esc(r)+'" '+(name===value?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>';
-  return '<div class="read-controls"><div class="row"><span class="caps red">'+esc(v.work)+'</span>'+
-    btn('chapter','','Close',false,'plain')+'</div><div class="row"><div class="read-picks">'+menu('Browse books and sections',v.books,v.book)+
+  const menu=(label,choices,value)=>'<select aria-label="'+label+'" data-pick="chapter">'+choices.map(([name,r])=>'<option value="'+esc(r)+'" '+(name===value?'selected':'')+'>'+esc(label==='Choose chapter'?'Ch. '+name.split(' ').at(-1):name)+'</option>').join('')+'</select>';
+  return '<div class="read-controls"><div class="row reader-nav">'+
+    '<button data-act="back" type="button">← Back</button><button data-act="home" data-x="start" type="button">Home</button>'+
+    '<button data-act="comfort" type="button" aria-label="Comfort mode">Aa</button>'+
+    btn('chapter','','Close',false,'plain')+'</div>'+
+    '<div class="reader-scope">'+esc(v.work)+(v.target?' · <b>'+esc(v.target)+'</b>':'')+'</div>'+
+    '<div class="row"><div class="read-picks">'+menu('Browse books and sections',v.books,v.book)+
     (v.choices.length>1?menu('Choose chapter',v.choices,v.chapter):'')+'</div>'+
     '<div class="pages">'+(v.previous?btn('chapter',v.previous,'← Previous'):'')+(v.next?btn('chapter',v.next,'Next →'):'')+'</div></div></div>'+
-    '<p class="word-hint reader-hint">Tap any word in a verse to explore it.</p><div class="chapter-scroll">'+v.lines.map(r=>'<div class="read-line '+(v.ref===r.ref?'reading-now':'')+'"><div><div class="passage">'+passage([r])+'</div>'+labels(r.voices)+'</div>'+bookmark(s,r.mark)+'</div>').join('')+'</div>';
+    '<p class="word-hint reader-hint'+(v.continues?' continued':'')+'">'+(v.continues?'Choose Next for the rest of the passage.':'Tap a word in a verse to explore it.')+'</p><div class="chapter-scroll" tabindex="0" aria-label="Scripture text">'+v.lines.map(r=>'<div class="read-line '+(v.target?r.chosen?'reading-now':'':v.ref===r.ref?'reading-now':'')+'"><div><div class="passage">'+passage([r])+'</div>'+labels(r.voices)+'</div>'+bookmark(s,r.mark)+'</div>').join('')+'</div>';
 }
