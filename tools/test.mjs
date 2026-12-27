@@ -1,3 +1,4 @@
+import {titleList,titleById} from '#app/core/DivineTitles.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -170,8 +171,21 @@ test('two-field search, prompts, related words, exact form chips and saving acro
 
 test('recount every new chart row from the raw verse strings, including overlaps and edition changes',()=>{
   assert.equal(studies.length,12);
-  const lines={},cache=new Map();
-  for(const edition of ['1830','modern']){
+  const lines={},cache=new Map(),byTitle={};
+  // Independent regex pass over raw verse strings. Never calls TextIndex or the title matcher.
+  const spellings=new Map(titleList.flatMap(t=>t.forms.map(f=>[f.toLowerCase(),t.id])));
+  const forms=[...spellings.keys()].sort((a,b)=>b.length-a.length);
+  const re=new RegExp('\\b(?:anti christ|false messiah|'+forms.map(f=>f==='the spirit'?f+'(?! of (?:god|the lord|truth)\\b)':f).join('|')+')\\b','gi');
+  for(const edition of ['1830','modern','kjv']){
+    const all=byTitle[edition]=new Map(titleList.map(t=>[t.id,new Map()]));
+    for(const [ref,body] of Object.entries(texts[edition])){
+      for(const [term] of body.replace(/[^a-z.;:!?]+/gi,' ').matchAll(re)){
+        const id=spellings.get(term.toLowerCase());
+        if(!id||id==='lamb'&&!term.startsWith('L')||['father','eternal'].includes(id)&&!term.includes('F'))continue;
+        if(id==='beloved'&&!term.includes('Son')&&!term.includes('Well Beloved')&&ref!=='Helaman 5:47')continue;
+        const hits=all.get(id);hits.set(ref,1+(hits.get(ref)||0));
+      }
+    }
     lines[edition]=Object.entries(texts[edition]).map(([ref,body])=>[ref,body.toLowerCase().replace(/[^a-z]+/g,' ')]);
   }
   function matches(edition,term){
@@ -191,7 +205,7 @@ test('recount every new chart row from the raw verse strings, including overlaps
   for(const s of studies)for(const [edition,series] of Object.entries(s.results)){
     const second=edition==='1830'?'modern':'1830';
     for(const f of series)for(const r of f.rows){
-      const first=matches(edition,r.query),last=r.other&&matches(edition,r.other);
+      const first=f.titleId?byTitle[edition].get(f.titleId):matches(edition,r.query),last=r.other&&matches(edition,r.other);
       const there=s.metric==='variants'&&matches(second,r.query);
       const refs=[...first.keys()].filter(ref=>(!r.book||ref.replace(/ \d+:\d+$/,'')===r.book)
         &&(!last||last.has(ref))&&(!there||!there.has(ref)));
@@ -221,6 +235,11 @@ test('open charts and passages, export every series and reproduce a book interse
       for(let i=0;i<n;++i){
         act('focus',i);
         const {current,passage}=state().view;
+        if(!current?.count){
+          assert.equal(state().view.total,0);
+          assert.equal(passage,undefined);
+          continue;
+        }
         assert.equal(passage[0].ref,current.refs[0]);
         assert.equal(passage[0].body,texts[edition][passage[0].ref]);
         act('verse',current.count-1);
@@ -534,4 +553,99 @@ test('All seven tools · all modes, empty filters, first and last results, secti
       assert(!analysis(x.getSnapshot(),v()).includes('class="lab-read"'));
     }
   }
+});
+
+test('titles take the longest phrase once and apply exclusions to individual mentions',()=>{
+  const corpus=new TextIndex({
+    'A 1:1':'Saviour Jesus Christ, Savior Jesus Christ, Jesus Christ, Christ Jesus.',
+    'A 1:2':'Jesus. Christ. Anti-Christ. Messiah and a false Messiah. Father, father, Lamb of God, a lamb and the Lamb.',
+    'A 1:3':'Son of the Eternal Father, Only Begotten Son of God. Lord God, Lord of Hosts, Holy One of Israel.',
+    'A 1:4':'The Spirit of the Lord, the Spirit of God, the Spirit, Holy Spirit, Spirit of truth. God. Lord.'
+  });
+  const n=(ref,id)=>corpus.titleHits(id).get(ref-1)?.length||0;
+  assert.equal(n(1,'jesusChrist'),4);
+  for(const id of ['savior','jesus','christ'])assert.equal(n(1,id),0);
+  for(const id of ['jesus','christ','messiah','father'])assert.equal(n(2,id),1);
+  assert.equal(n(2,'lamb'),2);assert.equal(n(2,'god'),0);
+  assert.equal(n(3,'son'),2);assert.equal(n(3,'eternal'),0);assert.equal(n(3,'father'),0);
+  for(const id of ['lordGod','hosts','holyOne'])assert.equal(n(3,id),1);
+  assert.equal(n(4,'spiritOf'),2);
+  for(const id of ['spirit','holySpirit','truth','god','lord'])assert.equal(n(4,id),1);
+  for(const key of ['modern','1830']){
+    const index=new TextIndex(texts[key]);
+    const hits=(ref,id)=>index.titleHits(id).get(index.line(ref).id)?.length||0;
+    assert.equal(hits('Alma 30:6','christ'),1);
+    assert.equal(hits('Alma 30:12','christ'),1);
+    assert.equal(hits('2 Nephi 25:18','messiah'),4);
+    assert.equal(hits('Helaman 5:47','beloved'),1);
+    assert.equal(hits('Moroni 8:2','beloved'),0);
+    assert.equal(hits('Moroni 8:26','comforter'),1);
+    assert.equal(hits('Alma 5:44','jesusChrist'),1);
+    assert.equal(hits('3 Nephi 5:20','jesusChrist'),1);
+    assert.equal(hits('3 Nephi 5:20','savior'),0);
+  }
+});
+test('M13 source, title highlights, verse navigation, save and handoff remain in sync',()=>{
+  const x=new AnalystInterface(complete),act=(a,b)=>x.command(a,b),state=()=>x.getSnapshot();
+  act('edition','modern');act('names');act('titleSource','kjv');
+  assert.equal(state().view.source,'kjv');
+  assert(x.csv().slice(1).every(r=>r[0]==='kjv'));
+  for(const t of titleList){
+    act('focus',t.focus);
+    const v=state().view;
+    assert.equal(v.titleInfo.id,t.id);
+    assert.equal(v.total,v.titleInfo.counts[t.focus]);
+    if(!v.total){assert.equal(v.current,undefined);continue;}
+    assert.equal(v.passage[0].body,complete.texts.kjv[v.reference]);
+    assert.equal(v.source,'kjv');
+    assert(v.passage[0].spots.length>=2);
+  }
+  act('focus',titleById.get('lamb').focus);
+  act('verse',state().view.current.count-1);
+  const snapshot=x.exportSave();
+  act('titleSource','bom');assert.equal(state().view.source,'modern');assert.equal(state().verse,0);
+  x.restore(snapshot);
+  const {reference,current}=state().view;
+  act('mark',reference);act('explore');
+  assert.equal(state().work,'kjv');assert.equal(state().titleInfo.id,'lamb');
+  assert.equal(state().total,current.count);
+  assert.equal(state().saved[0].body,complete.texts.kjv[reference]);
+  assert.deepEqual(state().rows.map(r=>r.ref),current.refs.slice(0,8));
+  act('other','');act('titleId','eternal');assert.equal(state().total,0);
+  act('work','bom');act('names');
+  assert.equal(state().view.titleInfo.id,'eternal');
+  act('study','M15');
+  assert.equal(state().view.titleInfo.id,'eternal');
+  act('focus',titleById.get('messiah').focus);act('selected','0-1');
+  const book=state().view.current;
+  act('explore');assert.equal(state().book,'2 Nephi');assert.equal(state().total,book.count);
+  act('chapter','2 Nephi 25:18');
+  assert.equal(state().reader.lines.find(r=>r.ref==='2 Nephi 25:18').spots.length,4);
+});
+test('Names and titles is first and supports each work, a second word, book filters and ordinary search after closing',()=>{
+  const x=new AnalystInterface(complete),act=(a,b)=>x.command(a,b),state=()=>x.getSnapshot();
+  assert.equal(state().tools[0].title,'Names and titles');
+  act('tool','titles');
+  for(const work of ['bom','pearl','dc','kjv']){
+    act('work',work);
+    for(const id of ['jesusChrist','father','ghost','satan']){
+      act('titleId',id);
+      const s=state();
+      assert(s.total>0);
+      assert.equal(s.total,s.titleInfo.verses);
+      assert.equal(s.searches.find(r=>r.key===(work==='bom'?s.edition:work)).count,s.titleInfo.mentions);
+      assert(s.rows.every(r=>r.spots.length));
+    }
+  }
+  act('work','bom');act('titleId','christ');act('book','Alma');act('other','Korihor');
+  const both=state().total;act('relation','without');
+  assert.equal(state().total+both,state().titleInfo.verses);
+  const summary=x.csv(true);
+  assert.equal(summary.length,titleList.length+1);
+  const christ=summary.find(r=>r[2]==='Christ');
+  assert.equal(christ[1],'Alma');assert.equal(christ[4],state().titleInfo.verses);
+  assert.equal(christ[5],state().titleInfo.mentions);
+  assert(christ[6].split(' / ').every(ref=>ref.startsWith('Alma ')));
+  act('other','');act('book','');const standalone=state().total;
+  act('tool','');assert(state().total>standalone);assert.equal(state().query,'Christ');
 });

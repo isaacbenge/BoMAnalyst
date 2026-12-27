@@ -1,19 +1,20 @@
+import {titleList,titleRule} from '#app/core/DivineTitles.js';
 import TextIndex,{companions,wordLabel} from '#app/core/TextIndex.js';
 import {writeFileSync} from 'node:fs';
 
 const studies=[
-  ['Words beside His names','Same-verse words','Christ · Lord · Savior',
-    'After common words are set aside, God is the most frequent companion of Christ (116 verses) and of Lord (352 verses). For Savior, Lord comes first (7 verses). How are the names connected in each passage?',
-    'Rank words by the number of distinct verses they share with the selected name. The chart omits the search terms and the common list. Alphabetical order breaks ties. Savior includes Saviour.',
-    'neighbors',['Christ','Lord','Savior, Saviour']],
+  ['Words beside a name','Same-verse words','BoM · KJV',
+    'Which words turn up beside a title? Choose a name, then switch between the Book of Mormon and the KJV. Pick a bar to read both words in a verse.',
+    'Each bar counts verses once, even when a word repeats. We show up to twelve words, skipping common words and the words that make up the selected title. '+titleRule,
+    'neighbors',titleList.map(t=>t.label)],
   ['Which names fill each book?','Names by book','All 15 books',
     'Enos has the highest share of verses with Christ, Lord or Savior, but only 27 verses. Compare Jacob with Alma, then read a few of the verses that include both groups.',
     'Each verse counts once per group. Both is the intersection. The percentage uses every verse of the book. Mention counts include repeated names. Lord, Father and God are literal words whose referents can vary.',
     'groups',['Christ, Lord, Savior, Saviour','God, Father']],
-  ['The Lamb, the Son and the Messiah','Titles by book','1 Nephi · 2 Nephi · Alma',
-    'Of 33 verses with “Lamb of God,” 26 are in 1 Nephi. The largest cluster of “Holy One of Israel” is in 2 Nephi. For “Son of God” it is Alma. What changes when a familiar title appears in another book?',
-    'Compare exact phrases, including every verse in the book as the denominator. A quotation still counts. A title can appear without the word Christ.',
-    'books',['Lamb of God','Holy One of Israel','Son of God','Messiah','Jesus Christ','Redeemer']],
+  ['Where does this title appear?','Titles by book','All 15 books',
+    'Where do you read about the Lamb, the Savior or the Holy Ghost? Choose a title to see which books use it. Switch to Mentions to count every time it appears.',
+    'Verses counts each verse once. Mentions counts every use. The percentage compares matching verses with all verses in that book. '+titleRule,
+    'books',titleList.map(t=>t.label)],
   ['When He says “I am”','First-person declarations','3 Nephi 9 · Ether 3',
     'The exact introduction “I am Jesus Christ” occurs in four verses. Three are in 3 Nephi and one in Ether. Compare what each passage says immediately after the name.',
     'Count selected contiguous phrases, ignoring punctuation. Phrases can share a verse. The speaker and audience must be read in context.',
@@ -61,6 +62,14 @@ function analyze(def,corpus,otherEdition,common){
   const {metric,anchors,terms}=def;
   const all=result=>result.books.flatMap(b=>b.matches);
   const words=(name)=>all(corpus.search(name));
+  if(metric==='neighbors'||metric==='books')return titleList.map(({id,label})=>{
+    const found=corpus.search(label,'','with',false,id),matches=all(found);
+    const rows=metric==='books'
+      ?found.books.map(b=>record(b.name,label,'',b.name,b.matches,b.size))
+      :companions(matches,found.exclude,common).slice(0,12).map(([term])=>
+        record(wordLabel(term),label,wordLabel(term),'',matches.filter(m=>m.row.x.includes(term)),matches.length));
+    return {label,titleId:id,rows,total:matches.length,mentions:found.count};
+  });
   const group=metric==='groups';
   if(metric==='variants'){
     const rows=anchors.map(query=>{
@@ -79,7 +88,7 @@ function analyze(def,corpus,otherEdition,common){
     const other=anchor==='Both'?anchors[1]:'';
     const result=corpus.search(query,other),matches=all(result);
     let rows;
-    if(group||metric==='books'){
+    if(group){
       rows=result.books.map(b=>record(b.name,query,other,b.name,b.matches,b.size));
     }else if(metric==='before'){
       const dict=new Map();
@@ -98,27 +107,28 @@ function analyze(def,corpus,otherEdition,common){
       rows=Array.from(dict,([term,list])=>record(term+' '+query,term+' '+query,'','',list,matches.length))
         .sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,'en')).slice(0,10);
     }else{
-      const choices=metric==='neighbors'?companions(matches,query,common).slice(0,12).map(([t])=>t):terms;
-      rows=choices.filter(t=>!query.toLowerCase().split(' ').includes(t.toLowerCase())).map(t=>
+      rows=terms.filter(t=>!query.toLowerCase().split(' ').includes(t.toLowerCase())).map(t=>
         record(wordLabel(t),query,wordLabel(t),'',all(corpus.search(query,t)),matches.length));
     }
     return {label:titles(anchor),rows,total:matches.length};
   });
 }
 export function makeStudies(texts,common){
-  const old=new TextIndex(texts['1830']),modern=new TextIndex(texts.modern);
+  const old=new TextIndex(texts['1830']),modern=new TextIndex(texts.modern),bible=new TextIndex(texts.kjv);
   return studies.map(([title,unit,ref,summary,method,metric,anchors,terms],i)=>{
     const def={type:'christ',id:'M'+(13+i),title,unit,ref,summary,method,metric,anchors,terms};
     def.results={'1830':analyze(def,old,modern,common),modern:analyze(def,modern,old,common)};
+    if(metric==='neighbors')def.results.kjv=analyze(def,bible,null,common);
     return def;
   });
 }
 export function publishStudies(studies){
   const doc=['# Names and teachings of Christ','','[Open BoM Analyst](../index.html) · [Earlier 24 studies](FINDINGS.md) · [All counts and verse references](christ-patterns.csv)','',
-  'These twelve additional text studies use whole tokens in one modern verse at a time. A verse counts once in a row even if the term repeats. Columns and word groups can overlap. The analyses use exact forms and explicitly group Savior with Saviour except in the edition comparison. Explorer can expand word forms separately. Terms such as Lord, Father or shepherd can have different referents. Use context before interpreting the counts. These are descriptive study questions, with no claim of publication priority.','',
+  'These twelve studies use whole words in one verse at a time. M13 includes the KJV. M13 and M15 share the Names and titles rules in Word explorer. A verse counts once in a row even if the term repeats. Columns and word groups can overlap. The analyses use exact forms and explicitly group Savior with Saviour except in the edition comparison. Explorer can expand word forms separately. Terms such as Lord, Father or shepherd can have different referents. Use context before interpreting the counts. These are descriptive study questions, with no claim of publication priority.','',
   'Earlier work includes [Names of Christ in the Book of Mormon](https://scripturecentral.org/archive/periodicals/magazine-article/names-christ-book-mormon), [Nephi’s Messiah](https://scholarsarchive.byu.edu/re/vol23/iss3/10/) and [What’s in a Name?](https://development.byustudies.byu.edu/article/whats-in-a-name).',
   '',
-  '[BYU’s Religious Studies Center](https://rsc.byu.edu/vol-24-no-3-2023/names-titles-heavenly-father-jesus-christ-book-mormon) already reports name and title totals. M13–M15 explore shared verses and book-level proportions using literal terms. The edition differences in M24 include known examples discussed by Royal Skousen for [Ether 3:14](https://bookofmormon.online/commentary/1608916601) and [Alma 19:6](https://bookofmormon.online/commentary/1305816304). M24 compares which search results would change when the edition changes.'];
+  '[BYU’s Religious Studies Center](https://rsc.byu.edu/vol-24-no-3-2023/names-titles-heavenly-father-jesus-christ-book-mormon) already reports name and title totals. M14 compares literal word groups. M13 and M15 use the title groups below. The edition differences in M24 include known examples discussed by Royal Skousen for [Ether 3:14](https://bookofmormon.online/commentary/1608916601) and [Alma 19:6](https://bookofmormon.online/commentary/1305816304). M24 compares which search results would change when the edition changes.'];
+  doc.push('', '### Title groups in M13 and M15','',titleRule,'',...titleList.map(t=>'- **'+t.label+'** · '+t.forms.join(', ')+' '+t.note).map(line=>line.trim()));
   const csv=[['id','edition','focus','label','first term','second term','book','verse count','denominator','mentions','references']];
   for(const s of studies){
     doc.push('','## '+s.id+' · '+s.title,'',s.summary,'',s.method,'','| 1830 focus | Leading rows by verse count |','|---|---|');

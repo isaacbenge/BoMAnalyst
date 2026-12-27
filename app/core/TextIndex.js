@@ -1,3 +1,4 @@
+import {indexTitles,titleById} from '#app/core/DivineTitles.js';
 import {sectionName} from '#app/core/Library.js';
 import {forms} from '#app/core/WordForms.js';
 export const tokens=text=>text.toLowerCase().match(/[a-z]+/g)||[];
@@ -61,6 +62,22 @@ export default class TextIndex {
   #chapters=new Map();
   #last;
   #refs=new Map();
+  #titles;
+  titleHits(id){
+    this.#titles??=indexTitles(this.lines);
+    return this.#titles.get(id);
+  }
+  titleCounts(id,book,withRefs=false){
+    const refs=[];
+    let verses=0,mentions=0;
+    for(const [i,spans] of this.titleHits(id)){
+      const r=this.lines[i];
+      if(book&&r.book!==book)continue;
+      if(withRefs)refs.push(r.ref);
+      verses++;mentions+=spans.length;
+    }
+    return {verses,mentions,refs};
+  }
   lines=[];
   constructor(text) {
     for(const [ref,body] of Object.entries(text)){
@@ -95,11 +112,12 @@ export default class TextIndex {
       return {ref,body:clip==null?body:body.slice(0,clip).trim()+' …',spots};
     });
   }
-  verse(ref,query='',other='',expand=false){
+  line(ref){return this.#refs.get(ref);}
+  verse(ref,query='',other='',expand=false,title=''){
     const row=this.#refs.get(ref);
     if(!row)throw new RangeError('Unknown verse');
     const hits=q=>find(row.x,compile(alternatives(q),expand));
-    return highlight({row,left:hits(query),right:hits(other)});
+    return highlight({row,left:title?(this.titleHits(title).get(row.id)||[]):hits(query),right:hits(other)});
   }
   // Keep each field separate so the same phrase can belong to both groups.
   matchedForms(ids,query,expand){
@@ -113,24 +131,25 @@ export default class TextIndex {
     const row=this.lines[id];
     return highlight({row,left:spans.slice(0,1),right:spans.slice(1)});
   }
-  chapter(ref,prefix,query,other,expand){
+  chapter(ref,prefix,query,other,expand,title=''){
     const {chapter,book}=this.#refs.get(ref);
     const chapters=Object.keys(this.order),position=this.order[chapter];
     const first=k=>k?prefix+this.#chapters.get(k)[0].ref:'';
     const books=this.books.map(b=>[b,prefix+this.#books.get(b).rows[0].ref]);
     const choices=chapters.filter(k=>this.#chapters.get(k)[0].book===book).map(k=>[k,first(k)]);
     return {ref,chapter,book,books,choices,previous:first(chapters[position-1]),next:first(chapters[position+1]),
-      lines:this.#chapters.get(chapter).map(r=>({...this.verse(r.ref,query,other,expand),mark:prefix+r.ref}))};
+      lines:this.#chapters.get(chapter).map(r=>({...this.verse(r.ref,query,other,expand,title),mark:prefix+r.ref}))};
   }
   context(ref){
     const {index,chapter}=this.#refs.get(ref);
     return this.#chapters.get(chapter).slice(Math.max(0,index-1),index+2).map(r=>this.verse(r.ref));
   }
-  search(query,other='',relation='with',expand=false){
+  search(query,other='',relation='with',expand=false,title=''){
     const primary=alternatives(query),secondary=alternatives(other);
     const paired=!!secondary.length;
     const key=primary.join(', '),second=secondary.join(', ');
-    if(this.#last?.key===key&&this.#last.second===second&&this.#last.relation===relation&&this.#last.expand===expand)return this.#last;
+    const titleRows=title?this.titleHits(title):null;
+    if(this.#last?.title===title&&this.#last.key===key&&this.#last.second===second&&this.#last.relation===relation&&this.#last.expand===expand)return this.#last;
     const a=compile(primary,expand),b=compile(secondary,expand);
     let count=0,n=0,verses=0;
     const books=[];
@@ -138,7 +157,7 @@ export default class TextIndex {
       let hits=0;
       const matches=[];
       if(a.starts.size)for(const row of rows){
-        const left=find(row.x,a);
+        const left=titleRows?(titleRows.get(row.id)||[]):find(row.x,a);
         if(!left.length&&relation!=='or')continue;
         const right=paired?find(row.x,b):[];
         if(paired&&(relation==='with'&&!right.length || relation==='without'&&right.length))continue;
@@ -150,17 +169,17 @@ export default class TextIndex {
       books.push({name,n:size,hits,rate:hits*10000/size,verses:matches.length,size:rows.length,matches});
       n+=size;count+=hits;verses+=matches.length;
     }
-    this.#last={key,second,relation,paired,books,n,count,verses,rate:count*10000/n,expand,exclude:[...a.queries,...b.queries].join(' ')};
+    this.#last={key,second,relation,paired,books,n,count,verses,rate:count*10000/n,expand,title,exclude:[...(title?titleById.get(title).forms:a.queries),...b.queries].join(' ')};
     return this.#last;
   }
-  page(query,book,page,other='',relation='with',common=[],expand=false){
-    const result=this.search(query,other,relation,expand);
-    const hits=result.books.filter(b=>!book||book===b.name).flatMap(b=>b.matches);
+  page(query,book,page,other='',relation='with',common=[],expand=false,ids=null,title=''){
+    const result=this.search(query,other,relation,expand,title);
+    const hits=result.books.filter(b=>!book||book===b.name).flatMap(b=>b.matches).filter(m=>!ids||ids.has(m.row.id));
     const total=hits.length;
     const rows=hits.slice(page*8,page*8+8).map(highlight);
     const words=companions(hits,result.exclude,common).slice(0,16);
     const found=new Map();
-    if(expand&&!result.paired&&alternatives(query).length===1)for(const {row,left} of hits)for(const [i,n] of left){
+    if(!title&&expand&&!result.paired&&alternatives(query).length===1)for(const {row,left} of hits)for(const [i,n] of left){
       const phrase=row.x.slice(i,i+n).join(' ');
       found.set(phrase,(found.get(phrase)||0)+1);
     }

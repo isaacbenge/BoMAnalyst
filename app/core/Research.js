@@ -1,4 +1,6 @@
+import {historyReading} from '#app/core/HistoryReadings.js';
 import BaseModel from '#app/core/BaseModel.js';
+import {titleById} from '#app/core/DivineTitles.js';
 
 export class Study extends BaseModel {
   constructor(json) {
@@ -47,7 +49,7 @@ export class Parallel extends Study {
     const {chapter,results}=this.json;
     const all=[...results[edition],...results.kjv];
     const current=all.find(r=>r[1]===(selected||chapter))||all.find(r=>r[1]===chapter);
-    return {...this.metadata(),current,selection:current[1],
+    return {...this.metadata(),reading:historyReading(this.json.id),current,selection:current[1],
       options:all.map(r=>r[1]),rows:results[edition],baseline:results.kjv};
   }
   csv({edition}){
@@ -59,7 +61,11 @@ export class Parallel extends Study {
 
 export class ChristStudy extends Study {
   static modelType='christ';
-  project({edition,focus,selected,scale,verse}){
+  source({edition,titleSource}){
+    return this.json.id==='M13'&&titleSource==='kjv'?'kjv':edition;
+  }
+  project(state){
+    const {focus,selected,scale,verse}=state,edition=this.source(state);
     const {results,metric}=this.json;
     const series=results[edition];
     const group=metric==='groups',byBook=group||metric==='books';
@@ -72,31 +78,37 @@ export class ChristStudy extends Study {
     for(const row of rows){
       row.value=displayed==='percent'?100*row.count/row.base:displayed==='mentions'?row.mentions:row.count;
     }
-    if(verse>=Math.max(current.count,1))throw new Error('Invalid passage');
+    if(verse>=Math.max(current?.count||0,1))throw new Error('Invalid passage');
+    const title=titleById.get(chosen.titleId);
     return {...this.metadata(),group,byBook,series:series.map(f=>f.label),columns:columns.map(f=>f.label),
+      source:edition,titleInfo:title?{...title,mentions:chosen.mentions,counts:series.map(f=>f.total)}:null,
       total:chosen.total,rows:rows.map(({refs,...row})=>row),scale:displayed,
-      current,options:rows.map(r=>r.key),selection:current.key,reference:current.refs[verse]};
+      current,options:rows.map(r=>r.key),selection:current?.key,reference:current?.refs[verse]};
   }
-  csv({edition}){
+  csv(state){
+    const edition=this.source(state);
     return [['edition','focus','row','query','with','book','verses','base verses','mentions','references'],
       ...this.json.results[edition].flatMap(f=>f.rows.map(r=>[edition,f.label,r.label,r.query,r.other,r.book,r.count,r.base,r.mentions??'',r.refs.join(' / ')]))];
   }
 }
 
 export const prompts=[
-  ['What is His grace for?', 'Christ','grace'],
+  ['What is His grace for?', 'Savior, Christ, Jesus, Lord, covenant','grace'],
   ['How can I hear Him?', 'good shepherd','voice'],
   ['How do I pray?', 'in my name','pray, ask'],
   ['What is charity?', 'charity','love'],
   ['How can I find peace?', 'peace','Christ, Lord'],
   ['What can I do with weakness?', 'weakness','strength, strong'],
+  ['Why the Rock of Israel?', '', '', 'israelRock'],
 ];
 
 export class Notebook extends BaseModel {
   static modelType='notebook';
   constructor(json) {
     super(json,{edition:'1830',width:120,selected:null,tab:'search',pattern:'M13',history:'H01',
+      home:'start',hasStudy:false,readFrom:'',guideStep:0,starter:'',walkthrough:'',
       query:'Christ',other:'',relation:'with',expand:true,book:'',page:0,rate:true,common:false,
+      voice:0,speaker:0,voiceKind:'',cleanStyle:false,patternBook:'',titleSource:'bom',titleId:'jesusChrist',
       work:'bom',chapter:'',tool:'',mode:'',rank:0,step:0,span:128,depth:5,theme:1,actor:'',action:'',onlyHits:false,
       focus:0,verse:0,scale:'percent',shelf:'words',marked:[]});
   }

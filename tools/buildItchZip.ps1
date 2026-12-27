@@ -26,13 +26,13 @@ try {
       if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { throw "Linked build input: $($item.FullName)" }
       if ($item.PSIsContainer) { $directories.Push($item.FullName); continue }
       $name = $item.FullName.Substring($buildRoot.TrimEnd('\', '/').Length + 1).Replace('\', '/')
-      if ($name -cnotin @('index.html','licenses/OpenScripture.txt','licenses/credits.txt')) { throw "Unexpected file in release: $name" }
+      if ($name -cnotin @('index.html','licenses/OpenScripture.txt','licenses/credits.txt','licenses/corpus-CREDITS.md','licenses/corpus-LICENSE-DATA.txt')) { throw "Unexpected file in release: $name" }
       if ($name.Length -gt 240 -or $item.Length -gt 200000000) { throw "itch file limit exceeded: $name" }
       if ($name -match '(^|/)(\.git|\.env[^/]*|node_modules|tools|test|tests|__tests__)(/|$)|(^|/)(package(-lock)?\.json|AGENTS\.md)$|\.(test|spec)\.[cm]?js$') { throw "Development file in runtime build: $name" }
       $files.Add([pscustomobject]@{ Name = $name; Path = $item.FullName; Length = $item.Length })
     }
   }
-  if ($files.Count -ne 3) { throw "Missing runtime text or license" }
+  if ($files.Count -ne 5) { throw "Missing runtime text or license" }
   if ($files.Count -gt 1000 -or ($files | Measure-Object -Property Length -Sum).Sum -gt 500000000) { throw 'itch archive limits exceeded' }
   Add-Type -AssemblyName System.IO.Compression
   Add-Type -AssemblyName System.IO.Compression.FileSystem

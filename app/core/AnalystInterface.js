@@ -1,3 +1,5 @@
+import WordStudy from '#app/core/WordStudy.js';
+import {VoiceStudy} from '#app/core/VoiceStudy.js';
 import {LabStudy} from '#app/core/Lab.js';
 import ModelFactory from '#app/core/ModelFactory.js';
 import Observer from '#app/core/Observer.js';
@@ -8,7 +10,7 @@ export default class AnalystInterface {
   #warehouse;
   #observer=new Observer();
   constructor(data){
-    const factory=new ModelFactory().register('pattern',Pattern).register('history',Parallel).register('notebook',Notebook).register('christ',ChristStudy).register('lab',LabStudy);
+    const factory=new ModelFactory().register('wordStudy',WordStudy).register('pattern',Pattern).register('history',Parallel).register('notebook',Notebook).register('christ',ChristStudy).register('lab',LabStudy).register('voice',VoiceStudy);
     this.#warehouse=new AnalystWarehouse(factory,this.#observer,data);
   }
   subscribe(fn){return this.#observer.subscribe(fn);}
@@ -16,5 +18,6 @@ export default class AnalystInterface {
   command(action,value){this.#warehouse.command(action,value);}
   exportSave(){return this.#warehouse.exportSave();}
   restore(save){this.#warehouse.restore(save);}
+  wordOptions(selection){return this.#warehouse.wordOptions(selection);}
   csv(tool=false){return this.#warehouse.csv(tool);}
 }

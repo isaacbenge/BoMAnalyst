@@ -1,7 +1,8 @@
+:root{--cover-art:url(COVER_ART)}
 .search{padding:30px 0 60px;max-width:1230px}
 .search h1{margin:7px 0 0}
 .intro{margin-bottom:22px}
-.names-link{border-radius:6px;background:linear-gradient(90deg,#39312b 30%,#39312bf2 43%,transparent 76%),url(COVER_ART) right 57%/250px auto no-repeat var(--ink);color:var(--paper);width:350px;height:94px;text-align:left;padding:18px 21px}
+.names-link{border-radius:6px;background:linear-gradient(90deg,#39312b 30%,#39312bf2 43%,transparent 76%),var(--cover-art) right 57%/250px auto no-repeat var(--ink);color:var(--paper);width:350px;height:94px;text-align:left;padding:18px 21px}
 .names-link strong{display:block;font:21px var(--serif);margin-top:4px}
 .names-link:hover{color:white;box-shadow:0 3px 9px #39211a40}
 .names-link .caps{color:#e7ab93;font-size:10px}

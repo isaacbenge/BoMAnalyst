@@ -1,6 +1,6 @@
 # Seven study tools
 
-[Open the reader](../index.html) · [Methods and data sources](METHODS.md)
+[Open the reader](../index.html) · [Methods and data sources](METHODS.md) · [Eleven voice and language studies, M32–M42](VOICES.md)
 
 In Word explorer, type a query and choose **Study tools** beneath the search fields. The rankings are also available in **Text patterns** as M25–M31. The first 24 studies and all 12 historical comparisons keep their original scope. The new rankings can run on any of the four works, with two editions available for the Book of Mormon.
 

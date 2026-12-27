@@ -1,3 +1,5 @@
+import WordMenu from '#app/wordMenu.js';
+import {navigation,homeView} from '#app/homeView.js';
 import {analysis} from '#app/labView.js';
 import {corpusKey} from '#app/core/Library.js';
 import AnalystInterface from '#app/core/AnalystInterface.js';
@@ -6,7 +8,7 @@ import {btn,esc,fmt,pick,bars,passage,evidence,historyChart} from '#app/charts.j
 const $=q=>document.querySelector(q);
 const ui=new AnalystInterface(JSON.parse($('#data').textContent));
 $('#data').remove();
-const tabs={search:'Word explorer',pattern:'Text patterns',history:'Historical comparisons'};
+let studyPosition,chapterOpener,readingPlace;
 const articleLink=(url,title)=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(title)} ↗</a>`;
 
 function catalog(s) {
@@ -21,11 +23,11 @@ function intro(s){
   return `<div class="row"><div class="caps red">${history?'Case':'Pattern'} ${v.id.slice(1)} <span> / </span> ${history?v.place:v.unit}</div>
     <div class="arrows">${btn('study',s.list.at(i-1).id,'←')}${btn('study',s.list[(i+1)%s.list.length].id,'→')}</div></div>
     <h1>${v.title}</h1>
-    <p class="lead">${!history && v.windowed && (s.edition!=='1830'||s.width!==120)?'<b>1830 study · 120 words. </b>':''}${v.type==='christ'&&v.metric!=='variants'&&s.edition==='modern'?'<b>1830 finding · </b>':''}${history?`<b>${v.chapter}:${v.verses}.</b> `:''}${v.summary}</p>`;
+    <p class="lead">${!history && v.windowed && (s.edition!=='1830'||s.width!==120)?'<b>1830 study · 120 words. </b>':''}${v.type==='christ'&&!v.titleInfo&&v.metric!=='variants'&&s.edition==='modern'?'<b>1830 finding · </b>':''}${history?`<b>${v.chapter}:${v.verses}.</b> `:''}${history?esc(v.reading.why):v.summary}</p>`;
 }
 function pattern(s){
   const v=s.view;
-  if(v.type==='lab')return intro(s)+analysis(s,v,editions(s));
+  if(v.type==='lab'||v.type==='voice')return intro(s)+analysis(s,v,editions(s));
   if(v.type==='christ')return intro(s)+devotional(s);
   const {current,baseline,windowed,metric,eligible,leaders}=v;
   const opt=v.options;
@@ -51,34 +53,96 @@ function pattern(s){
    </div><div><div class="caps">Interpretation</div><p>${v.limit}</p><p class="note">Study notes describe the 1830 text at the default settings. Changing the controls recalculates the display.</p></div></section>`;
 }
 function history(s){
-  const v=s.view;
+  const v=s.view,{how,connection,question}=v.reading;
   return `${intro(s)}
-   <details class="source-text"><summary>Read ${v.chapter}:${v.verses} · ${s.edition==='1830'?'1830':'Modern'}</summary><div class="passage scroll">${passage(v.context)}</div></details>
-   <div class="observation"><div class="caps">Material evidence</div><p>${v.observation}</p>${articleLink(v.url,v.source)}</div>
-   <div class="notes"><div><div class="caps">Where it differs</div><p>${v.limit}</p></div><div><div class="caps">A test to pursue</div><p>${v.test}</p></div></div>
-   <div class="row hist"><small>Exploratory comparison · hand-picked terms</small>${editions(s)}</div>${historyChart(s)}`;
+    <section class="case-read">
+      <div class="row"><h2>What to look for</h2>${editions(s)}</div>
+      <p>${esc(how)}</p>
+      <details class="source-text"><summary>Read ${v.chapter}:${v.verses}</summary>
+        <div class="passage scroll">${passage(v.context)}</div>
+        ${btn('chapter',v.context[0].ref,'Open the whole chapter',false,'inline')}</details>
+    </section>
+    <section class="case-link">
+      <h2>What can ${esc(v.place.split(',')[0])} help us picture?</h2>
+      <p>${esc(connection)}</p>${articleLink(v.url,v.source)}
+      <div class="reflection"><b>Think about it</b><p>${esc(question)}</p></div>
+    </section>
+    <details class="research-notes"><summary>Research notes and limits</summary>
+      <p>${esc(v.summary)}</p><p>${esc(v.observation)}</p><p>${esc(v.limit)}</p>
+      <p><b>For further research</b> ${esc(v.test)}</p></details>
+    ${historyChart(s)}`;
 }
+// A line of text can be much shorter after a phone rotates. Keep the verse
+// and the reader's position within it, even if they scrolled past the match.
+function rememberReadingPlace(scroll){
+  const top=scroll.scrollTop;
+  const verse=[...scroll.children].find(el=>el.offsetTop+el.offsetHeight>top+16);
+  if(!verse)return;
+  const offset=top-verse.offsetTop;
+  readingPlace={verse,width:scroll.clientWidth,lead:Math.min(0,offset),fraction:Math.max(0,offset)/verse.offsetHeight};
+}
+window.addEventListener('resize',()=>{
+  const scroll=$('.chapter-scroll');
+  if(!readingPlace||!scroll||scroll.clientWidth===readingPlace.width)return;
+  const {verse,lead,fraction}=readingPlace;
+  scroll.scrollTop=verse.offsetTop+lead+fraction*verse.offsetHeight;
+  rememberReadingPlace(scroll);
+});
 function render(s){
-  $('nav').innerHTML=Object.entries(tabs).map(([x,label])=>btn('tab',x,label,x===s.tab)).join('');
   const dialog=$('#chapterReader');
   if(s.reader){
     const oldPosition=dialog.dataset.position===s.chapter?$('.chapter-scroll')?.scrollTop:null;
+    const control=document.activeElement;
     dialog.dataset.position=s.chapter;
     dialog.innerHTML=reader(s);
     if(!dialog.open)dialog.showModal();
-    $('.chapter-scroll').scrollTop=oldPosition??Math.max(0,$('.reading-now').offsetTop-50);
-  }else if(dialog.open){dialog.close();dialog.dataset.position='';}
+    else {
+      const next=[...dialog.querySelectorAll('select,button')].find(el=>
+        el.matches('select')?el.ariaLabel===control.ariaLabel:
+        el.dataset.act==='mark'?el.dataset.x===control.dataset.x:el.textContent===control.textContent);
+      (next||dialog.querySelector('button')).focus({preventScroll:true});
+    }
+    const scroll=$('.chapter-scroll');
+    scroll.scrollTop=oldPosition??Math.max(0,$('.reading-now').offsetTop-10);
+    rememberReadingPlace(scroll);
+    scroll.addEventListener('scroll',()=>{
+      if(scroll.isConnected&&scroll.clientWidth===readingPlace?.width)rememberReadingPlace(scroll);
+    },{passive:true});
+    return;
+  }
+  const closing=dialog.open;
+  if(closing){dialog.close();dialog.dataset.position='';readingPlace=undefined;}
+  $('nav').innerHTML=navigation(s);
+  $('#app').dataset.screen=s.home||s.tab;
+  const caseOpen=closing&&$('.case-read details')?.open;
+  const keepNotes=$('.israel-study')&&s.israel?[...document.querySelectorAll('.israel-study details')].map(d=>d.open):[];
+  const draft=$('#startSearch');
   const top=$('.catalog')?.scrollTop||0;
   const field=document.activeElement;
   const focus=field?.matches('#query,#other')?'#'+field.id:null;
   const range=focus?[field.selectionStart,field.selectionEnd]:null;
   const savedScroll=$('.lab-passages')?.scrollTop||0;
+  const voiceScroll=$('.voice-bars')?.scrollTop||0;
   const pairScroll=$('.pair-chart')?.scrollTop||0;
   const side=$('.side')?.scrollTop||0;
-  $('#app').innerHTML=s.tab==='search'?search(s):`<div class="layout">${catalog(s)}<main>${s.tab==='pattern'?pattern(s):history(s)}</main></div>`;
+  $('#app').innerHTML=s.home?homeView(s):s.tab==='search'?search(s):`<div class="layout">${catalog(s)}<main>${s.tab==='pattern'?pattern(s):history(s)}</main></div>`;
+  if(caseOpen&&$('.case-read details'))$('.case-read details').open=true;
+  if(keepNotes.length)document.querySelectorAll('.israel-study details').forEach((d,i)=>{d.open=!!keepNotes[i];});
+  if(draft&&$('#startSearch')){
+    $('#startSearch').elements.term.value=draft.elements.term.value;
+    $('#startSearch').elements.work.value=draft.elements.work.value;
+  }
+  if(closing){
+    $('#app').querySelectorAll('[data-act="chapter"]')[chapterOpener]?.focus({preventScroll:true});
+    chapterOpener=undefined;
+    if(wordPosition?.returning)restorePosition();
+  }
   if(focus&&$(focus)){$(focus).focus({preventScroll:true});$(focus).setSelectionRange(...range);}
   if($('.side'))$('.side').scrollTop=side;
   if($('.lab-passages'))$('.lab-passages').scrollTop=savedScroll;
+  if($('.voice-bars'))$('.voice-bars').scrollTop=voiceScroll;
+  const stops=$('.voice-trail'),chosen=$('.trail-stop.on');
+  if(stops&&chosen)stops.scrollLeft=chosen.offsetLeft-stops.clientWidth/2+chosen.offsetWidth/2;
   const pairs=$('.pair-chart'),activePair=$('.pair-chart [aria-pressed=true]');
   if(pairs&&activePair){
     pairs.scrollTop=pairScroll;
@@ -100,16 +164,22 @@ function render(s){
 function methods(){
   const lex=ui.getSnapshot().lex;
   $('#methods').innerHTML=`<div class="caps red">Research guide</div><h1>Methods &amp; sources</h1>
-    <p>The 31 text patterns and 12 historical comparisons are starting points for study. First publication has not been established. An English pattern cannot establish authorship, a source language or a historical identification.</p>
+    <p>The 42 text patterns and 12 historical comparisons are starting points for study. First publication has not been established. An English pattern cannot establish authorship, a source language or a historical identification.</p>
     <h2>Texts</h2><p>BYU Office of Digital Humanities, ${articleLink('https://github.com/BYU-ODH/OpenScripture','OpenScripture')} (${articleLink('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}). We joined the 1830 cells, removed the bracketed correction at 3 Nephi 20:19, and kept modern locators. The modern text, KJV, Pearl of Great Price and Doctrine and Covenants come from ${articleLink('https://github.com/bcbooks/scriptures-json','bcbooks, Scriptures JSON')}. Headings and notes are excluded.</p>
     <p>Doctrine and Covenants includes sections 1–138. The source omits the Official Declarations. The Pearl of Great Price contains its five books. Word explorer counts verses separately in each work. Select a work to read the results.</p>
-    <h2>Study tools · M25–M31</h2><p>Choose a study tool below your search. Pick a result to see why it came up and what you might look for as you read. “Where a theme changes” uses the first box. “Themes in step” follows each box separately. Pick a colored block to read a verse. For the other tools you can choose the whole work or just your search results.</p>
+    <h2>Names and titles</h2><p>Use the first study tool to choose a title, then read the matching verses. Add a word in the second box or choose a book to narrow your reading. The title bars and All titles CSV use the book you picked before filtering by a second word or speaker.</p>
+    <h2>Study tools · M25–M42</h2><p>Choose a study tool below your search. Pick a result to see why it came up and what you might look for as you read. “Where a theme changes” uses the first box. “Themes in step” follows each box separately. Pick a colored block to read a verse. For the other tools you can choose the whole work or just your search results.</p>
     <p>To find verses that sound alike, we used a computer model called ${articleLink('https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2','all-MiniLM-L6-v2')}. The KJV is compared with the modern Book of Mormon. Other works are compared with the KJV. A high score is a reason to read closely. Two writers can use the same words for different reasons.</p>
+    <h2>Words found in just one book · M42</h2>
+    <p>We count exact spellings across the whole work before applying your filters. A word can appear many times in one book. D&amp;C uses sections. Try “Like shipping” for words that appear in multiple works and stay in a single book or section within each. The name filter uses proper noun tags from the Standard Works Corpus and capital letters in the text.</p>
+    <h2>Voices and wordprints · M32–M41</h2>
+    <p>Open a voice label beneath a verse to see who may be speaking. Speech and verb tags come from the <a href="https://github.com/mikaelweiss/standard-works-corpus" target="_blank" rel="noopener">Standard Works Corpus</a> under CC BY 4.0. We aligned them to our texts. Unmatched words have no tag. The innermost quote takes priority. Book of Mormon passages without speech tags have a suggested narrator based on the record keeper. Choose “Tagged only” to leave guesses out. The labels and grammar can be wrong.</p>
+    <p>The first and last voice studies compare little words and their order. They are inspired by <a href="https://academic.oup.com/dsh/article-abstract/17/3/267/929277" target="_blank" rel="noopener">Burrows’ Delta</a> and <a href="https://arxiv.org/abs/1406.4469" target="_blank" rel="noopener">word adjacency networks</a>. Compare similar kinds of writing. These clues cannot establish who wrote a book.</p>
     <h2>Study words together</h2>
     <p>Word forms includes common English plurals and selected spelling variants such as Savior and Saviour, or dissention and dissension. Each position in a phrase can vary. This is a rule-based aid, so some words may be missed or have more than one sense. Select Exact for a literal token search. Commas separate alternatives in either field. With requires both groups, Or allows either, and Without excludes the second.</p>
     <p>For one field, counts record occurrences. For two fields they record qualifying verses. Related words count once per verse and exclude the query terms and, by default, the common list. The list follows your book filter. Select a word to pair it with the first search. Saved verses last until the page is closed or reloaded.</p>
     <h2>Names of Christ · M13–M24</h2>
-    <p>These twelve studies use exact words and phrases, including both Savior spellings in groups. They identify words on the page. Deciding whom Lord or Father refers to requires reading the verse. Explore earlier studies of ${articleLink('https://scripturecentral.org/archive/periodicals/magazine-article/names-christ-book-mormon','Christ’s names')} and ${articleLink('https://scholarsarchive.byu.edu/re/vol23/iss3/10/','Nephi’s Messiah')}.</p>
+    <p>Patterns 13 and 15 share their title rules with Word explorer. We count the longest matching title once, skip “Anti-Christ” and “false Messiah”, and check for capital letters in Lamb and Father. Pattern 13 uses your selected Book of Mormon edition or the KJV. The other studies keep their own word lists. Deciding whom Lord or Father refers to requires reading the verse. Explore earlier studies of ${articleLink('https://scripturecentral.org/archive/periodicals/magazine-article/names-christ-book-mormon','Christ’s names')} and ${articleLink('https://scholarsarchive.byu.edu/re/vol23/iss3/10/','Nephi’s Messiah')}.</p>
     <p>For prior title counts, see ${articleLink('https://rsc.byu.edu/vol-24-no-3-2023/names-titles-heavenly-father-jesus-christ-book-mormon','Names and Titles of Heavenly Father and Jesus Christ')}. For the known readings in M24, see Royal Skousen on ${articleLink('https://bookofmormon.online/commentary/1608916601','Ether 3:14')} and ${articleLink('https://bookofmormon.online/commentary/1305816304','Alma 19:6')}.</p>
     <h2>Earlier patterns · M01–M12</h2>
     <p>Each bar shows a chapter’s best score. Select a bar or use the chapter menu. Blue shades alternate by book. The dashed line marks the KJV maximum. Orange marks peaks and the selected result. M10 shows ranked chapter pairs. Passage highlights mark participating words, which may count in multiple groups.</p>
@@ -124,25 +194,133 @@ function download(saved=false,tool=false){
   const csv=saved?ui.getSnapshot().saved.map(r=>r.work+' · '+r.ref+'\r\n'+r.body).join('\r\n\r\n'):ui.csv(tool).map(row=>row.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a'),s=ui.exportSave().notebook;
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:saved?'text/plain;charset=utf-8':'text/csv;charset=utf-8'}));
-  a.download=saved?'study-list.txt':(s.tab==='search'&&tool?s.tool:s[s.tab]||'concordance')+'-'+(s.tab==='search'?corpusKey(s):s.edition)+(s.tab==='pattern'&&ui.getSnapshot().view.windowed?'-'+s.width:'')+'.csv';
+  const label=tool==='voices'?'voices':s.tab==='search'&&tool?s.tool:s[s.tab]||'concordance';
+  a.download=saved?'study-list.txt':label+'-'+(s.tab==='search'?corpusKey(s):s.tab==='pattern'&&s.pattern==='M13'&&s.titleSource==='kjv'?'kjv':s.edition)+(s.tab==='pattern'&&ui.getSnapshot().view.windowed?'-'+s.width:'')+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+function showStart(){
+  const heading=$('main h1');
+  if(heading){
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+}
+function showIsrael(){
+  $('.israel-study').focus({preventScroll:true});
+  $('.israel-study').scrollIntoView({block:'start'});
+}
+function showMatches(){
+  const target=$('.readings');
+  if(!target)return;
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
+// Scroll offsets and expanded notes belong to the view. The warehouse owns
+// the study itself, including which verse, edition and filters to restore.
+let wordPosition;
+function rememberPosition(){
+  return {y:window.scrollY,opener:chapterOpener,
+    chapter:$('#chapterReader').open?$('.chapter-scroll').scrollTop:null,
+    expanded:[...document.querySelectorAll('#app details')].map(d=>d.open),
+    offsets:['.readings','.side','.lab-passages','.catalog','.voice-bars','.pair-chart','.source-text .scroll'].map(q=>[q,$(q)?.scrollTop||0])};
+}
+function restorePosition(){
+  if(!wordPosition)return;
+  const pos=wordPosition;wordPosition=undefined;
+  document.querySelectorAll('#app details').forEach((d,i)=>{d.open=!!pos.expanded[i];});
+  for(const [q,top] of pos.offsets)if($(q))$(q).scrollTop=top;
+  window.scrollTo(0,pos.y);
+}
+new WordMenu($('#word-menu'),choice=>ui.wordOptions(choice),choice=>{
+  wordPosition=rememberPosition();
+  ui.command('wordStudy',choice);
+  showMatches();
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='startSearch')return;
+  e.preventDefault();
+  const input=e.target.elements.term;
+  if(/\d+\s*:\s*\d+/.test(input.value)){
+    input.setCustomValidity('To find a verse by number, choose Read a chapter below.');
+    input.reportValidity();return;
+  }
+  if(!/[a-z]/i.test(input.value)){
+    input.setCustomValidity('Enter a word or phrase to search for.');
+    input.reportValidity();return;
+  }
+  ui.command('homeSearch',Object.fromEntries(new FormData(e.target)));
+  showMatches();
+});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
   if(!t)return;
   e.preventDefault();
   const {act,x}=t.dataset;
   if(act==='help')return methods();
+  if(act==='israelPhrase')wordPosition=rememberPosition();
+  if(act==='returnReading'){
+    ui.command('returnReading');
+    if($('#chapterReader').open){
+      if(wordPosition)wordPosition.returning=true;
+      chapterOpener=wordPosition?.opener;
+      $('.chapter-scroll').scrollTop=wordPosition?.chapter||0;
+    }else restorePosition();
+    return;
+  }
+  if(act==='editSearch'){
+    const field=$('#query')||$('[data-pick="titleId"]');
+    field?.focus({preventScroll:true});
+    $('.query-card')?.scrollIntoView({block:'start'});
+    return;
+  }
+  if(act==='showMatches')return showMatches();
+  const screen=$('#app').dataset.screen;
+  const fromHome=!!$('.home-page');
+  const leaveStudy=act==='home'&&!fromHome;
+  if(act==='chapter'&&!$('#chapterReader').open)chapterOpener=[...$('#app').querySelectorAll('[data-act="chapter"]')].indexOf(t);
+  if(leaveStudy)studyPosition={screen,y:window.scrollY,offsets:['.side','.catalog','.lab-passages','.voice-bars','.pair-chart'].map(selector=>[selector,$(selector)?.scrollTop||0])};
   if(act==='close')return $('dialog').close();
   if(act==='toolcsv')return download(false,true);
+  if(act==='voicecsv')return download(false,'voices');
   if(act==='csv')return download();
   if(act==='save-list')return download(true);
-  ui.command(act,['width','page','focus','verse','question','rank','step'].includes(act)?Number(x):['rate','common','expand','onlyHits'].includes(act)?x==='true':x);
+  ui.command(act,['width','page','focus','verse','question','rank','step','speaker','guideStep'].includes(act)?Number(x):['rate','common','expand','onlyHits','cleanStyle'].includes(act)?x==='true':x);
+  if(act==='resume'||(act==='tab'&&fromHome&&studyPosition?.screen===x)){
+    if(studyPosition){
+      for(const [selector,top] of studyPosition.offsets)if($(selector))$(selector).scrollTop=top;
+      window.scrollTo(0,studyPosition.y);
+      const target=$('.readings')?.getBoundingClientRect().top<=24?$('.readings'):$('main');
+      target.tabIndex=-1;target.focus({preventScroll:true});
+    }else showStart();
+    return;
+  }
+  if(act==='home'||act==='guideStep'||act==='guideFinish'||act==='tab')return showStart();
+  if(act==='question'&&$('.israel-study'))return showIsrael();
+  if(act==='guideResults'||act==='israelPhrase'||act==='question'&&screen==='questions')return showMatches();
+  if(act==='walkthrough'){
+    $('.walk-toggle').focus({preventScroll:true});
+    $('.walk').scrollIntoView({block:'nearest'});return;
+  }
+  if(act==='homeTitles'||act==='startTool'||act==='voiceExample'){
+    const panel=$('.title-panel')||$('.lab');
+    panel.tabIndex=-1;
+    panel.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+    return;
+  }
+  if(act==='chapter')return;
+  if(act==='mark'&&!$('#chapterReader').open){
+    const marks=[...$('#app').querySelectorAll('[data-act="mark"]')];
+    (marks.find(b=>b.dataset.x===x&&b.getClientRects().length)||marks[0]||$('.back-home'))?.focus({preventScroll:true});
+  }
   if(act!=='mark'&&$('.lab-passages'))$('.lab-passages').scrollTop=0;
   if((act==='rank'||act==='followPair')&&$('.lab-read')&&(matchMedia('(max-width: 700px)').matches||$('.lab-read').getBoundingClientRect().top<0))$('.lab-read').scrollIntoView({block:'start'});
   if(act==='step'&&t.closest('.pair-chart'))$('.pair-chart [aria-pressed=true]')?.focus({preventScroll:true});
   if(act==='step'&&$('.why-match'))$('.why-match').scrollIntoView({block:'nearest'});
-  if(act==='clear')$('#query').focus();
+  if(act==='clear')$('#query')?.focus();
+  if(act==='voiceExample')$('.lab').scrollIntoView({block:'start'});
   if(act==='page')$('.readings').scrollIntoView({block:'start'});
   if(act==='selected' && $('.study-evidence')){
     const evidence=$('.study-evidence');
@@ -152,9 +330,18 @@ document.addEventListener('click',e=>{
   if(['shelf','work'].includes(act)&&$('.side'))$('.side').scrollTop=0;
   if(['tab','study','names','explore','question','customize'].includes(act))window.scrollTo(0,0);
 });
-document.addEventListener('input',e=>{if(e.target.matches('#query,#other'))ui.command(e.target.id,e.target.value);});
+document.addEventListener('input',e=>{if(e.target.name==='term')e.target.setCustomValidity('');if(e.target.matches('#query,#other'))ui.command(e.target.id,e.target.value);});
 document.addEventListener('change',e=>{const key=e.target.dataset.pick;if(key){
-  ui.command(key,['question','span','depth','preset','rank','step'].includes(key)?Number(e.target.value):e.target.value);
+  const fieldIndex=[...document.querySelectorAll('[data-pick="'+key+'"]')].indexOf(e.target);
+  ui.command(key,['question','span','depth','voice','preset','rank','step','focus'].includes(key)?Number(e.target.value):e.target.value);
+  if((key==='question'||key==='titleId')&&$('.israel-study'))return showIsrael();
+  if(key==='question')return showMatches();
+  if(key==='starter'){
+    $('#starter').focus({preventScroll:true});
+    $('.tool-start').scrollIntoView({block:'nearest'});
+  }
+  if(key==='tool'&&e.target.value)($('.title-panel')||$('.lab'))?.scrollIntoView({block:'start'});
+  if(key==='readingRef'||key==='readingWork')document.querySelectorAll('[data-pick="'+key+'"]')[fieldIndex]?.focus({preventScroll:true});
   if(key==='rank'&&$('.lab-read')&&matchMedia('(max-width: 700px)').matches)$('.lab-read').scrollIntoView({block:'start'});
   if($('.lab-passages')&&key!=='chapter')$('.lab-passages').scrollTop=0;
 }});

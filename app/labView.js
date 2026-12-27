@@ -1,3 +1,5 @@
+import {walkthrough} from '#app/walkthrough.js';
+import {voiceControls,labels,voiceExtras} from '#app/voiceView.js';
 import {btn,esc,fmt,passage} from '#app/charts.js';
 import {themes,isSignal} from '#app/core/Lab.js';
 import {corpora} from '#app/core/Library.js';
@@ -7,12 +9,14 @@ function menu(key,label,items,selected,blank){
     '<option value="'+esc(id)+'" '+(selected===id?'selected':'')+'>'+esc(text)+'</option>').join('')+'</select>';
 }
 export function toolMenu(s){
-  return '<label class="tool-picker"><span>Study tools</span>'+menu('tool','Study tools',s.tools.map(t=>[t.id,t.title]),s.tool,'Choose an analysis…')+'</label>';
+  return '<label class="tool-picker"><span>Study tools</span>'+menu('tool','Study tools',s.tools.map(t=>[t.id,t.title]),s.tool,'Choose a study tool…')+'</label>';
 }
 function controls(s,v){
   const live=s.tab==='search',signal=isSignal(v.id);
   return '<div class="lab-controls">'+
     '<div class="segments">'+v.modes.map(([id,name])=>btn('mode',id,name,id===v.mode)).join('')+'</div>'+
+    voiceControls(s,v,menu)+
+    (v.picker?menu(live?'book':'patternBook','Show words by book or section',v.picker,v.book):'')+
     (v.id==='M26'?menu('actor','Subject',v.actors.map(x=>[x,x[0].toUpperCase()+x.slice(1)]),s.actor,'All subjects')+
       menu('action','Action',v.actions.map(x=>[x,x]),s.action,'All actions'):'')+
     (v.chapters?.length>1?menu('rank','Choose a chapter or section',v.chapters,s.rank):'')+
@@ -89,6 +93,11 @@ function trace(s,v,c){
 }
 function evidenceNav(s,c){
   if(c.chapter||c.steps<2)return '';
+  if(c.choices){
+    if(c.steps>300)return nav('step',s.step,c.steps);
+    return '<div class="match-nav">'+(s.step?btn('step',s.step-1,'← Previous'):'<span></span>')+
+      menu('step','Choose an example',c.choices,s.step)+(s.step+1<c.steps?btn('step',s.step+1,'Next →'):'<span></span>')+'</div>';
+  }
   if(c.ends)return '<div class="match-nav">'+(s.step?btn('step',s.step-1,'← Previous'):'<span></span>')+
     menu('step','Read a matching pair',c.ends.map((p,i)=>[i,p.label+' · '+p.words+' words']),s.step)+
     (s.step+1<c.steps?btn('step',s.step+1,'Next →'):'<span></span>')+'</div>';
@@ -109,12 +118,13 @@ function spaceComparison(c){
 function reading(s,v){
   const c=v.current,x=v.explanation;
   if(!c)return '';
-  const head=c.whole?c.label:c.end?c.label+' – '+c.end:c.parts?'Who does what':c.label;
+  const head=v.type==='voice'?v.unit+' · '+fmt(c.score)+(v.percent?'%':''):c.whole?c.label:c.end?c.label+' – '+c.end:c.parts?'Who does what':c.label;
   const facts=x.facts.map(f=>'<div class="score-fact"><div><b>'+esc(f.label)+'</b><strong>'+esc(f.value)+'</strong></div><p>'+esc(f.meaning)+'</p></div>').join('');
   return '<section class="lab-read" aria-label="Why this result">'+
     '<div class="caps red">'+esc(head)+'</div><h2>'+esc(x.heading)+'</h2>'+
     (c.parts?trace(s,v,c):'')+
     '<p class="result-why">'+esc(x.why)+'</p>'+
+    voiceExtras(s,v)+
     (c.chapter?chapterChart(s,c):'')+
     (v.mode==='turn'?btn('followPair','','See this pair in the whole chapter →',false,'inline follow-pair'):'')+
     (c.series?trace(s,v,c):'')+(c.reuse?spaceComparison(c):'')+
@@ -125,7 +135,7 @@ function reading(s,v){
     '<div class="lab-passages">'+c.passages.map(r=>'<div class="fragment">'+
       '<div class="row"><b>'+esc(r.ref)+'</b><small>'+esc(r.caption||'')+'</small>'+
       btn('chapter',r.mark,'Read',false,'inline')+btn('mark',r.mark,s.marked.includes(r.mark)?'✓ Saved':'+ Save',s.marked.includes(r.mark),'pin')+'</div>'+
-      '<div class="passage">'+passage([r])+'</div></div>').join('')+'</div>'+
+      '<div class="passage">'+passage([r])+'</div>'+labels(r.voices)+'</div>').join('')+'</div>'+
     (c.trail?trace(s,v,c):'')+'</section>';
 }
 function rankBar(v,score){
@@ -134,30 +144,33 @@ function rankBar(v,score){
   return (v.hasNegative?'<i class="rank-zero"></i>':'')+'<span class="tiny-bar" style="left:'+start+'%;width:'+width+'%"></span>';
 }
 function ranking(s,v){
-  return '<section class="rank-list"><div class="row"><small>'+esc(v.guide.metric)+'</small><small>'+(v.mode==='low'?'Lowest first':'Highest first')+'</small></div>'+
+  return '<section class="rank-list"><div class="row"><small>'+esc(v.guide.metric)+'</small><small>'+(v.ascending||v.mode==='low'?'Lowest first':'Highest first')+'</small></div>'+
     (v.hasNegative?'<small class="signed-key">Left of center is below zero. Right is above.</small>':'')+
-    v.shown.map(r=>btn('rank',r.rank,rankBar(v,r.score)+'<b>'+esc(r.label)+'</b><strong>'+fmt(r.score)+(v.id==='M31'?'%':'')+'</strong><small>'+esc(r.note)+'</small>',s.rank===r.rank,'rank')).join('')+
+    v.shown.map(r=>btn('rank',r.rank,rankBar(v,r.score)+'<b>'+esc(r.label)+'</b><strong>'+fmt(r.score)+(v.percent||v.id==='M31'?'%':'')+'</strong><small>'+esc(r.note)+'</small>',s.rank===r.rank,'rank')).join('')+
     (v.total>8?nav('rank',v.page,v.total,8):'')+'</section>';
 }
 export function analysis(s,v,editionToggle=''){
   const live=s.tab==='search',c=v.current;
-  const scope=live&&s.book?s.book:corpora[v.key];
+  const scope=v.book||(live&&s.book?s.book:corpora[v.key]);
   return '<section class="panel lab">'+
     '<div class="row lab-top">'+(live?'<div><div class="caps red">Study tool '+v.id.slice(1)+'</div><h2>'+esc(v.title)+'</h2></div>':editionToggle)+
       '<div class="lab-actions">'+btn('toolcsv','','↓ Analysis CSV',false,'plain')+
       (live?btn('tool','','Close',false,'plain'):btn('customize','','Use in Word explorer →',false,'inline'))+'</div></div>'+
-    (live?'<p class="lab-summary">'+esc(v.summary)+'</p>':'')+
-    controls(s,v)+
+    (live&&s.walkthrough!==v.id?'<p class="lab-summary">'+esc(s.lesson?.intro||v.summary)+'</p>':'')+
+    walkthrough(s,v)+
+    (v.example&&s.walkthrough!==v.id?btn('voiceExample','','Try in Word explorer · '+esc(v.example)+' →',false,'inline voice-example'):'')+
+    '<div id="study-controls" tabindex="-1">'+controls(s,v)+'</div>'+
     '<div class="guide-line"><span aria-hidden="true">i</span><div>'+esc(v.guide.how)+
       (v.guide.scope?'<small>'+esc(v.guide.scope)+'</small>':'')+'</div></div>'+
     '<p class="scope">'+esc(scope)+
-    (v.id==='M25'||v.id==='M28'&&v.mode==='near'||v.id==='M31'&&v.mode!=='prior'?' compared with '+esc(v.comparison):'')+
+    (v.id==='M39'||v.id==='M25'||v.id==='M28'&&v.mode==='near'||v.id==='M31'&&v.mode!=='prior'?' compared with '+esc(v.comparison):'')+
     ' · '+fmt(v.total)+' result'+(v.total===1?'':'s')+(v.total>1?' · Pick a row to see why it matched.':'')+'</p>'+
     (c?(v.total===1&&c.whole?'<div class="one-chapter">'+reading(s,v)+'</div>':'<div class="lab-body">'+ranking(s,v)+reading(s,v)+'</div>'):
       '<div class="lab-empty">'+esc(v.notice)+'</div>')+
     (c?'<div class="lab-caution"><b>Keep in mind</b> '+esc(v.explanation.caution)+'</div>':'')+
     '<details class="lab-how"><summary>How does the tool figure this out?</summary><p>'+esc(v.method)+'</p>'+
+    (v.style?'<p class="note">“Skip familiar wording” leaves out speech inside another speech, “and it came to pass”, and, outside the Bible, runs of eight or more words also found in a Bible verse. Common sayings can match too.</p>':'')+
     (v.id==='M25'?'<p class="note">When you start in the Bible, we look for phrases that appear once in the modern Book of Mormon.</p>':'')+
-    (live&&!isSignal(v.id)&&!['opening','closing','whole','turn'].includes(v.mode)?'<p class="note">With Search results on, the starting verse (or the center of a mirror) must match your search. You can still read the verses around it.</p>':'')+
+    (v.type!=='voice'&&live&&!isSignal(v.id)&&!['opening','closing','whole','turn'].includes(v.mode)?'<p class="note">With Search results on, the starting verse (or the center of a mirror) must match your search. You can still read the verses around it.</p>':'')+
     '</details></section>';
 }

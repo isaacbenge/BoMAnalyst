@@ -1,0 +1,437 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import AnalystInterface from '#app/core/AnalystInterface.js';
+import {tokens} from '#app/core/TextIndex.js';
+import {alignWords} from '#app/core/ParallelReading.js';
+import {examples,voiceDefs} from '#app/core/VoiceStudy.js';
+import {wordprints} from '#app/core/Wordprints.js';
+import {turns} from '#app/core/LanguagePatterns.js';
+import {analysis} from '#app/labView.js';
+import {reader,search} from '#app/reading.js';
+import {homeView,navigation} from '#app/homeView.js';
+
+const read=k=>JSON.parse(readFileSync('data/'+k+'.json','utf8'));
+const voices=read('voices');
+const texts=Object.fromEntries(Object.keys(voices.sha).map(k=>[k,read(k)]));
+const data={atlas:read('atlas'),texts,lab:read('lab'),scores:read('semantic'),studies:read('christ'),voices};
+const app=new AnalystInterface(data);
+const act=(a,b)=>app.command(a,b),state=()=>app.getSnapshot(),lab=()=>state().analysis;
+const original=app.exportSave();
+test.beforeEach(()=>app.restore(original));
+
+test('all source verses have continuous, edition-specific spans with valid speaker, verb and Bible ranges',()=>{
+  let verses=0;
+  for(const [k,src] of Object.entries(texts)){
+    assert.equal(createHash('sha256').update(readFileSync('data/'+k+'.json')).digest('hex'),voices.sha[k]);
+    const bodies=Object.values(src);assert.equal(bodies.length,voices[k].length);
+    for(const [i,[parts,verbs,echoes]] of voices[k].entries()){
+      const x=tokens(bodies[i]);let stop=0;
+      for(const [a,b,id,mode,nested] of parts){
+        assert.equal(a,stop);assert(b>a);
+        assert(id<=0||voices.people[id]);assert(voices.modes[mode]);assert([0,1].includes(nested));stop=b;
+      }
+      assert.equal(stop,x.length);
+      for(const [p,w] of verbs)assert(x[p]&&w);
+      for(const [a,b] of echoes)assert(a>=0&&b-a>=8&&b<=x.length);
+      verses++;
+    }
+  }
+  assert.equal(verses,48599);
+});
+
+test('voice shelf uses the matched words inside a mixed verse and the reader explains nested prayer',()=>{
+  act('edition','modern');act('shelf','voices');act('book','Jacob');act('query','tame olive tree');
+  assert(search(state()).includes('Who uses these words'));
+  act('speaker',5793);
+  assert(state().rows.some(r=>r.ref==='Jacob 5:3'));
+  const mixed=state().rows.find(r=>r.ref==='Jacob 5:3');
+  assert.equal(mixed.voices.at(-1).name,'Jesus Christ');
+  assert.equal(mixed.voices.at(-1).nested,true);
+  assert.equal(mixed.voices.map(x=>x.text).join(' '),mixed.body);
+  const labels=app.csv('voices').slice(1);
+  assert(labels.every(r=>r[1].startsWith('Jacob ')));
+  assert(labels.some(r=>r[1]==='Jacob 1:1'));
+  assert.deepEqual(labels.filter(r=>r[1]==='Jacob 5:3').map(r=>r.slice(2)),
+    mixed.voices.map(p=>[p.name,p.mode,p.nested,p.text]));
+  act('speaker',9288);assert(!state().rows.some(r=>r.ref==='Jacob 5:3'));
+  act('book','');assert.equal(state().speaker,0);
+  act('chapter','Alma 36:18');
+  const r=state().reader.lines.find(t=>t.ref==='Alma 36:18');
+  assert.deepEqual(r.voices.map(t=>t.mode),['Spoken','Prayer']);
+  assert(reader(state()).includes('Inside another speech'));
+  act('chapter','1 Nephi 3:7');
+  assert.deepEqual(state().reader.lines[6].voices.map(p=>p.mode),['Likely narrator','Spoken']);
+});
+
+test('registered voice and language tools · every mode, sample, alternative edition and empty query',()=>{
+  assert.equal(state().tools.length,19);
+  act('tab','pattern');assert.equal(state().list.length,42);
+  for(const {id,modes} of voiceDefs){
+    act('study',id);
+    for(const [m] of modes){
+      act('mode',m);
+      const s=state(),v=s.view;
+      assert(v.total>0,id+m);
+      assert.equal(app.csv().length,v.total+1);
+      assert(v.explanation.question&&v.explanation.caution&&v.explanation.why);
+      assert(!/undefined|\bNaN\b|Infinity/.test(analysis(s,v)),id+m);
+      act('rank',v.total-1);
+      const n=state().view.current.steps;
+      act('step',n-1);
+      for(const p of state().view.current.passages){
+        assert(p.body&&p.spots.every(([a,b])=>a>=0&&a<b&&b<=p.body.length));
+      }
+    }
+    act('customize');
+    act('query','zzznomatchhere');act('onlyHits',true);
+    assert.equal(lab().total,0,id);
+    assert(!lab().current&&lab().notice);
+    assert.equal(app.csv(true).length,1);
+    for(const edition of ['1830','modern']){
+      act('edition',edition);act('voiceExample');
+      const result=lab();
+      assert(result.current.label.includes(examples[id][4]),id);
+      const save=app.exportSave();
+      act('rank',0);app.restore(save);
+      assert.equal(lab().current.label,result.current.label);
+    }
+    act('tab','pattern');
+  }
+});
+
+test('wordprints compare equal, distinct samples with controls and refuse undersized ones',()=>{
+  act('tool','M32');let v=lab();
+  assert(v.current.map);
+  for(const row of v.current.map.matrix)for(const item of row)if(item)assert(item.strength>=0&&item.strength<=1);
+  act('voice',9104);act('cleanStyle',true);act('voiceKind','said');
+  assert(lab().total>0&&lab().shown.every(r=>r.label.includes('Alma the Younger')));
+  const snapshot=app.exportSave();
+  assert.throws(()=>act('voice',-7));assert.throws(()=>act('voiceKind','someone'));
+  assert.deepEqual(snapshot,app.exportSave());
+  act('query','love your enemies');act('onlyHits',true);
+  assert.equal(lab().total,0);
+  const tiny=(id,seq)=>wordprints({rows:seq.map((x,i)=>({id:i,x:x.split(' ')})),
+    data:seq.map((_,i)=>[[[0,3,i+1,2,0]],[],[]]),s:{},db:{people:{1:'A',2:'B',3:'C'}},
+    mode:'3',selected:()=>true,id});
+  const gap=tiny('M32',['of the and','the and of','my my my']);
+  assert.equal(gap.list[0].score,0);
+  assert.equal(tiny('M41',['of the and','of the and']).list[0].score,100);
+  assert.equal(tiny('M41',['of the and','and the of']).list[0].score,0);
+});
+
+test('speaker labels distinguish namesakes without exposing database IDs',()=>{
+  const names=Object.values(voices.people);
+  assert.equal(new Set(names).size,names.length);
+  assert(!names.some(n=>/#\d+/.test(n)));
+  act('edition','modern');
+  for(const [ref,label] of [['Alma 17:23','Ammon, son of Mosiah'],['Mosiah 7:12','Ammon, descendant of Zarahemla']]){
+    act('chapter',ref);
+    assert(state().reader.lines.find(r=>r.ref===ref).voices.some(v=>v.name===label));
+  }
+  act('chapter','');act('tool','M32');act('mode','500');act('voice',9340);
+  assert(lab().shown.length>0);
+  assert(lab().shown.every(r=>r.label.includes('Ammon, son of Mosiah')));
+  assert(JSON.parse(app.csv(true)[1].at(-1)).includes('Ammon, son of Mosiah'));
+});
+
+test('shipping has two Helaman verses and one John verse in either edition',()=>{
+  act('tool','M42');
+  for(const k of ['1830','modern']){
+    act('edition',k);act('voiceExample');
+    assert.equal(lab().total,1);
+    const v=lab().current;
+    assert.deepEqual(v.bars.map(x=>x.values[0]),[2,1,0,0]);
+    assert.deepEqual(v.passages.map(p=>p.ref),['Helaman 3:10','Helaman 3:14']);
+    assert.equal(v.score,2);
+    act('step',v.bars[1].at);
+    const [p]=lab().current.passages;
+    assert.equal(p.ref,'John 6:24');assert.equal(p.body.slice(...p.spots[0].slice(0,2)),'shipping');
+    act('mode','once');assert.equal(lab().total,0);
+    act('mode','shared');assert.equal(lab().total,1);
+    act('work','kjv');act('mode','once');assert.equal(lab().current.score,1);
+    act('step',lab().current.bars.find(b=>b.sub==='Helaman').at);
+    assert.equal(lab().current.passages[0].k,k);
+  }
+});
+
+test('one-book results stay global under book and verse filters and skip names and word fragments',()=>{
+  act('tab','pattern');act('study','M42');act('patternBook','Jacob');
+  const save=app.exportSave();
+  assert.equal(state().view.current.label,'graft');
+  assert.throws(()=>act('patternBook','Mark'));
+  app.restore(save);act('customize');assert.equal(state().book,'Jacob');
+  act('query','graft');act('onlyHits',true);
+  assert.equal(lab().current.score,14);
+  assert.equal(lab().current.bars[1].sub,'Romans');
+  act('query','faith');assert.equal(lab().total,0);assert.match(lab().notice,/books/);
+  act('book','');act('query','Ammon');assert.equal(lab().total,0);assert.match(lab().notice,/name/);
+  act('onlyHits',false);
+  const rows=app.csv(true).slice(1);
+  for(const name of ['camorah','paharon','sariah','coriantumr','re','ammon','jesus','jerusalem'])
+    assert(!rows.some(r=>r[12]===name),name);
+  act('query','queen');act('onlyHits',true);act('other','king');
+  assert.equal(lab().current.score,22);
+  act('other','');act('query','shipping');act('book','Alma');
+  assert.equal(lab().total,0);assert.match(lab().notice,/Helaman/);
+});
+
+test('examples trace the exact verses, contrasting contexts, prayer, conditions and voice changes',()=>{
+  act('edition','modern');
+  const example=id=>{act('tool',id);act('voiceExample');return lab().current;};
+  assert.equal(example('M33').passages[0].ref,'3 Nephi 12:44');
+  const accounts=example('M34');assert.equal(accounts.legend.length,3);
+  const paired=accounts.bars.find(r=>r.values.filter(Boolean).length===3);
+  act('step',paired.at);assert.equal(lab().current.passages.length,3);
+  const memory=example('M35');
+  assert.deepEqual([...new Set(memory.timeline.map(t=>t[0]))],['Alma 36:13','Alma 36:17','Alma 36:19']);
+  assert(memory.timeline.some(t=>t[2].includes('no”')));
+  const frames=example('M36');assert.equal(frames.score,frames.bars.length);
+  assert.equal(frames.bars.reduce((n,b)=>n+b.values[0],0),frames.steps);
+  assert.equal(example('M37').passages[0].ref,'2 Nephi 1:20');
+  assert.deepEqual(example('M38').timeline.map(t=>t[1]),['his','their','your']);
+  const alignment=example('M39');
+  assert.deepEqual(alignment.passages.map(p=>p.ref),['3 Nephi 12:48','Matthew 5:48']);
+  const raw=alignment.passages.map(p=>tokens(p.body));
+  assert.equal(alignment.score,+(200*alignment.bars[0].values[0]/(raw[0].length+raw[1].length)).toFixed(4));
+  assert.equal(example('M40').passages[0].ref,'Alma 36:13');
+  assert(example('M41').network);
+  assert.deepEqual(alignWords(['a','a','b'],['a','b','c']),{shared:2,left:[1],right:[2]});
+});
+
+test('cross-work controls, no invented speaker or verse, and bookmarks preserve the KJV counterpart',()=>{
+  for(const work of ['pearl','dc','kjv']){
+    act('work',work);
+    for(const {id} of voiceDefs){
+      act('tool',id);
+      const v=lab();assert.equal(v.key,work);
+      if(!v.total){assert(v.notice);continue;}
+      assert(v.shown.every(r=>Number.isFinite(r.score)));
+      for(const p of v.current.passages)assert.equal(p.body,texts[p.k][p.ref]);
+    }
+  }
+  act('tool','M39');
+  const p=lab().current.passages[1];
+  assert(p.mark.startsWith('modern|'));
+  act('mark',p.mark);assert.equal(state().saved[0].body,p.body);
+});
+
+test('different negative words alone do not make a positive and negative contrast',()=>{
+  const matches=words=>turns({mode:'verbs',fits:()=>true,span:()=>[0,2],
+    rows:words.map((w,id)=>({id,index:id,chapter:'Test 1',ref:'Test 1:'+(id+1),x:[w,'fear']})),
+    data:words.map(()=>[[],[[1,'fear']]])}).list;
+  assert.equal(matches(['never','not']).length,0);
+  assert.equal(matches(['never','did']).length,1);
+});
+
+test('Christ’s verbs compare real passages and distinguish a conditional action from its outcome',()=>{
+  act('tool','M33');act('voiceExample');
+  const c=lab().current;
+  assert.match(lab().explanation.verseWhy,/“love your enemies”/i);
+  assert.deepEqual(c.bars.map(b=>b.label),['Gospels','3 Nephi','D&C']);
+  for(const [i,b] of c.bars.entries()){
+    act('step',b.at);
+    assert.equal(lab().current.passages[0].ref,['Matthew 5:44','3 Nephi 12:44','D&C 42:22'][i]);
+  }
+  act('work','dc');act('onlyHits',false);
+  assert(!app.csv(true).find(r=>r[12]==='love').at(-1).includes('121:13'));
+  act('book','D&C 14');act('mode','future');
+  assert(!lab().shown.some(x=>x.label==='ask'));
+  act('tool','M37');
+  assert(lab().shown.some(x=>x.label==='if ask → receive'));
+  assert(lab().shown.some(x=>x.label==='if knock → open'));
+});
+
+test('Home opens with four works and keeps all three study destinations available',()=>{
+  const s=state(),html=homeView(s);
+  assert.equal(s.home,'start');
+  assert.deepEqual(s.homeData.workChoices.map(([key])=>key),['bom','kjv','pearl','dc']);
+  assert.match(html,/Read a chapter/);
+  assert.match(html,/Start with a question/);
+  assert.match(html,/Names and titles/);
+  assert.doesNotMatch(html,/Continue studying/);
+  for(const name of ['Word explorer','Text patterns','Historical comparisons'])assert(navigation(s).includes(name));
+  assert.throws(()=>act('homeSearch',{term:'  ',work:'bom'}));
+  assert.throws(()=>act('readingWork','missing'));
+  assert.throws(()=>act('readingRef','Missing 1:1'));
+  assert.throws(()=>act('home','missing'));
+  assert.deepEqual(app.exportSave(),original);
+});
+
+test('Opening and saving a chapter from Home preserves the current search and page',()=>{
+  act('homeSearch',{term:'  Jesus ',work:'kjv'});
+  act('book','John');act('page',1);
+  const before=state();
+  assert.equal(before.query,'Jesus');
+  assert.equal(before.home,'');
+  assert.equal(before.expand,true);
+  act('home','start');
+  assert.match(state().homeData.resume,/John · Jesus/);
+  act('home','read');
+  assert.equal(state().homeData.read.work,'kjv');
+  act('readingWork','dc');act('readingRef','D&C 14:1');
+  const picker=state().homeData.read;
+  assert.equal(picker.chapter,'D&C 14');
+  assert.equal(picker.choices.length,1);
+  act('chapter',picker.ref);
+  assert.equal(state().reader.lines[0].ref,'D&C 14:1');
+  act('mark',state().reader.lines[0].mark);
+  act('chapter','');act('home','saved');
+  assert.match(homeView(state()),/D&amp;C 14:1/);
+  act('home','read');assert.equal(state().homeData.read.chapter,'D&C 14');
+  act('home','start');act('resume');
+  const after=state();
+  assert.deepEqual(after.rows,before.rows);
+  assert.equal(after.page,1);assert.equal(after.book,'John');
+  assert.equal(after.work,'kjv');assert.equal(after.saved[0].ref,'D&C 14:1');
+  act('home','start');act('homeTitles');
+  assert.equal(state().work,'kjv');assert.equal(state().titleInfo.label,'Jesus Christ');
+  act('home','questions');act('question',1);
+  assert.equal(state().work,'bom');assert.equal(state().tool,'');assert.equal(state().total,5);
+});
+
+test('The three guided verses and result links agree with the reader in each edition',()=>{
+  for(const edition of ['1830','modern']){
+    act('edition',edition);act('home','guide');
+    assert.throws(()=>act('guideStep',3));
+    for(const [i,n] of [6,5,1].entries()){
+      act('guideStep',i);
+      const {guide}=state().homeData;
+      assert.equal(guide.verses,n);
+      assert.equal(guide.passage.ref,'Alma 5:'+[38,60,39][i]);
+      assert.equal(guide.passage.body,texts[edition][guide.passage.ref]);
+      const save=app.exportSave();
+      act('guideResults');
+      assert.equal(state().total,n);
+      assert(state().rows.some(r=>r.ref===guide.passage.ref));
+      app.restore(JSON.parse(JSON.stringify(save)));
+      assert.equal(state().homeData.guide.number,i+1);
+    }
+    act('guideFinish');
+    assert.equal(state().home,'start');assert.equal(state().guideStep,0);
+  }
+});
+
+test('Home and its reader leave the selected pattern, history case or advanced tool intact',()=>{
+  for(const [tab,id] of [['pattern','M13'],['history','H03'],['search','M29']]){
+    act('tab',tab);act(tab==='search'?'tool':'study',id);
+    if(tab==='pattern')act('focus',2);
+    if(tab==='search')act('preset',2);
+    const before=app.exportSave().notebook;
+    act('home','start');
+    assert(state().homeData.resume);
+    act('home','read');act('readingWork','pearl');
+    act('chapter',state().homeData.read.ref);
+    assert.equal(state().reader.work,'Pearl of Great Price');
+    act('chapter','');act('home','start');act('tab',tab);
+    const after=app.exportSave().notebook;
+    assert.deepEqual(after,{...before,readFrom:after.readFrom});
+  }
+});
+
+test('Grace example keeps all five alternatives and the requested second word in every work',()=>{
+  act('home','questions');act('question',0);
+  const s=state();
+  assert.equal(s.query,'Savior, Christ, Jesus, Lord, covenant');
+  assert.equal(s.other,'grace');assert.equal(s.relation,'with');
+  assert.deepEqual(s.searches.map(r=>r.verses),[13,13,75,4,9]);
+  act('work','kjv');act('question',0);assert.equal(state().total,75);
+  assert.match(search(state()),/Choose an Example Study/);
+});
+
+test('Every tool has a Home preview, three study steps and a working example in both editions',()=>{
+  const tools=state().homeData.tools;
+  assert.equal(tools.length,19);
+  for(const {id} of tools){
+    act('home','start');
+    const before=app.exportSave().notebook;
+    act('starter',id);
+    assert.deepEqual(app.exportSave().notebook,{...before,starter:id});
+    const p=state().homeData.preview;
+    assert(p.intro&&p.example&&p.steps.length===3);
+    assert(homeView(state()).includes(p.intro));
+    for(const edition of ['1830','modern']){
+      act('edition',edition);act('startTool',id);
+      const s=state();
+      assert.equal(s.tool,id);
+      assert.equal(s.walkthrough,id);assert.deepEqual(s.lesson,p);
+      assert(s.titleInfo?s.total>0:s.analysis.current?.passages.length>0,id);
+      assert.match(search(s),/Hide walkthrough/);
+      act('walkthrough','');assert.match(search(state()),/Show me how/);
+    }
+  }
+  assert.throws(()=>act('starter','M24'));assert.throws(()=>act('startTool','bogus'));
+});
+
+test('Each history reading pairs a question with its own passage, source and chart',()=>{
+  act('tab','history');
+  const cases=state().list;
+  assert.equal(cases.length,12);
+  const prompts=new Set();
+  for(const {id} of cases){
+    act('study',id);
+    for(const edition of ['1830','modern']){
+      act('edition',edition);
+      const {view:v}=state();
+      assert(v.reading.how&&v.reading.why&&v.reading.connection&&v.reading.question.endsWith('?'));
+      assert(v.url&&v.test&&v.limit&&v.context.length&&v.passage.length);
+      assert.equal(v.context[0].body,texts[edition][v.context[0].ref]);
+      prompts.add(v.reading.question);
+    }
+  }
+  assert.equal(prompts.size,12);
+});
+
+test('Word menu plans are validated against the text and return to the earlier page and chapter',()=>{
+  act('homeSearch',{term:'heed',work:'dc'});act('chapter','D&C 14:2');
+  const before=app.exportSave();
+  const selection={ref:'D&C 14:2',word:'word'};
+  const menu=app.wordOptions(selection);
+  assert.equal(menu.base,'heed');
+  assert.deepEqual(menu.actions.map(a=>a.id),['explore','with','or','without','phrase']);
+  for(const action of menu.actions){
+    act('wordStudy',{...selection,choice:action.id});
+    const s=state();assert(s.canReturn);
+    assert.equal(s.chapter,'');assert.equal(s.query,action.query);assert.equal(s.relation,action.relation);
+    assert.equal(s.other,action.other);assert.equal(s.work,'dc');
+    if(action.id==='with')assert.equal(s.total,11);
+    act('returnReading');assert.deepEqual(app.exportSave(),before);
+  }
+  for(const invalid of [{word:'absent'},{source:'kjv'},{choice:'missing'},{word:'<b>'}]){
+    assert.throws(()=>act('wordStudy',{...selection,choice:'explore',...invalid}));
+    assert.deepEqual(app.exportSave(),before);
+  }
+  act('wordStudy',{word:'shepherd',ref:'Alma 5:38',source:'modern',choice:'explore'});
+  assert.equal(state().edition,'modern');assert.equal(state().work,'bom');
+  act('mark','Alma 5:38');act('returnReading');
+  assert.equal(state().reader.ref,'D&C 14:2');assert(state().marked.includes('Alma 5:38'));
+});
+
+test('Rock of Israel connects exact title and word matches across works without double counting editions',()=>{
+  for(const edition of ['1830','modern']){
+    act('edition',edition);act('home','questions');
+    act('question',state().questions.indexOf('Why the Rock of Israel?'));
+    const s=state(),v=s.israel;
+    assert.equal(s.tool,'titles');assert.equal(s.work,'kjv');
+    assert.deepEqual(s.searches.map(t=>t.verses),[0,0,2,0,1]);
+    assert.deepEqual(v.linked.map(r=>r.ref),['Genesis 49:24','D&C 50:44','2 Samuel 23:3']);
+    assert.deepEqual(v.paired,['Genesis 49:24','D&C 50:44']);
+    assert.equal(v.psalm.ref,'Psalms 80:1');assert.equal(v.david.ref,'2 Samuel 23:1');
+    const scan=(a,b)=>[edition,'kjv','pearl','dc'].flatMap(k=>Object.entries(texts[k]).filter(([,line])=>a.test(line)&&b.test(line)).map(([r])=>r));
+    assert.deepEqual(v.paired,scan(/\bshepherd\b/i,/\bstone\b/i));
+    assert.deepEqual(v.fall.map(r=>r.ref),scan(/\brock\b/i,/\bfall\b/i));
+    assert.equal(v.fall.length,6);
+    assert.deepEqual(v.fall.filter(r=>r.phrase==='never fall').map(r=>r.ref),['Moses 7:53','D&C 50:44']);
+    assert.equal(v.fall.find(r=>r.phrase==='cannot fall').ref,'Helaman 5:12');
+    assert.equal(v.related.length,9);
+    assert.match(search(s),/Rock and fall/);
+    for(const [i,item] of v.related.entries()){
+      for(const {key,verses} of item.counts){
+        act('israelPhrase',key+'|'+i);
+        const results=state();assert.equal(results.query,item.phrase);assert.equal(results.total,verses);
+        assert.equal(results.expand,false);act('returnReading');
+      }
+    }
+  }
+});

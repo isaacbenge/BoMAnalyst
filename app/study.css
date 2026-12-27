@@ -1,0 +1,113 @@
+/* Home and contextual help */
+.more-study{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+.more-study .entry-search{grid-column:1/-1}
+.more-study .entry{padding:17px 21px}
+.more-study .entry-pattern .entry-icon{color:#685773;background:#85748a26}
+.more-study .entry-history .entry-icon{color:#425f70;background:#63809026}
+.tool-start{padding:26px 30px;background:var(--light);border:1px solid var(--rule);border-radius:12px;text-align:left;display:grid;grid-template-columns:1fr 1.1fr;gap:5px 32px;align-content:start}
+.tool-start .feature-label{margin:0}
+.tool-start h2{font-size:30px;margin:0 0 7px;line-height:1.2}
+.tool-start select{grid-column:1;width:100%;min-width:0;font-size:17px;padding:9px;color:var(--ink);background:#fffaf2;border:1px solid #847266;border-radius:6px}
+.starter-description{grid-column:2;grid-row:1/4;align-self:center;border-left:1px solid var(--rule);padding-left:30px}
+.starter-description p{margin:0 0 6px}
+.starter-description p:last-child{margin:0}
+.starter-description button{margin-top:10px}
+.lab:focus,.title-panel:focus{outline:none}
+.tool-picker,.tool-picker select{font-size:16px}
+.tool-picker select{max-width:min(100%,350px);min-height:46px}
+.query-card .tool-picker{min-width:0}
+.walk{background:#63809012;border-block:1px solid #63809055;padding:3px 16px;margin:14px 0;font:17px/1.5 'Segoe UI',sans-serif}
+.walk .row{gap:6px}
+.walk-toggle,.walk a,.walk .inline{font-size:16px;min-height:46px;display:inline-flex;align-items:center;font-weight:600;text-align:left;color:#384f5c}
+.walk .inline{color:var(--deep);text-decoration:underline}
+.walk ol{list-style:none;counter-reset:walk;margin:12px 0;padding:0}
+.walk li{counter-increment:walk;position:relative;padding:0 0 10px 38px;min-height:40px}
+.walk li:before{position:absolute;content:counter(walk);inset:0 auto auto 0;width:27px;line-height:27px;border-radius:50%;background:#425e6e;font-size:16px;color:white;text-align:center}
+.walk p{margin:4px 0;font-size:17px}
+.walk .walk-current{font-weight:600;overflow-wrap:anywhere}
+.walk small{display:block;font-size:15px;color:#574b41;margin:0 0 14px}
+#study-controls{scroll-margin-top:12px}
+.lab .lab-controls button,.lab .lab-controls select,.lab .lab-actions button{min-height:44px;font-size:15px}
+.lab .lab-controls select{font-size:16px}
+.case-read,.case-link,.research-notes{font-size:18px;line-height:1.6;margin-block:18px;overflow-wrap:anywhere}
+.case-read,.case-link{border-radius:9px;border:1px solid var(--rule);padding:22px 26px;background:var(--light)}
+.case-link{background:#6380900e}
+.case-link .reflection{padding:14px 18px 4px;background:#fffbf1b0;border-left:4px solid var(--red);margin-top:16px}
+.case-read p,.case-link p,.research-notes p{margin:6px 0 12px}
+.case-read h2,.case-link h2{margin:0;font-size:26px}
+.case-read .source-text{margin:0;padding:0}
+.case-read summary,.research-notes summary,.case-read .inline,.case-link a{min-height:44px;font-size:17px;color:var(--deep);font-weight:600;line-height:1.5;padding:9px 0}
+.case-link a{font-size:16px;display:inline-block}
+.case-read .passage{font-size:20px}
+.case-read .segments button{min-height:44px;font-size:15px}
+.research-notes{font-size:16px}
+/* Preserve normal text selection and copying, including highlighted words. */
+.verse-word{cursor:pointer;touch-action:manipulation}
+@media(hover:hover){.verse-word:hover{background:#63809026;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#445f70}}
+.verse:focus-visible{outline:2px solid #365f78;outline-offset:1px}
+.return-reading{min-height:46px;margin-bottom:8px;font-size:17px;font-weight:600;color:var(--deep);text-decoration:underline}
+.word-hint{font-size:15px;color:#425d6c;line-height:1.4;margin:10px 0}
+#chapterReader .reader-hint{margin:5px 12px;flex:none}
+#word-menu{width:min(500px,95vw);max-height:93vh;max-height:93dvh;overscroll-behavior:contain;padding:18px 22px;font-size:17px;overflow-wrap:anywhere}
+#word-menu h2{font-size:27px;margin:0}
+#word-menu [data-cancel]{min-height:46px;font-weight:600;color:var(--deep);text-decoration:underline}
+#word-menu p{margin:2px 0 12px;font-size:16px;line-height:1.45}
+#word-menu label{display:block;font-weight:600;margin:12px 0}
+#word-menu input,#word-menu select{display:block;width:100%;min-height:48px;padding:8px;border-radius:6px;background:#fffaf2;border:1px solid #847266;margin-top:5px;font-weight:400}
+#word-menu .word-pairs{display:grid;gap:7px}
+#word-menu [data-choice]{display:block;border-radius:7px;text-align:left;border:1px solid #63809085;padding:9px 13px;width:100%;background:#fff9ee;min-height:50px;line-height:1.4;overflow-wrap:anywhere}
+#word-menu [data-choice] b{color:#395969}
+#word-menu [data-choice] span{font-size:16px;display:block}
+#word-menu [data-choice]:hover{background:#63809018;color:var(--ink)}
+#word-menu .word-alone button{background:#8e412d;color:white}
+#word-menu .word-alone b{color:white}
+#word-menu .word-alone button:hover{background:#703522}
+#word-menu .change-note{font-size:15px}
+@media(max-width:760px){
+ .more-study{grid-template-columns:1fr;gap:10px;margin:16px 0}
+ .more-study .entry{padding:15px 12px}
+ .tool-start{display:block;padding:18px 15px}
+ .tool-start h2{margin:6px 0 16px;font-size:26px}
+ .starter-description{padding:0;border:none;margin-top:14px;font-size:17px}
+ .starter-description button{width:100%}
+ .tool-picker{flex:1 1 100%}
+ .tool-picker select{max-width:none}
+ .walk{padding:3px 10px}
+ .walk .row{gap:0}
+ .walk li{padding-left:32px}
+ .case-read,.case-link{padding:14px;font-size:17px}
+ .case-read h2,.case-link h2{font-size:23px}
+ #word-menu{padding:10px 14px}
+ .lab .lab-controls .segments{flex-wrap:wrap}
+}
+@media(max-height:470px){#chapterReader .reader-hint{display:none}}
+.israel-study{background:var(--light);padding:clamp(14px,3vw,32px);border:1px solid var(--rule);border-radius:10px;margin:18px 0;font-size:18px;line-height:1.55}
+.israel-study:focus{outline:none}
+.israel-study>*,.israel-study .passage{max-width:820px;margin-inline:auto}
+.israel-study h2{font-size:clamp(27px,4vw,38px)}
+.israel-study article{margin-block:16px;border-left:4px solid var(--red);padding:10px 20px;background:#fffaf2}
+.israel-study article .row{gap:3px;color:var(--deep)}
+.israel-study article .passage{font-size:21px;line-height:1.58;margin-block:4px 12px}
+.israel-study .inline,.israel-study .pin,.israel-study summary{font-size:16px;min-height:44px}
+.israel-study .bridge{padding:14px 16px;background:#63809017;border-radius:8px}
+.israel-study details{border-bottom:1px solid var(--rule);padding:6px 0}
+.israel-study summary{padding:10px 0;font-weight:600}
+.israel-study .note{font-size:16px;line-height:1.45;margin-block:14px}
+.israel-phrase{padding:6px 0;border-top:1px solid var(--rule)}
+.israel-phrase>div,.israel-actions{display:flex;gap:4px 16px;flex-wrap:wrap}
+@media(max-width:650px){
+ .israel-study article{padding:10px 13px}
+ .israel-study article .passage{font-size:19px}
+ .israel-study .bridge{padding:12px}
+}
+.israel-study .fall-row>summary span{font-family:var(--serif);font-size:19px;color:var(--ink)}
+.israel-study .fall-row article{margin-block:4px}
+#question{min-height:44px;font-size:16px;max-width:100%;background-color:var(--light);border:1px solid #847266;border-radius:5px;padding-inline:9px}
+.arrows button{min-height:44px;min-width:44px}
+@media(max-width:650px){
+ .options .row:has(#question){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #question{width:100%;grid-column:1/-1}
+ .options .row:has(#question) button{min-height:44px;font-size:16px}
+ .israel-study .fall-row article{padding-inline:8px}
+ .case-read .passage{max-height:55vh}
+}

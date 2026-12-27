@@ -46,14 +46,20 @@ export function bars(v) {
    ${cells.join('')}${labels.join('')}
    ${kj===undefined?'':`<path class="kj" d="M0 ${y(kj)}h${w}"/>`}${marker}</svg><div class="tip" hidden></div></div>`;
 }
-export function passage(rows) {
-  return rows.map(({ref,body,spots})=>{
+// One keyboard stop per verse. Pointer readers can choose a word directly.
+// Keep the original spacing and punctuation so selecting and copying still works.
+function scriptureWords(text){
+  return text.replace(/[a-z]+|[^a-z]+/gi,part=>/^[a-z]/i.test(part)?'<span class="verse-word">'+part+'</span>':esc(part));
+}
+export function passage(rows,edition='') {
+  return rows.map(({ref,body,spots,k,mark})=>{
+    const source=k||edition||(mark?.startsWith('modern|')?'modern':'');
     let p=0;
     const t=spots.map(([a,b,g])=>{
-      const h=esc(body.slice(p,a))+'<mark class="g'+g+'">'+esc(body.slice(a,b))+'</mark>';
+      const h=scriptureWords(body.slice(p,a))+'<mark class="g'+g+'">'+scriptureWords(body.slice(a,b))+'</mark>';
       p=b;return h;
     });
-    return `<span class="verse"><sup>${ref.split(':')[1]}</sup>${t.join('')}${esc(body.slice(p))}</span>`;
+    return `<span class="verse" tabindex="0" data-ref="${esc(ref)}" data-source="${esc(source)}" aria-describedby="word-help"><sup>${esc(ref.split(':')[1])}</sup>${t.join('')}${scriptureWords(body.slice(p))}</span>`;
   }).join(' ');
 }
 const table=(head,rows)=>`<table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
@@ -80,13 +86,13 @@ export function historyChart(s){
   const v=s.view;
   const [span,k,r,e,offset,hits]=v.current;
   return `<section class="panel">
-   <div class="row"><h2>Word proximity</h2>${btn('csv','','↓ CSV',false,'plain')}</div>
+   <div class="row"><h2>Where do these words meet?</h2>${btn('csv','','↓ CSV',false,'plain')}</div>
    <div class="clusters">${v.terms.map((t,i)=>`<span class="g${i}">${t.join(' · ')}</span>`).join('')}</div>
-   <p class="note">Chapters containing a word from each group, in any order. Choose a chapter to read its shortest span in context.</p>
+   <p class="note">We picked three groups of words. Each bar counts chapters with at least one word from every group. Pick a chapter to see where the three come closest. Are they describing the same thing? A word match alone cannot show two peoples met.</p>
    ${[[s.edition,v.rows,239],['KJV',v.baseline,1189]].map(([key,rows,n],i)=>`
      <div class="track"><span>${key==='modern'?'Modern':key}</span>
      <div><b style="width:${100*rows.length/n}%"></b></div><strong>${rows.length} / ${fmt(n)}</strong></div>`).join('')}
    <div class="strip"><div>${pick('selected',v.options,k,'Chapter')} <small>${esc(r)}${r===e?'':'–'+e.split(':')[1]}</small></div><strong>${span} words</strong></div>
    <div class="passage scroll">${passage(v.passage)}</div>
-   <p class="note">Shortest span starts at word ${offset+1} of ${esc(k)}. The three hits are ${hits.map(r=>'“'+r[0]+'”').join(', ')}. Color marks all listed terms in the displayed verses.</p></section>`;
+   <p class="note">Counting from word ${offset+1} in ${esc(k)}, the shortest stretch includes ${hits.map(r=>'“'+r[0]+'”').join(', ')}. We highlight every word from the groups above, even outside this stretch.</p></section>`;
 }

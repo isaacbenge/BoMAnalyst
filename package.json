@@ -1,5 +1,5 @@
 {
   "name":"bom-analyst","private":true,"type":"module",
   "imports":{"#app/*":"./app/*"},
-  "scripts":{"build":"node tools/build.mjs","test":"node --test tools/test.mjs tools/audit.mjs","itch:zip":"powershell -NoProfile -ExecutionPolicy Bypass -File tools/buildItchZip.ps1 -BuildDirectory dist/itch"}
+  "scripts":{"build":"node tools/build.mjs","test":"node --test tools/test.mjs tools/audit.mjs tools/voice-test.mjs","itch:zip":"powershell -NoProfile -ExecutionPolicy Bypass -File tools/buildItchZip.ps1 -BuildDirectory dist/itch"}
 }
