@@ -1,3 +1,4 @@
+import {verseActions} from '#app/personalView.js';
 import {walkthrough} from '#app/walkthrough.js';
 import {titleFamilies,titleList,titleRule} from '#app/core/DivineTitles.js';
 import {btn,esc,fmt,passage} from '#app/charts.js';
@@ -34,7 +35,7 @@ function israelPanel(s){
   const {linked,paired,psalm,related,david,fall}=s.israel;
   const row=r=>'<article><div class="row"><b>'+esc(r.ref)+'</b><div class="israel-actions">'+
     btn('chapter',r.ref,'Read in context',false,'inline')+
-    btn('mark',r.ref,s.marked.includes(r.ref)?'✓ Saved':'+ Save',s.marked.includes(r.ref),'pin')+
+    verseActions(s,r.ref)+
     '</div></div><div class="passage">'+passage([r])+'</div></article>';
   return `<section class="israel-study" aria-label="Rock of Israel study" tabindex="-1">
     <div class="feature-label">Names and titles · Across all four works</div>

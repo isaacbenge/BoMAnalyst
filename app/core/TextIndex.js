@@ -1,3 +1,4 @@
+import {pairedSpans,filterByVoice} from '#app/core/Connections.js';
 import {indexTitles,titleById} from '#app/core/DivineTitles.js';
 import {sectionName} from '#app/core/Library.js';
 import {forms} from '#app/core/WordForms.js';
@@ -144,13 +145,24 @@ export default class TextIndex {
     const {index,chapter}=this.#refs.get(ref);
     return this.#chapters.get(chapter).slice(Math.max(0,index-1),index+2).map(r=>this.verse(r.ref));
   }
-  search(query,other='',relation='with',expand=false,title=''){
+  connected(s,db,key,title='',people=false){
+    const result=this.search(s.query,s.other,s.relation,s.expand,title,s.distance);
+    return people||s.speaker||s.audience?filterByVoice(db,key,result,s):result;
+  }
+  search(query,other='',relation='with',expand=false,title='',distance=5){
     const primary=alternatives(query),secondary=alternatives(other);
     const paired=!!secondary.length;
     const key=primary.join(', '),second=secondary.join(', ');
     const titleRows=title?this.titleHits(title):null;
-    if(this.#last?.title===title&&this.#last.key===key&&this.#last.second===second&&this.#last.relation===relation&&this.#last.expand===expand)return this.#last;
+    if(this.#last?.title===title&&this.#last.distance===distance&&this.#last.key===key&&this.#last.second===second&&this.#last.relation===relation&&this.#last.expand===expand)return this.#last;
     const a=compile(primary,expand),b=compile(secondary,expand);
+    const partners=new Map();
+    if(paired&&relation==='chapter')for(const row of this.lines){
+      const right=find(row.x,b);
+      if(!right.length)continue;
+      if(!partners.has(row.chapter))partners.set(row.chapter,[]);
+      partners.get(row.chapter).push({row,right});
+    }
     let count=0,n=0,verses=0;
     const books=[];
     for(const {name,n:size,rows} of this.#books.values()){
@@ -162,21 +174,37 @@ export default class TextIndex {
         const right=paired?find(row.x,b):[];
         if(paired&&(relation==='with'&&!right.length || relation==='without'&&right.length))continue;
         if(!left.length&&!right.length)continue;
-        matches.push({row,left,right});
+        const pair=paired?pairedSpans(left,right,relation,distance):{left,right};
+        if(!pair.left.length&&relation!=='or')continue;
+        if(paired&&relation==='chapter'){
+          if(!partners.has(row.chapter))continue;
+          pair.links=partners.get(row.chapter);
+        }
+        matches.push({row,...pair});
         // One result per verse for combined searches. Single-field results retain occurrence counts.
         hits+=paired?1:left.length;
       }
       books.push({name,n:size,hits,rate:hits*10000/size,verses:matches.length,size:rows.length,matches});
       n+=size;count+=hits;verses+=matches.length;
     }
-    this.#last={key,second,relation,paired,books,n,count,verses,rate:count*10000/n,expand,title,exclude:[...(title?titleById.get(title).forms:a.queries),...b.queries].join(' ')};
+    this.#last={key,second,relation,distance,paired,books,n,count,verses,rate:count*10000/n,expand,title,exclude:[...(title?titleById.get(title).forms:a.queries),...b.queries].join(' ')};
     return this.#last;
   }
-  page(query,book,page,other='',relation='with',common=[],expand=false,ids=null,title=''){
-    const result=this.search(query,other,relation,expand,title);
+  page(query,book,page,other='',relation='with',common=[],expand=false,ids=null,title='',provided=null){
+    const result=provided||this.search(query,other,relation,expand,title);
     const hits=result.books.filter(b=>!book||book===b.name).flatMap(b=>b.matches).filter(m=>!ids||ids.has(m.row.id));
     const total=hits.length;
-    const rows=hits.slice(page*8,page*8+8).map(highlight);
+    const rows=hits.slice(page*8,page*8+8).map(hit=>{
+      const row=highlight(hit);
+      if(hit.cue)row.cue=hit.cue;
+      if(hit.gap!==undefined)row.gap=hit.gap;
+      if(hit.links){
+        const closest=hit.links.reduce((a,b)=>Math.abs(a.row.id-hit.row.id)<=Math.abs(b.row.id-hit.row.id)?a:b);
+        row.links=hit.links.map(m=>m.row.ref);
+        if(closest.row.id!==hit.row.id)row.partner=highlight({...closest,left:[]});
+      }
+      return row;
+    });
     const words=companions(hits,result.exclude,common).slice(0,16);
     const found=new Map();
     if(!title&&expand&&!result.paired&&alternatives(query).length===1)for(const {row,left} of hits)for(const [i,n] of left){

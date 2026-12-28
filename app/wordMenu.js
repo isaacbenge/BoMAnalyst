@@ -34,10 +34,12 @@ export default class WordMenu {
     });
   }
   #actions(){
-    const {actions}=this.#options(this.#selection);
+    const {actions,work,word,ref}=this.#options(this.#selection);
     const button=a=>'<button type="button" data-choice="'+a.id+'"><b>'+esc(a.label)+'</b><span>'+esc(a.description)+'</span></button>';
     this.#dialog.querySelector('.picked-word').textContent=this.#selection.word;
-    this.#dialog.querySelector('.word-alone').innerHTML=button(actions[0]);
+    this.#dialog.querySelector('.word-alone').innerHTML=button(actions[0])+
+      '<button type="button" data-shelf="dictionary" data-value="'+esc(word)+'" data-work="'+esc(work)+'"><b>1828 dictionary</b><span>Look up “'+esc(word)+'” in older English.</span></button>'+
+      (work==='kjv'?'<button type="button" data-shelf="language" data-value="'+esc(ref)+'" data-work="kjv"><b>Bible words</b><span>See the Hebrew, Aramaic or Greek words in this verse.</span></button>':'');
     this.#dialog.querySelector('.word-pairs').innerHTML=actions.slice(1).map(button).join('')||
       '<p>Enter another word above to see With, Or and Without.</p>';
   }

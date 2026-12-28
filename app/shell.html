@@ -25,6 +25,8 @@
   <button data-act="home" data-x="start" type="button">Home</button>
   <button data-act="comfort" type="button" aria-label="Comfort mode">Aa</button>
 </div>
+<p id="study-status" role="status" hidden></p>
+<input type="file" id="restore-study" accept=".json,application/json" hidden>
 <div id="app"><p class="loading">Indexing the Book of Mormon…</p></div>
 <footer>BoM Analyst <span>·</span> BYU OpenScripture, 1830 text <span>·</span> bcbooks, modern text &amp; KJV <span>·</span> Exploratory research</footer>
 <dialog aria-label="Methods and sources"><button data-act="close" class="close" aria-label="Close">×</button><div id="methods"></div></dialog>
@@ -46,6 +48,10 @@
 </dialog>
 <dialog id="connections" aria-label="How words connect"></dialog>
 <dialog id="chapterReader" aria-label="Chapter reader"></dialog>
+<dialog id="verse-editor" aria-label="Note and highlight"></dialog>
+<dialog id="study-prompt" aria-label="Study files"></dialog>
+<dialog id="study-shelf" aria-labelledby="shelf-title"></dialog>
+<script type="application/json" id="aids">/*AIDS*/</script>
 <script type="application/json" id="data">/*DATA*/</script>
 <script type="module">import '#app/view.js'</script>
 </body></html>

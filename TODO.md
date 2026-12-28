@@ -11,23 +11,29 @@
 7. [x] Make Back and Home consistent across tools, chapter changes and browser navigation. Keep the reader’s place and filters.
 8. [x] Open scripture references directly from search, including common abbreviations and verse ranges.
 
-### Check with readers before Phase 2
+### Ongoing checks with readers
 
 The automated tests and small-screen previews cover the implementation. For the next check, invite first-time readers, including older adults, to try a few tasks on their own phones. Ask them to find D&C 14, look up a word, save a verse and return to it. Note where they hesitate. Repeat at larger text sizes and with a keyboard.
 
 ## Phase 2 · Keep a personal study
 
 - [x] Tap a word in a verse to explore it, add it to a phrase or combine it with another search term. Offer a way back to the passage.
-- [ ] Build a dedicated reader.
-- [ ] Expand the guided library to 40 studies with questions, passages and reflection prompts.
-- [ ] Add notes, highlights, bookmarks and collections that survive a reload.
-- [ ] Resume a previous session. Add printable studies and a way to back up and restore personal work.
+- [x] Build a dedicated reader.
+- [x] Expand the guided library to 40 studies with questions, passages and reflection prompts.
+- [x] Add notes, highlights, bookmarks and collections that survive a reload.
+- [x] Resume a previous session. Add printable studies and a way to back up and restore personal work.
+
+On a phone, check whether first-time readers can add a note, find it after reloading, and recognize when a backup is needed. Include the embedded version as well as the standalone app.
 
 ## Phase 3 · Follow connections
 
-- [ ] Link passages into scripture trails that readers can create and share.
-- [ ] Add Near, Before, After and Same chapter searches and speaker and audience filters.
-- [ ] Add a historical English dictionary, Hebrew and Greek Bible aids, and interactive maps.
+- [x] Link passages into scripture trails that readers can create and share.
+- [x] Add Near, Before, After and Same chapter searches and speaker and audience filters.
+- [x] Add a historical English dictionary, Hebrew and Greek Bible aids, and interactive maps.
+
+### Ongoing checks with readers
+
+Ask two readers to share a trail file, then check the questions and verse order on the receiving phone. Try the text option when downloads are unavailable. Test the map picker and the speech filters in Comfort mode. Bible locations are approximate and audience clues need context.
 
 ## Phase 4 · Extend the research tools
 

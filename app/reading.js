@@ -1,3 +1,5 @@
+import {relations,distances,audiences} from '#app/core/Connections.js';
+import {verseActions,annotation,notebook} from '#app/personalView.js';
 import {titleSelect,titlePanel,patternTitles} from '#app/titleView.js';
 import {labels} from '#app/voiceView.js';
 import {works,corpora,corpusKey} from '#app/core/Library.js';
@@ -8,7 +10,6 @@ export const seg=(action,choices,current)=>`<span class="segments">${choices.map
 export const editions=s=>seg('edition',[['1830','1830'],['modern','Modern']],s.edition);
 const count=(n,noun)=>fmt(n)+' '+noun+(n===1?'':'s');
 const otherEdition=s=>s.edition==='1830'?'Modern':'1830';
-const bookmark=(s,r)=>btn('mark',r,s.marked.includes(r)?'✓ Saved':'+ Save',s.marked.includes(r),'pin');
 const csv=()=>btn('csv','','↓ CSV',false,'plain');
 function library(s){
   const options=Object.entries(works).map(([id,label])=>{
@@ -36,9 +37,14 @@ function questionMenu(s){
 }
 function verseCard(s,r){
   return `<article class="hit">
-    <div class="row"><b>${esc(r.ref)}</b>${bookmark(s,r.ref)}</div>
+    <div class="row"><b>${esc(r.ref)}</b>${verseActions(s,r.ref)}</div>
     <div class="passage">${passage([r])}</div>
-    ${labels(r.voices)}
+    ${r.gap!=null?'<p class="match-clue">Closest pair in this verse · '+(r.gap?count(r.gap,'word')+' in between':'side by side')+'</p>':''}
+    ${r.cue?'<p class="match-clue">Audience clue · '+esc(r.cue)+'</p>':''}
+    ${r.links?`<div class="linked"><b>Where the second idea appears</b>
+      ${r.partner?'<p class="passage"><strong>'+esc(r.partner.ref)+'</strong> '+passage([r.partner])+'</p>':''}
+      <div class="row">${r.links.map(ref=>btn('chapter',ref,esc(ref),false,'inline')).join('')}</div></div>`:''}
+    ${labels(r.voices)}${annotation(s,r.ref)}
     <div class="reading-notes">
     ${btn('chapter',r.ref,s.work==='dc'?'Read section':'Read chapter',false,'inline')}
     <details><summary>Read in context</summary>${r.nearby.map(adj=>`<p class="passage ${r.ref===adj.ref?'here':''}">${passage([adj.ref===r.ref?r:adj])}</p>`).join('')}</details>
@@ -68,13 +74,7 @@ function byBook(s){
     <p class="note">${s.paired?'Matching verses':'Occurrences'} by ${s.work==='dc'?'section':'book'}. Per 10k adjusts for word count. Select a row to filter.</p>
     ${s.books.map(b=>btn('book',s.book===b.name?'':b.name,`<span>${b.name}</span><span class="rail"><i style="width:${100*b[measure]/mx}%"></i></span><b>${s.rate?b.rate.toFixed(2):fmt(b.hits)}</b>`,s.book===b.name,'book')).join('')}`;
 }
-export function saved(s){
-  const home=s.home==='saved';
-  return `<div class="row">${home?'<h1>Saved verses</h1>':'<h2>Study list</h2>'}${s.saved.length?btn('save-list','',home?'Download verses':'↓ Text',false,'plain'):''}</div>
-    <p class="note">Saved until the reader closes or reloads. Download your verses to keep them.</p>
-    ${s.saved.map(r=>`<div class="hit"><small>${esc(r.work)}</small><div class="row"><b>${esc(r.ref)}</b>${bookmark(s,r.mark)}</div>
-      <div class="passage">${passage([r])}</div>${btn('chapter',r.mark,'Read in context',false,'inline')}</div>`).join('')||'<p>Choose “+ Save” on a verse to read it alongside other passages.</p>'}`;
-}
+export const saved=notebook;
 function paging(s){
   if(s.pages<2)return '';
   return `<div class="row pages">${s.page?btn('page',s.page-1,'← Previous'):''}
@@ -83,6 +83,21 @@ function paging(s){
 function wordForms(s){
   if(!s.found.length||s.found.length===1&&s.found[0][0]===s.query.trim().toLowerCase())return '';
   return `<div class="forms"><small>Included forms</small> ${s.found.map(([word,n])=>btn('form',wordLabel(word),esc(wordLabel(word))+' · '+fmt(n),false,'form-chip')).join('')} <small>Choose one for exact results.</small></div>`;
+}
+function filterPanel(s){
+  if(!s.speakers)return '';
+  const people=[...s.speakers].sort((a,b)=>a.name.localeCompare(b.name));
+  if(s.speaker&&!people.some(p=>p.id===s.speaker))people.unshift({id:s.speaker,name:s.person,count:0});
+  return `<details class="speech-filter" ${s.speaker||s.audience?'open':''}>
+    <summary>Speaker &amp; audience ${s.person||s.audience?'· Filtered':''}</summary>
+    <div class="filter-fields">
+      <label>Who says it? <select data-pick="speaker"><option value="0">All voices</option>
+        ${people.map(p=>`<option value="${p.id}" ${p.id===s.speaker?'selected':''}>${esc(p.name)} (${p.count})</option>`).join('')}</select></label>
+      <label>Audience clue <select data-pick="audience"><option value="">Any audience</option>
+        ${audiences.map(([id,label])=>`<option value="${id}" ${id===s.audience?'selected':''}>${label}</option>`).join('')}</select></label>
+    </div>
+    <p class="note">Enter a word to see who uses it. We check the voice saying ${s.relation==='or'?'either phrase':'the first phrase'}. A clue like “my people” must appear in that same part of the verse. It suggests who might be listening. Read the chapter to check.</p>
+  </details>`;
 }
 export function search(s){
 
@@ -101,16 +116,18 @@ export function search(s){
     <div class="row">${questionMenu(s)}${btn('chapter',s.start,'Browse',false,'plain')}${btn('clear','','Clear',false,'plain')}</div></div>
     <div class="query-line">
       ${s.titleInfo?'<label><span>Name or title</span>'+titleSelect(s.titleInfo)+'</label>':`<label><span>${s.tool==='M29'?'Group A · any of these':'Word, phrase or reference'}</span><input id="query" type="search" placeholder="Try faith or John 3:16" aria-label="Word, phrase or reference" enterkeyhint="search" maxlength="150" value="${esc(s.query)}"></label>`}
-      <label class="relation"><span>In one verse</span><select data-pick="relation" aria-label="How words connect">
-        ${[['with','With'],...(s.titleInfo?[]:[['or','Or']]),['without','Without']].map(([v,t])=>`<option value="${v}" ${v===s.relation?'selected':''}>${t}</option>`).join('')}
+      <label class="relation"><span>How to connect</span><select data-pick="relation" aria-label="How words connect">
+        ${Object.entries(relations).filter(([v])=>!s.titleInfo||v!=='or').map(([v,[t]])=>`<option value="${v}" ${v===s.relation?'selected':''}>${t}</option>`).join('')}
       </select></label>
       <label><span>${s.tool==='M29'?'Group B · any of these':'Connect another idea'}</span><input id="other" type="search" placeholder="${s.tool==='M29'?'Try evil, sin':'Optional, e.g. grace, mercy'}" aria-label="Second word or phrase" maxlength="150" value="${esc(s.other)}"></label>
     </div>
     <div class="ref-message" role="status"></div>
     <div class="join-help">
       <button data-act="connections" type="button">How do With, Or and Without work?</button>
-      <span>${s.other?({with:'Keep verses with both.',or:'Keep verses with either or both.',without:'Keep the first and leave out the second.'})[s.relation]:'The second box is optional.'}</span>
+      ${s.relation==='near'?`<label>At most <select data-pick="distance" aria-label="Words in between">${distances.map(n=>'<option '+(n===s.distance?'selected':'')+'>'+n+'</option>').join('')}</select> words in between</label>`:''}
+      <span>${relations[s.relation][1]} ${!s.other.trim()?(s.relation==='with'?'The second box is optional.':'Add a second idea to use this choice.'):''}</span>
     </div>
+    ${filterPanel(s)}
     ${typo?`<p class="note">Did you mean ${btn('query',s.query.replace(/\bchirst\b/ig,'Christ'),'Christ',false,'inline')}?</p>`:''}
     ${wordForms(s)}
     <div class="row query-help"><small>${s.titleInfo?'Title rules apply to the first box. Word forms and Exact apply to the second.':(s.expand?'Includes common plurals and spelling variants.':'Matches whole words and phrases.')+' Separate alternatives with commas.'}</small>
@@ -120,7 +137,7 @@ export function search(s){
     ${s.titleInfo?titlePanel(s):s.analysis?analysis(s,s.analysis):''}
     ${s.titleInfo?btn('showMatches','','See matching verses ('+fmt(s.total)+') ↓',false,'jump-results'):''}
     <div class="explore"><section class="panel side">
-      ${seg('shelf',[['words','Related'],['books',s.work==='dc'?'Sections':'By book'],...(s.speakers?[['voices','Voices']]:[]),['saved','Saved'+(s.marked.length?' · '+s.marked.length:'')]],s.shelf)}
+      ${seg('shelf',[['words','Related'],['books',s.work==='dc'?'Sections':'By book'],...(s.speakers?[['voices','Voices']]:[]),['saved','Saved'+(s.personal.count?' · '+s.personal.count:'')]],s.shelf)}
       ${s.shelf==='voices'?byVoice(s):s.shelf==='books'?byBook(s):s.shelf==='saved'?saved(s):related(s)}
       <details class="compare"><summary>Compare all works</summary>
         <p class="note">Full texts · ${s.paired?'matching verses':'occurrences'} per 10,000 words</p>
@@ -129,12 +146,13 @@ export function search(s){
     </section>
     <section class="readings" aria-label="Matching verses">
       ${s.canReturn?btn('returnReading','','← Back to my reading',false,'return-reading'):''}
-      <div class="results-context"><div><b>${s.titleInfo?'Title':'Search'}</b> ${esc(s.query||'Enter a word to begin')}${s.other?' '+esc(s.relation)+' '+esc(s.other):''}</div>
+      <div class="results-context"><div><b>${s.titleInfo?'Title':'Search'}</b> ${esc(s.query||'Enter a word to begin')}${s.other?' '+relations[s.relation][0]+' '+esc(s.other):''}</div>
         ${btn('editSearch','','Edit search',false,'inline')}${btn('home','start','Home',false,'inline')}</div>
       <p class="word-hint">Tap a word in a verse to explore it or connect it to your search.</p>
       <div class="row results-head">
         <div><h2>${s.query.trim()?count(s.total,'verse'):'Word search'}${s.book?' in '+esc(s.book):''}</h2>
-        ${s.speaker?btn('speaker',0,esc(s.speakers.find(p=>p.id===s.speaker)?.name||'Voice')+' ×',false,'inline'):''}
+        ${s.speaker?btn('speaker',0,esc(s.person)+' ×',false,'inline'):''}
+        ${s.audience?btn('audience','',esc(audiences.find(a=>a[0]===s.audience)[1])+' ×',false,'inline'):''}
         ${!s.speaker&&!s.paired&&!s.book&&current.count!==s.total?'<small>'+fmt(current.count)+' occurrences</small>':''}</div>
         <small>${esc(corpora[corpusKey(s)])}</small>
         ${paging(s)}
@@ -176,7 +194,7 @@ export function devotional(s){
       ${seriesGrid(s)}
       <div class="study-evidence"><div class="caps red">${esc(c.label)}${v.group?' · '+esc(c.column):''}</div>
       <p class="note">${count(c.count,'verse')}${c.mentions!==null?' · '+count(c.mentions,'mention'):''}${v.byBook?' · '+fmt(c.base)+' verses in book':''}</p>
-      ${v.reference?`<div class="row"><b>${v.reference}</b>${bookmark(s,v.reference)}</div>
+      ${v.reference?`<div class="row"><b>${v.reference}</b>${verseActions(s,v.reference)}</div>
         <div class="passage">${passage(v.passage)}</div>
         ${variants?'<div class="caps red">'+otherEdition(s)+'</div><div class="passage">'+passage([v.alternate],s.edition==='modern'?'1830':'modern')+'</div>':''}
         ${c.count>1?`<div class="row pages">${s.verse?btn('verse',s.verse-1,'← Previous'):''}<small>${s.verse+1} / ${c.count}</small>${s.verse<c.count-1?btn('verse',s.verse+1,'Next →'):''}</div>`:''}
@@ -192,9 +210,9 @@ export function reader(s){
     '<button data-act="back" type="button">← Back</button><button data-act="home" data-x="start" type="button">Home</button>'+
     '<button data-act="comfort" type="button" aria-label="Comfort mode">Aa</button>'+
     btn('chapter','','Close',false,'plain')+'</div>'+
-    '<div class="reader-scope">'+esc(v.work)+(v.target?' · <b>'+esc(v.target)+'</b>':'')+'</div>'+
+    '<div class="reader-scope"><span>'+esc(v.work)+'</span>'+btn('readPage',s.chapter,'Open reader',false,'full-link')+(v.target?'<b>'+esc(v.target)+'</b>':'')+'</div>'+
     '<div class="row"><div class="read-picks">'+menu('Browse books and sections',v.books,v.book)+
     (v.choices.length>1?menu('Choose chapter',v.choices,v.chapter):'')+'</div>'+
     '<div class="pages">'+(v.previous?btn('chapter',v.previous,'← Previous'):'')+(v.next?btn('chapter',v.next,'Next →'):'')+'</div></div></div>'+
-    '<p class="word-hint reader-hint'+(v.continues?' continued':'')+'">'+(v.continues?'Choose Next for the rest of the passage.':'Tap a word in a verse to explore it.')+'</p><div class="chapter-scroll" tabindex="0" aria-label="Scripture text">'+v.lines.map(r=>'<div class="read-line '+(v.target?r.chosen?'reading-now':'':v.ref===r.ref?'reading-now':'')+'"><div><div class="passage">'+passage([r])+'</div>'+labels(r.voices)+'</div>'+bookmark(s,r.mark)+'</div>').join('')+'</div>';
+    '<p class="word-hint reader-hint'+(v.continues?' continued':'')+'">'+(v.continues?'Choose Next for the rest of the passage.':'Tap a word in a verse to explore it.')+'</p><div class="chapter-scroll" tabindex="0" aria-label="Scripture text">'+v.lines.map(r=>'<div class="read-line '+(v.target?r.chosen?'reading-now':'':v.ref===r.ref?'reading-now':'')+'"><div><div class="passage">'+passage([r])+'</div>'+labels(r.voices)+annotation(s,r.mark)+'</div>'+verseActions(s,r.mark)+'</div>').join('')+'</div>';
 }

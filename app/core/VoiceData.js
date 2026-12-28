@@ -2,21 +2,6 @@ import {corpusKey} from '#app/core/Library.js';
 import {tokens,wordLabel} from '#app/core/TextIndex.js';
 
 export const nameOf=(db,id)=>db.people[id]||(id===-1?'Several or unclear':'Unassigned');
-// Count a voice once per matching verse, and only when one of the search hits
-// actually falls within its span. Keep cross-speaker phrases separate.
-export function speakerMatches(db,key,hits,speaker){
-  const byVoice=new Map();
-  for(const {row,left,right} of hits){
-    const spans=db[key][row.id][0];
-    const speakers=new Set([...left,...right].map(([i,n])=>{
-      const part=spans.find(([a,b])=>i>=a&&i+n<=b);
-      return part?(part[2]||-2):-1;
-    }));
-    for(const person of speakers)add(byVoice,person,row.id);
-  }
-  const speakers=[...byVoice].map(([id,ids])=>({id,name:nameOf(db,id),count:ids.length})).sort((a,b)=>b.count-a.count);
-  return {speakers,ids:speaker?new Set(byVoice.get(speaker)||[]):null};
-}
 export function voiceParts(db,key,row){
   if(!db||!row)return [];
   const parts=db[key][row.id][0];
@@ -44,7 +29,7 @@ export const voicesFor=(s,env,id,mode)=>{
   const live=s.tab==='search',key=live?corpusKey(s):s.edition;
   const index=env.index(key),db=env.voices,data=db[key];
   const book=live?s.book:id==='M42'?s.patternBook:'',limit=live&&s.onlyHits;
-  const allowed=limit?new Set(index.search(s.query,s.other,s.relation,s.expand).books.flatMap(b=>b.matches.map(m=>m.row.id))):null;
+  const allowed=limit?new Set(index.connected(s,db,key).books.flatMap(b=>b.matches.map(m=>m.row.id))):null;
   const inBook=r=>!book||r.book===book;
   const allowedRow=r=>inBook(r)&&(!limit||allowed.has(r.id));
   const rows=index.lines.filter(allowedRow);

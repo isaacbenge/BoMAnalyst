@@ -1,24 +1,24 @@
 import {prompts} from '#app/core/Research.js';
+import {guides,guideById} from '#app/core/GuideLibrary.js';
+import {corpora} from '#app/core/Library.js';
 
-// Use the same query and verse boundaries as the reader. No counts are hard coded.
 const [,phrase,word]=prompts[1];
-const steps=[
-  ['Alma 5:38','Who is calling?', 'What name does Alma say the shepherd uses when he calls you?'],
-  ['Alma 5:60','Listen for His voice', 'What does the shepherd promise to do if you listen?'],
-  ['Alma 5:39','Who is the other shepherd?', 'How does this change the way you read verse 38?']
+export const guideLength=guides[0].steps.length;
+export const library=guides.map(({id,group,title,name})=>({id,group,title,name}));
+const shepherd=[
+  ['Who is calling?', 'First, look for “'+phrase+'”. Read one of the verses where Alma uses this image.'],
+  ['Listen for His voice', 'Now look for “'+phrase+'” and “'+word+'” in the same verse. In Word Explorer, choose With to find both.'],
+  ['Who is the other shepherd?', 'What happens if we leave out “'+word+'”? Choose Without to find verses that still say “'+phrase+'”.']
 ];
-export const guideLength=steps.length;
-export function guideQuery(i){
-  return {query:phrase,other:i?word:'',relation:i===2?'without':'with'};
-}
-export function guidedReading(index,i){
-  const [ref,heading,question]=steps[i];
-  const {query,other,relation}=guideQuery(i);
+
+export function guidedReading(indexFor,resolve,edition,id,i){
+  const guide=guideById.get(id),first=guide===guides[0];
+  const {ref,word:term,question}=guide.steps[i];
+  const {key}=resolve(ref,edition);
+  const index=indexFor(key);
+  const query=first?phrase:term,other=first&&i?word:'',relation=first&&i===2?'without':'with';
   const {verses}=index.search(query,other,relation,false);
-  const explanation=[
-    'First, look for “'+phrase+'”. Read one of the verses where Alma uses this image.',
-    'Now look for “'+phrase+'” and “'+word+'” in the same verse. In Word explorer, choose With to find both.',
-    'What happens if we leave out “'+word+'”? Choose Without to find verses that still say “'+phrase+'”.'
-  ][i];
-  return {heading,question,explanation,verses,passage:index.verse(ref,query,other),number:i+1,total:guideLength};
+  const [heading,explanation]=first?shepherd[i]:[guide.title,'Read '+ref+'. Look for “'+term+'”.'];
+  return {heading,question,explanation,verses,passage:index.verse(ref,query,other),number:i+1,total:guide.steps.length,
+    query,other,relation,work:key===edition?'bom':key,source:corpora[key],name:guide.name,title:guide.title};
 }

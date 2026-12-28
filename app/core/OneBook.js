@@ -77,7 +77,7 @@ function details(ctx,w,entries){
 function searchWords(ctx){
   if(!ctx.limit)return null;
   const {query,other,relation,expand}=ctx.s,words=new Set();
-  const {books}=ctx.index.search(query,other,relation,expand);
+  const {books}=ctx.index.connected(ctx.s,ctx.db,ctx.key);
   for(const {matches} of books)for(const {row,left,right} of matches){
     for(const [i,n] of relation==='or'?[...left,...right]:left)
       for(const w of row.x.slice(i,i+n))words.add(w);

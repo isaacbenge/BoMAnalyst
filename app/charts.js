@@ -5,7 +5,7 @@ const switches=new Set(['work','book','speaker','edition','expand','focus','rate
 export function buttonState(name,x,label,active){
   let state=switches.has(name)?' aria-pressed="'+active+'"':name==='study'&&active?' aria-current="true"':'';
   if(name==='mark'||(name==='chapter'&&x&&['Read','Read section','Read chapter','Read in context','← Previous','Next →'].includes(label))){
-    const ref=String(x).replace(/^modern\|/,'');
+    const ref=String(x).replace(/^(?:modern|1830)\|/,'');
     const purpose=name==='mark'?(active?'Saved, remove':'Save'):label.replace(/[←→]/g,'').trim();
     state+=' aria-label="'+esc(purpose+' '+ref)+'"';
   }
@@ -69,13 +69,13 @@ function scriptureWords(text){
 }
 export function passage(rows,edition='') {
   return rows.map(({ref,body,spots,k,mark})=>{
-    const source=k||edition||(mark?.startsWith('modern|')?'modern':'');
+    const source=k||edition||(mark?.includes('|')?mark.split('|')[0]:'');
     let p=0;
     const t=spots.map(([a,b,g])=>{
       const h=scriptureWords(body.slice(p,a))+'<mark class="g'+g+'">'+scriptureWords(body.slice(a,b))+'</mark>';
       p=b;return h;
     });
-    return `<span class="verse" tabindex="0" data-ref="${esc(ref)}" data-source="${esc(source)}" aria-describedby="word-help"><sup>${esc(ref.split(':')[1])}</sup>${t.join('')}${scriptureWords(body.slice(p))}</span>`;
+    return `<span class="verse" tabindex="0" data-ref="${esc(ref)}" data-source="${esc(source)}" data-mark="${esc(mark||'')}" aria-describedby="word-help"><sup>${esc(ref.split(':')[1])}</sup>${t.join('')}${scriptureWords(body.slice(p))}</span>`;
   }).join(' ');
 }
 const table=(head,rows)=>`<table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead>

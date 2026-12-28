@@ -103,7 +103,7 @@ export class VoiceStudy extends LabStudy {
     if(!modes.some(m=>m[0]===mode))throw Error('Invalid voice study mode');
     const live=s.tab==='search',limit=live&&s.onlyHits,key=live?corpusKey(s):s.edition;
     const signature=JSON.stringify([id,key,mode,s.edition,live,live?s.book:s.patternBook,s.voice,s.voiceKind,s.cleanStyle,
-      limit?[s.query,s.other,s.relation,s.expand]:null]);
+      limit?[s.query,s.other,s.relation,s.expand,s.distance,s.speaker,s.audience]:null]);
     if(env.voiceCache?.signature!==signature){
       const ctx=voicesFor(s,env,id,mode);
       const build=rows[+id.slice(1)-32][0];

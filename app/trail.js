@@ -1,8 +1,8 @@
 // Browser history contains anonymous indices only. The live app keeps the
 // actual filters, chapter selection and scroll positions in this tab.
-const destinations=new Set(['tab','home','homeSearch','homeTitles','startTool','guideResults','question','guideStep',
+const destinations=new Set(['tab','home','homeSearch','homeTitles','startTool','chooseGuide','readPage','guideResults','question','guideStep',
   'guideFinish','resume','study','tool','names','customize','explore','voiceExample','wordStudy','israelPhrase','tryConnection',
-  'reference','chapter','page','selected','book','work','titleId','companion','followPair','rank','step','focus','verse','preset','mode']);
+  'reference','chapter','relation','distance','speaker','audience','page','selected','book','work','titleId','companion','followPair','rank','step','focus','verse','preset','mode']);
 
 export default class ReadingTrail {
   #ui; #browser; #capture; #restore; #refresh;
@@ -20,6 +20,11 @@ export default class ReadingTrail {
     });
   }
   #key(){return {readingTrail:this.#id,page:this.#at};}
+  reset(){
+    this.#at=0;this.#entries=[{via:'start'}];this.#id=String(Math.random());
+    if(this.#native)try{this.#browser.history.replaceState(this.#key(),'');}catch{this.#native=false;}
+    this.#refresh();
+  }
   get canGoBack(){return this.#at>0;}
   #save(){
     Object.assign(this.#entries[this.#at],{entry:this.#ui.checkpoint(),position:this.#capture()});

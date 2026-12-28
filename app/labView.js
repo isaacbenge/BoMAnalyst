@@ -1,3 +1,4 @@
+import {verseActions} from '#app/personalView.js';
 import {walkthrough} from '#app/walkthrough.js';
 import {voiceControls,labels,voiceExtras} from '#app/voiceView.js';
 import {btn,esc,fmt,passage} from '#app/charts.js';
@@ -134,7 +135,7 @@ function reading(s,v){
     (x.verseWhy?'<div class="why-match" role="status">'+esc(x.verseWhy)+'</div>':'')+
     '<div class="lab-passages">'+c.passages.map(r=>'<div class="fragment">'+
       '<div class="row"><b>'+esc(r.ref)+'</b><small>'+esc(r.caption||'')+'</small>'+
-      btn('chapter',r.mark,'Read',false,'inline')+btn('mark',r.mark,s.marked.includes(r.mark)?'✓ Saved':'+ Save',s.marked.includes(r.mark),'pin')+'</div>'+
+      btn('chapter',r.mark,'Read',false,'inline')+verseActions(s,r.mark)+'</div>'+
       '<div class="passage">'+passage([r])+'</div>'+labels(r.voices)+'</div>').join('')+'</div>'+
     (c.trail?trace(s,v,c):'')+'</section>';
 }

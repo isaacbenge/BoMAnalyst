@@ -1,3 +1,6 @@
+import StudyShelf from '#app/studyShelf.js';
+import {relations} from '#app/core/Connections.js';
+import NotebookControls from '#app/notebook.js';
 import ReadingTrail from '#app/trail.js';
 import {ComfortPanel,ConnectionLesson} from '#app/accessibility.js';
 import WordMenu from '#app/wordMenu.js';
@@ -8,7 +11,11 @@ import AnalystInterface from '#app/core/AnalystInterface.js';
 import {reader,search,devotional,editions,seg} from '#app/reading.js';
 import {btn,esc,fmt,pick,bars,passage,evidence,historyChart} from '#app/charts.js';
 const $=q=>document.querySelector(q);
-const ui=new AnalystInterface(JSON.parse($('#data').textContent));
+const ui=new AnalystInterface({...JSON.parse($('#data').textContent),loadAids:()=>{
+  const data=JSON.parse($('#aids').textContent);
+  $('#aids').remove();
+  return data;
+}});
 $('#data').remove();
 let studyPosition,chapterOpener,readingPlace;
 const articleLink=(url,title)=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(title)} ↗</a>`;
@@ -132,6 +139,8 @@ function render(s){
   describePlace(s);
   const caseOpen=closing&&$('.case-read details')?.open;
   const keepNotes=$('.israel-study')&&s.israel?[...document.querySelectorAll('.israel-study details')].map(d=>d.open):[];
+  const speechOpen=$('.speech-filter')?.open;
+  const readerMenu=$('.reader-menu')?.open;
   const draft=homeDraft();
   const top=$('.catalog')?.scrollTop||0;
   const field=document.activeElement;
@@ -142,6 +151,8 @@ function render(s){
   const pairScroll=$('.pair-chart')?.scrollTop||0;
   const side=$('.side')?.scrollTop||0;
   $('#app').innerHTML=s.home?homeView(s):s.tab==='search'?search(s):`<div class="layout">${catalog(s)}<main>${s.tab==='pattern'?pattern(s):history(s)}</main></div>`;
+  if(speechOpen&&$('.speech-filter'))$('.speech-filter').open=true;
+  if($('.reader-menu'))$('.reader-menu').open=readerMenu??matchMedia('(min-width: 850px)').matches;
   if(caseOpen&&$('.case-read details'))$('.case-read details').open=true;
   if(keepNotes.length)document.querySelectorAll('.israel-study details').forEach((d,i)=>{d.open=!!keepNotes[i];});
   restoreDraft(draft);
@@ -188,7 +199,13 @@ function methods(){
     <p>The first and last voice studies compare little words and their order. They are inspired by <a href="https://academic.oup.com/dsh/article-abstract/17/3/267/929277" target="_blank" rel="noopener">Burrows’ Delta</a> and <a href="https://arxiv.org/abs/1406.4469" target="_blank" rel="noopener">word adjacency networks</a>. Compare similar kinds of writing. These clues cannot establish who wrote a book.</p>
     <h2>Study words together</h2>
     <p>Word forms includes common English plurals and selected spelling variants such as Savior and Saviour, or dissention and dissension. Each position in a phrase can vary. This is a rule-based aid, so some words may be missed or have more than one sense. Select Exact for a literal token search. Commas separate alternatives in either field. With requires both groups, Or allows either, and Without excludes the second.</p>
-    <p>For one field, counts record occurrences. For two fields they record qualifying verses. Related words count once per verse and exclude the query terms and, by default, the common list. The list follows your book filter. Select a word to pair it with the first search. Saved verses last until the page is closed or reloaded.</p>
+    <p>Near counts the words between two phrases. Zero means they touch. Before and After check their order anywhere in one verse. These three choices require two separate matches. Same chapter shows each verse with your first idea once, with links to your second idea anywhere in the chapter or section.</p>
+    <p>Speaker and audience clues apply to the first idea, or either idea with Or. For a prayer we use the voice data. Other clues look for words in the same speech. A clue can refer to someone else, so check the context.</p>
+    <p>One search box counts occurrences. Two boxes or a speaker or audience filter count matching verses. Related words count once per verse and exclude the query terms and, by default, the common list. The list follows your book filter. Select a word to pair it with the first search. My notebook keeps your verses, collections and notes in this browser when storage is available. Back up your study before clearing browser data, changing devices or switching versions of the app.</p>
+    <h2>Follow a connection</h2>
+    <p>Choose + Trail beside a verse. Give the trail a name and add a question. From Home, choose Scripture trails to change the order or share a copy. Backups include all your trails. A shared trail file includes just that trail’s title, questions and references.</p>
+    <p>The ${articleLink('https://github.com/akaitsurugi/webster1828','1828 dictionary')} gives historical English meanings. The ${articleLink('https://github.com/STEPBible/STEPBible-Data','STEP Bible')} lookup lists dictionary words in Hebrew, Aramaic and Greek for KJV verses. It cannot identify an original word behind an English Book of Mormon passage. Some words, parts of words and variant readings may be missing. The number beside a word helps you look it up again. Different letters after the same number can separate different senses or names.</p>
+    <p>The Bible map pairs suggested locations from ${articleLink('https://www.openbible.info/geo/','OpenBible.info')} with land and water from ${articleLink('https://www.naturalearthdata.com/','Natural Earth')}. A dot is a place to explore. Read the linked verses to see how the place fits the story.</p>
     <h2>Names of Christ · M13–M24</h2>
     <p>Patterns 13 and 15 share their title rules with Word explorer. We count the longest matching title once, skip “Anti-Christ” and “false Messiah”, and check for capital letters in Lamb and Father. Pattern 13 uses your selected Book of Mormon edition or the KJV. The other studies keep their own word lists. Deciding whom Lord or Father refers to requires reading the verse. Explore earlier studies of ${articleLink('https://scripturecentral.org/archive/periodicals/magazine-article/names-christ-book-mormon','Christ’s names')} and ${articleLink('https://scholarsarchive.byu.edu/re/vol23/iss3/10/','Nephi’s Messiah')}.</p>
     <p>For prior title counts, see ${articleLink('https://rsc.byu.edu/vol-24-no-3-2023/names-titles-heavenly-father-jesus-christ-book-mormon','Names and Titles of Heavenly Father and Jesus Christ')}. For the known readings in M24, see Royal Skousen on ${articleLink('https://bookofmormon.online/commentary/1608916601','Ether 3:14')} and ${articleLink('https://bookofmormon.online/commentary/1305816304','Alma 19:6')}.</p>
@@ -216,6 +233,13 @@ function showStart(){
     heading.focus({preventScroll:true});
   }
   window.scrollTo(0,0);
+}
+function showPage(mark){
+  const target=[...document.querySelectorAll('.reader-verse')].find(r=>r.dataset.verse===mark);
+  if(!target||!target.previousElementSibling)return showStart();
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
 }
 function showIsrael(){
   $('.israel-study').focus({preventScroll:true});
@@ -263,10 +287,10 @@ function refreshPath(){
   path.querySelector('[data-act="back"]').disabled=!trail.canGoBack;
 }
 function describePlace(s){
-  const where=s.home?{start:'Home',questions:'Example studies',read:'Read a chapter',saved:'Saved verses',guide:'Guided study'}[s.home]:
+  const where=s.home?{start:'Home',questions:'Example studies',read:'Read a chapter',saved:'My notebook',guide:'Guided study',guides:'Guided studies',reader:s.homeData.page?.work.replace('Book of Mormon','BoM').replace('Doctrine and Covenants','D&C')}[s.home]:
     s.tab==='search'?s.book||({bom:'BoM · '+(s.edition==='1830'?'1830':'Modern'),dc:'D&C',pearl:'Pearl of Great Price',kjv:'KJV Bible'})[s.work]:s.tab==='pattern'?'Text Patterns':'Historical Comparisons';
-  const detail=s.home?s.homeData.guide?.heading||s.homeData.read?.chapter||'':s.tab!=='search'?s.view.title:
-    s.studyQuestion||s.analysis?.title||[s.query,s.other].filter(Boolean).join(' '+s.relation+' ')||'Word Explorer';
+  const detail=s.home?s.homeData.guide?.heading||s.homeData.page?.chapter||s.homeData.read?.chapter||'':s.tab!=='search'?s.view.title:
+    s.studyQuestion||s.analysis?.title||[s.query,s.other].filter(Boolean).join(' '+relations[s.relation][0]+' ')||'Word Explorer';
   const button=$('.place');
   button.innerHTML='<span>'+esc(where)+'</span>'+(detail?'<b>'+esc(detail)+'</b>':'')+'<i aria-hidden="true">⌄</i>';
   button.setAttribute('aria-expanded','false');
@@ -281,9 +305,20 @@ function restoreLine(){
 }
 let beforeEdit,typing=false;
 const trail=new ReadingTrail(ui,rememberPosition,restorePosition,refreshPath);
+const notebook=new NotebookControls(ui,trail,()=>{studyPosition=chapterOpener=beforeEdit=undefined;});
 const comfort=new ComfortPanel(ui,()=>{
   if($('#chapterReader').open)rememberReadingPlace($('.chapter-scroll'));
 },restoreLine);
+new StudyShelf(ui,$('#study-shelf'),(action,value,work)=>{
+  notebook.capture();
+  if(action==='passage'){
+    trail.run('readPage',value);
+    showPage(value);
+  }else{
+    trail.run('homeSearch',{term:value,work});
+    showMatches();
+  }
+},()=>notebook.storageMessage);
 const lesson=new ConnectionLesson(ui,relation=>{trail.run('tryConnection',relation);showMatches();});
 new WordMenu($('#word-menu'),choice=>ui.wordOptions(choice),choice=>{
   $('#connections').close();
@@ -348,9 +383,14 @@ document.addEventListener('click',e=>{
     }
     return;
   }
+  if(act==='home'||act==='back'||act==='chapter'&&!x)notebook.capture();
+  if(notebook.handle(act,x))return;
   if(act==='startSearch')return startSearch();
   if(act==='comfort')return comfort.open();
-  if(act==='connections')return lesson.show(ui.exportSave().notebook.relation);
+  if(act==='connections'){
+    const {relation}=ui.exportSave().notebook;
+    return lesson.show(['with','or','without'].includes(relation)?relation:'with');
+  }
   if(act==='openRef')return checkReference($('#query'),true);
   if(act==='help')return methods();
   if(act==='showControls')return $('#study-controls').focus();
@@ -371,7 +411,7 @@ document.addEventListener('click',e=>{
   if(act==='showMatches')return showMatches();
   const screen=$('#app').dataset.screen;
   const fromHome=!!$('.home-page');
-  const leaveStudy=act==='home'&&!fromHome;
+  const leaveStudy=(act==='home'||act==='readPage')&&!fromHome;
   if(act==='chapter'&&!$('#chapterReader').open)chapterOpener=[...$('#app').querySelectorAll('[data-act="chapter"]')].indexOf(t);
   if(leaveStudy)studyPosition={screen,y:window.scrollY,offsets:['.side','.catalog','.lab-passages','.voice-bars','.pair-chart'].map(selector=>[selector,$(selector)?.scrollTop||0])};
   if(act==='close')return $('dialog').close();
@@ -380,6 +420,7 @@ document.addEventListener('click',e=>{
   if(act==='csv')return download();
   if(act==='save-list')return download(true);
   trail.run(act,['width','page','focus','verse','question','rank','step','speaker','guideStep'].includes(act)?Number(x):['rate','common','expand','onlyHits','cleanStyle'].includes(act)?x==='true':x);
+  if(act==='readPage')return showPage(x);
   if(act==='resume'||(act==='tab'&&fromHome&&studyPosition?.screen===x)){
     if(studyPosition){
       for(const [selector,top] of studyPosition.offsets)if($(selector))$(selector).scrollTop=top;
@@ -389,7 +430,7 @@ document.addEventListener('click',e=>{
     }else showStart();
     return;
   }
-  if(act==='home'||act==='guideStep'||act==='guideFinish'||act==='tab')return showStart();
+  if(act==='home'||act==='chooseGuide'||act==='guideStep'||act==='guideFinish'||act==='tab')return showStart();
   if(act==='question'&&$('.israel-study'))return showIsrael();
   if(act==='guideResults'||act==='israelPhrase'||act==='question'&&screen==='questions')return showMatches();
   if(act==='walkthrough'){
@@ -438,7 +479,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const key=e.target.dataset.pick;if(key){
   const fieldIndex=[...document.querySelectorAll('[data-pick="'+key+'"]')].indexOf(e.target);
-  trail.run(key,['question','span','depth','voice','preset','rank','step','focus'].includes(key)?Number(e.target.value):e.target.value);
+  trail.run(key,['speaker','distance','question','span','depth','voice','preset','rank','step','focus'].includes(key)?Number(e.target.value):e.target.value);
+  if(key==='readPage')return showPage(e.target.value);
   if((key==='question'||key==='titleId')&&$('.israel-study'))return showIsrael();
   if(key==='question')return showMatches();
   if(key==='starter'){
@@ -463,6 +505,10 @@ document.addEventListener('pointermove',e=>{
 $('#chapterReader').addEventListener('cancel',e=>{e.preventDefault();trail.run('chapter','');});
 const start=ui.getSnapshot();
 
-const unsubscribe=ui.subscribe(render);
-render(start);
+function update(s){
+  render(s);
+  notebook.render(s);
+}
+const unsubscribe=ui.subscribe(update);
+update(start);
 window.addEventListener('pagehide',e=>{if(!e.persisted)unsubscribe();});

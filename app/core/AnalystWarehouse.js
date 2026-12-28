@@ -1,11 +1,15 @@
+import ReferenceDesk from '#app/core/ReferenceDesk.js';
+import ScriptureTrail,{trailExample} from '#app/core/ScriptureTrail.js';
 import References from '#app/core/References.js';
 import {wordConnections} from '#app/core/WordConnections.js';
 import {israelPhrases,israelStudy} from '#app/core/IsraelStudy.js';
 import {guideFor,starterFor} from '#app/core/StudyGuides.js';
-import {guidedReading,guideLength,guideQuery} from '#app/core/HomeStudy.js';
+import {guideById} from '#app/core/GuideLibrary.js';
+import {guidedReading,guideLength,library} from '#app/core/HomeStudy.js';
 import {titleTool,titleList,titleById,titleForQuery} from '#app/core/DivineTitles.js';
 import {voiceDefs,voiceTools,examples} from '#app/core/VoiceStudy.js';
-import {voiceParts,speakerMatches} from '#app/core/VoiceData.js';
+import {relations,distances,audiences} from '#app/core/Connections.js';
+import {voiceParts,nameOf} from '#app/core/VoiceData.js';
 import {LabStudy,labDefs,themes,tools} from '#app/core/Lab.js';
 import {locate,corpusKey,works,corpora} from '#app/core/Library.js';
 import TextIndex from '#app/core/TextIndex.js';
@@ -21,11 +25,15 @@ export default class AnalystWarehouse {
   #lab;
   #keys;
   #references;
+  #desk; #loadAids;
+  #journal;
   #preferences;
   #beforeWord=null;
   #israel={};
-  constructor(factory,observer,{atlas,texts,studies=[],lab,scores,voices}){
+  constructor(factory,observer,{atlas,texts,studies=[],lab,scores,voices,loadAids}){
+    this.#loadAids=loadAids;
     this.factory=factory;
+    this.#journal=factory.create('studyJournal');
     this.#preferences=factory.create('readingPreferences',{id:'display'});
     this.observer=observer;
     this.#texts=structuredClone(texts);
@@ -54,21 +62,62 @@ export default class AnalystWarehouse {
   }
   // A history entry remembers study choices. Saved verses and display preferences
   // stay current even when revisiting an earlier chapter or search.
-  checkpoint(){return {save:this.exportSave(),beforeWord:structuredClone(this.#beforeWord)};}
+  checkpoint(){
+    const save={schemaVersion:1,notebook:this.#state.getJson()};
+    return {save,beforeWord:structuredClone(this.#beforeWord)};
+  }
   revisit(entry){
     const {save,beforeWord}=structuredClone(entry);
     save.notebook.marked=this.#state.getJson().marked;
+    save.journal=this.#journal.getJson();
     this.restore(save,beforeWord);
   }
   #index(key){return this.#indexes[key]??=new TextIndex(this.#texts[key]);}
   #saved(state){
-    return state.marked.map(mark=>{
+    return [...new Set([...state.marked,...Object.keys(state.personal.entries)])].map(mark=>{
       const {key,ref}=locate(this.#texts,mark,state.edition);
       return {...this.#index(key).verse(ref),mark,work:corpora[key]};
     });
   }
   #tools(){
     return [titleTool,...(this.#lab?tools:[]),...(this.#lab?.voices?voiceTools:[])];
+  }
+  #guide(state,i=state.guideStep){
+    return guidedReading(k=>this.#index(k),(ref,edition)=>locate(this.#texts,ref,edition),state.edition,state.guideId,i);
+  }
+  #fullPage(value,edition){
+    const {ref,key,prefix}=locate(this.#texts,value,edition),index=this.#index(key);
+    const page=index.chapter(ref,prefix);
+    for(const r of page.lines)r.voices=voiceParts(this.#lab?.voices,key,index.line(r.ref));
+    const other=key==='modern'?'1830':'modern';
+    const alternate=['1830','modern'].includes(key)&&this.#texts[other]?.[ref]?
+      {label:other==='modern'?'Modern':'1830',mark:(other===edition?'':other+'|')+ref}:null;
+    return {...page,work:corpora[key],key,alternate};
+  }
+  keepPlace(mark){
+    const s=this.#state.getJson();
+    if(!s.chapter&&s.home!=='reader')return false;
+    const current=locate(this.#texts,s.chapter||s.readFrom,s.edition),next=locate(this.#texts,mark,s.edition);
+    if(current.key!==next.key||current.ref.split(':')[0]!==next.ref.split(':')[0])throw Error('Choose a verse in this chapter.');
+    if(this.#journal.getJson().place===mark)return false;
+    this.#journal.updateJson({place:mark});
+    return true;
+  }
+  printStudy(){
+    const s=this.getSnapshot();
+    if(s.reader||s.homeData?.page){
+      const page=s.reader||s.homeData.page;
+      return {title:page.chapter,description:page.work,rows:page.lines};
+    }
+    if(s.home==='guide'){
+      const rows=guideById.get(s.guideId).steps.map((step,i)=>{
+        const g=this.#guide(s,i);
+        return {...g.passage,mark:g.passage.ref,work:g.source,question:g.question};
+      });
+      return {title:s.homeData.guide.title,description:s.homeData.guide.name,rows};
+    }
+    if(s.home==='saved'||s.shelf==='saved')return {title:'My notebook',description:'Saved verses and notes',rows:s.saved};
+    throw Error('Open a chapter, study or notebook to print.');
   }
   #home(state){
     const {edition,tab,tool,readFrom,home}=state;
@@ -78,26 +127,31 @@ export default class AnalystWarehouse {
     if(state.hasStudy){
       const model=this.#studies.get(tab==='search'?tool:state[tab]);
       const study=model?.label().title;
-      const terms=[state.query,state.other].filter(Boolean).join(state.relation==='without'?' without ':state.relation==='or'?' or ':' + ');
+      const terms=[state.query,state.other].filter(Boolean).join(' '+relations[state.relation][0]+' ');
       info.resume=tab==='search'?[state.book||works[state.work],study,terms].filter(Boolean).join(' · '):study;
     }
-    if(home==='guide')info.guide=guidedReading(this.#index(edition),state.guideStep);
+    info.featured=library.find(g=>g.id===state.guideId);
+    if(home==='guides')info.library=library;
+    if(home==='guide')info.guide=this.#guide(state);
+    if(home==='reader')info.page=this.#fullPage(readFrom,edition);
     if(home==='read'){
-      const {key,ref}=locate(this.#texts,readFrom||this.#index(corpusKey(state)).lines[0].ref,edition);
-      const {books,book,choices,chapter}=this.#index(key).chapter(ref,'');
-      info.read={work:key===edition?'bom':key,books,book,choices,chapter,ref};
+      const {key,ref,prefix}=locate(this.#texts,readFrom||this.#index(corpusKey(state)).lines[0].ref,edition);
+      const {books,book,choices,chapter}=this.#index(key).chapter(ref,prefix);
+      info.read={work:prefix||key===edition?'bom':key,edition:key,books,book,choices,chapter,ref:prefix+ref};
     }
     return info;
   }
-  #preview(state,beforeWord=this.#beforeWord){
+  #preview(state,beforeWord=this.#beforeWord,journal=this.#journal){
     const {tab,edition,width,query,other,relation,expand,page,book,verse}=state;
     const corpus=this.#index(tab==='search'?corpusKey(state):edition);
-    const s={...state,lex:this.#lex,canReturn:!!beforeWord};
+    const personal=journal.summary();
+    personal.count=new Set([...state.marked,...Object.keys(personal.entries)]).size;
+    const s={...state,personal,lex:this.#lex,canReturn:!!beforeWord};
     const activeTool=tab==='search'?state.tool:tab==='pattern'?state.pattern:'';
     if(this.#tools().some(t=>t.id===activeTool))s.lesson=guideFor(activeTool);
     if(state.home){
       s.homeData=this.#home(state);
-      if(state.home==='saved')s.saved=this.#saved(state);
+      if(state.home==='saved')s.saved=this.#saved(s);
     }
     const title=tab==='search'&&state.tool===titleTool.id?state.titleId:'';
     if(tab==='search')s.studyQuestion=prompts.find(([,a,b,id])=>id?title===id:
@@ -123,17 +177,18 @@ export default class AnalystWarehouse {
       for(const r of s.reader.lines)r.voices=voiceParts(this.#lab?.voices,key,this.#index(key).line(r.ref));
     }
     if(tab==='search'){
-      const args=[query,other,relation,expand,title];
+      const active=corpusKey(state),db=this.#lab?.voices;
+      const found=corpus.connected(state,db,active,title,true);
       const searches=this.#keys.map(key=>{
-        const {count,n,rate,verses}=this.#index(key).search(...args);
+        const {count,n,rate,verses}=key===active?found:this.#index(key).connected(state,db,key,title);
         return {key,count,n,rate,verses};
       });
-      const found=corpus.search(...args).books;
-      const books=found.map(({matches,...item})=>item);
-      const byVoice=this.#lab?.voices&&state.shelf==='voices'?
-        speakerMatches(this.#lab.voices,corpusKey(state),found.filter(b=>!book||b.name===book).flatMap(b=>b.matches),state.speaker):null;
-      if(this.#lab?.voices)s.speakers=byVoice?.speakers||[];
-      const results=corpus.page(query,book,page,other,relation,state.common?[]:this.#lex.common,expand,byVoice?.ids,title);
+      const books=found.books.map(({matches,...item})=>item);
+      if(db){
+        s.speakers=[...found.people].map(([id,count])=>({id,name:nameOf(db,id),count})).sort((a,b)=>b.count-a.count);
+        s.person=state.speaker?nameOf(db,state.speaker):'';
+      }
+      const results=corpus.page(query,book,page,other,relation,state.common?[]:this.#lex.common,expand,null,title,found);
       if(page>=Math.max(1,results.pages))throw new Error('Invalid page');
       const compare=this.#index(edition==='1830'?'modern':'1830');
       for(const r of results.rows){
@@ -149,7 +204,7 @@ export default class AnalystWarehouse {
       }
       const analysis=state.tool&&!title?this.#studies.get(state.tool).run(state,this.#lab):null;
       const start=book?corpus.lines.find(r=>r.book===book):corpus.lines[0];
-      return {...s,books,searches,start:start.ref,...results,analysis,tools:this.#tools(),questions:prompts.map(p=>p[0]),saved:this.#saved(state)};
+      return {...s,books,searches,start:start.ref,...results,analysis,tools:this.#tools(),questions:prompts.map(p=>p[0]),saved:this.#saved(s)};
     }
     const model=this.#studies.get(state[tab]);
     const view=model instanceof LabStudy?model.run(state,this.#lab):model.project(state,corpus.order);
@@ -184,7 +239,51 @@ export default class AnalystWarehouse {
     return {...s,view,list};
   }
   getSnapshot(){return structuredClone(this.#preview(this.#state.getJson()));}
-  exportSave(){return {schemaVersion:1,notebook:this.#state.getJson()};}
+  aids(request){
+    this.#desk??=new ReferenceDesk(this.#loadAids(),this.#texts.kjv,text=>this.reference(text));
+    return this.#desk.snapshot(request);
+  }
+  #pin(mark,edition){
+    const {key,ref}=locate(this.#texts,mark,edition);
+    return ['1830','modern'].includes(key)?key+'|'+ref:ref;
+  }
+  trails(action='list',payload={}){
+    const save=this.exportSave(),{edition}=save.notebook,items=save.journal.trails;
+    if(action==='list')return items.map(({id,title,stops})=>({id,title,size:stops.length}));
+    const i=items.findIndex(t=>t.id===payload.id);
+    const make=['create','example','import'].includes(action);
+    if(!make&&i<0)throw Error('Choose a trail.');
+    if(action==='delete'){
+      items.splice(i,1);this.restore(save,this.#beforeWord);return this.trails();
+    }
+    const data=action==='import'?ScriptureTrail.fromFile(payload.file):action==='example'?trailExample:
+      action==='create'?{title:payload.title}:items[i];
+    const model=this.factory.create('scriptureTrail',data);
+    if(action==='share')return model.share();
+    if(action==='read'){
+      const {title,id,stops}=model.getJson();
+      return {title,id,stops:stops.map(stop=>{
+        const {key,ref}=locate(this.#texts,stop.mark,edition);
+        return {...stop,ref,work:corpora[key],body:this.#texts[key][ref]};
+      })};
+    }
+    if(!make||action==='create'&&payload.mark){
+      let marks=payload.mark?[payload.mark]:[];
+      if(payload.range){
+        const hit=this.reference(payload.range,edition);
+        if(!hit?.ref)throw Error(hit?.error||'Enter a verse like John 3:16 or Alma 5:38–40.');
+        const idx=this.#index(hit.key);
+        marks=idx.lines.slice(idx.line(hit.ref).id,idx.line(hit.through).id+1).map(r=>r.ref);
+      }
+      model.change(make?'append':action,payload,marks);
+    }
+    const record=model.validate(mark=>this.#pin(mark,edition)).getJson();
+    if(make)items.push(record);
+    else items[i]=record;
+    this.restore(save,this.#beforeWord);
+    return this.trails('read',{id:record.id});
+  }
+  exportSave(){return {schemaVersion:1,notebook:this.#state.getJson(),journal:this.#journal.getJson()};}
   wordOptions(selection){
     return this.factory.create('wordStudy',selection).options(this.#texts,this.#state.getJson());
   }
@@ -199,7 +298,7 @@ export default class AnalystWarehouse {
       (json.selected!==null&&(typeof json.selected!=='string'||json.tab==='search')))throw new Error('Invalid notebook');
     const next=this.factory.create('notebook',json);
     const parsed=next.getJson();
-    if(!['','start','read','questions','guide','saved'].includes(parsed.home)||typeof parsed.hasStudy!=='boolean'||
+    if(!['','start','read','reader','questions','guide','guides','saved'].includes(parsed.home)||!guideById.has(parsed.guideId)||typeof parsed.hasStudy!=='boolean'||
       ![parsed.starter,parsed.walkthrough].every(id=>id===''||this.#tools().some(t=>t.id===id))||
       !Number.isInteger(parsed.guideStep)||parsed.guideStep<0||parsed.guideStep>=guideLength||
       typeof parsed.readFrom!=='string'||(parsed.readFrom&&!locate(this.#texts,parsed.readFrom,parsed.edition))||
@@ -214,13 +313,20 @@ export default class AnalystWarehouse {
       ![parsed.rank,parsed.step,parsed.theme].every(n=>Number.isSafeInteger(n)&&n>=0)||parsed.theme>=themes.length||
       ![64,128,256].includes(parsed.span)||![1,3,5].includes(parsed.depth)||typeof parsed.onlyHits!=='boolean'||
       ![parsed.actor,parsed.action,parsed.mode].every(v=>typeof v==='string'&&/^[a-z0-9]{0,24}$/.test(v))||
-      !['with','or','without'].includes(parsed.relation)||typeof parsed.other!=='string'||parsed.other.length>150||
+      !Object.hasOwn(relations,parsed.relation)||typeof parsed.relation!=='string'||!distances.includes(parsed.distance)||
+      (parsed.audience!==''&&!audiences.some(([id])=>id===parsed.audience))||typeof parsed.other!=='string'||parsed.other.length>150||
       !['words','books','saved','voices'].includes(parsed.shelf)||typeof parsed.expand!=='boolean'||typeof parsed.common!=='boolean'||
       !Number.isSafeInteger(parsed.speaker)||![-2,-1,0].includes(parsed.speaker)&&!this.#lab?.voices?.people[parsed.speaker]||
       !['percent','verses','mentions'].includes(parsed.scale)||![parsed.verse,parsed.focus].every(n=>Number.isSafeInteger(n)&&n>=0)||
       !Array.isArray(parsed.marked)||new Set(parsed.marked).size!==parsed.marked.length||
       !parsed.marked.every(r=>typeof r==='string'&&locate(this.#texts,r,parsed.edition)))throw new Error('Invalid study choices');
-    const snapshot=this.#preview(next.getJson(),beforeWord);
+    if(save.journal!==undefined&&(save.journal?.type!=='studyJournal'||save.journal.id!=='personal'||
+      save.journal.schemaVersion!==1||!Array.isArray(save.journal.entries)))throw Error('Invalid journal');
+    const journal=this.factory.create('studyJournal',save.journal).validate(
+      ref=>locate(this.#texts,ref,parsed.edition),
+      t=>this.factory.create('scriptureTrail',t).validate(mark=>this.#pin(mark,parsed.edition)).getJson());
+    const snapshot=this.#preview(next.getJson(),beforeWord,journal);
+    this.#journal=journal;
     this.#beforeWord=beforeWord;
     this.#state=next;
     this.observer.notify(snapshot);
@@ -234,6 +340,24 @@ export default class AnalystWarehouse {
   }
   command(action,value){
     const save=this.exportSave(),s=save.notebook;
+    if(action==='annotate'){
+      const journal=this.factory.create('studyJournal',save.journal);
+      journal.annotate(value,ref=>locate(this.#texts,ref,s.edition));
+      save.journal=journal.getJson();
+      return this.restore(save,this.#beforeWord);
+    }
+    if(action==='readPage'){
+      locate(this.#texts,value,s.edition);
+      s.home='reader';s.readFrom=value;s.chapter='';s.reference='';
+      save.journal.place=value;
+      return this.restore(save);
+    }
+    if(action==='chooseGuide'){
+      if(!guideById.has(value))throw Error('Unknown guided study');
+      if(s.guideId!==value)s.guideStep=0;
+      s.home='guide';s.guideId=value;s.chapter='';s.reference='';
+      return this.restore(save);
+    }
     if(action==='reference'){
       const result=this.reference(value);
       if(!result?.ref)throw Error(result?.error||'Choose a scripture reference');
@@ -257,6 +381,7 @@ export default class AnalystWarehouse {
       return this.restore(save);
     }
     if(action==='guideFinish'){
+      if(!save.journal.finished.includes(s.guideId))save.journal.finished.push(s.guideId);
       s.guideStep=0;s.home='start';
       return this.restore(save);
     }
@@ -283,17 +408,18 @@ export default class AnalystWarehouse {
     const newStudy=['homeSearch','homeTitles','guideResults','startTool','wordStudy','israelPhrase','tryConnection'].includes(action);
     if(newStudy||['tool','study','tab','names','explore','question','clear'].includes(action))s.walkthrough='';
     if(newStudy){s.speaker=0;s.chapter='';}
+    if(newStudy||['question','clear','voiceExample','customize','explore'].includes(action)){s.audience='';s.speaker=0;}
     const reset=()=>{s.page=0;s.book='';};
     const restart=()=>{s.rank=0;s.step=0;};
     if(!['chapter','rank','step','mark','page','common','shelf','speaker','rate','verse','selected','scale'].includes(action))restart();
-    if(['shelf','work','book','tool','titleId','query','other','companion','relation','expand','form','edition','preset','question','customize','clear','explore'].includes(action)&&s.speaker){
+    if(['work','book','tool','titleId','edition','preset','question','customize','clear','explore'].includes(action)&&s.speaker){
       s.speaker=0;s.page=0;
     }
     if(newStudy||['tool','study','tab','names','explore','question','clear'].includes(action)){
       s.mode='';s.action='';s.actor='';s.onlyHits=false;s.voice=0;s.voiceKind='';s.cleanStyle=false;
     }
     if(['work','book','edition'].includes(action))s.voice=0;
-    if(['work','book','query','other','edition','form','relation','expand','companion','onlyHits','mode','preset'].includes(action)){
+    if(['work','book','query','other','edition','form','relation','distance','audience','speaker','expand','companion','onlyHits','mode','preset'].includes(action)){
       s.actor='';s.action='';
     }
     const openQuery=(query,other='',book='')=>{
@@ -330,8 +456,8 @@ export default class AnalystWarehouse {
         openQuery(first.label);s.titleId=first.id;s.tool=titleTool.id;break;
       }
       case 'guideResults':{
-        const {query,other,relation}=guideQuery(s.guideStep);
-        openQuery(query,other);s.work='bom';s.relation=relation;break;
+        const {query,other,relation,work}=this.#guide(s);
+        openQuery(query,other);s.work=work;s.relation=relation;break;
       }
       case 'work':s.work=value;reset();break;
       case 'tool':{
@@ -356,7 +482,7 @@ export default class AnalystWarehouse {
       case 'voiceExample':this.#example(s,s.tab==='pattern'?s.pattern:s.tool);break;
       case 'mode':s.mode=value;break;
       case 'voice':s.voice=value;break;
-      case 'speaker':s.speaker=value;s.page=0;break;
+      case 'speaker':s.speaker=value;s.page=0;restart();break;
       case 'voiceKind':s.voiceKind=value;break;
       case 'cleanStyle':s.cleanStyle=value;break;
       case 'depth':s.depth=value;break;
@@ -426,6 +552,8 @@ export default class AnalystWarehouse {
       }
       case 'other':s.other=value;s.page=0;if(s.shelf==='saved')s.shelf='words';break;
       case 'companion':s.other=value;s.relation='with';s.page=0;break;
+      case 'distance':s.distance=value;s.page=0;break;
+      case 'audience':s.audience=value;s.page=0;break;
       case 'relation':s.relation=value;s.page=0;break;
       case 'form':s.query=value;s.expand=false;s.page=0;break;
       case 'expand':s.expand=value;s.page=0;break;
@@ -468,10 +596,10 @@ export default class AnalystWarehouse {
     const model=this.#studies.get(s.tab==='pattern'?s.pattern:tool?s.tool:'');
     if(model instanceof LabStudy)return model.run(s,this.#lab,true);
     if(s.tab!=='search')return this.#studies.get(s[s.tab]).csv(s);
-    return [['edition','first query','relation','second query','mode','book','words','hits','verses','hits per 10000 words'],
+    return [['edition','first query','relation','second query','mode','book','words','hits','verses','hits per 10000 words','max gap','speaker','audience clue'],
       ...this.#keys.flatMap(key=>{
-        const {books,key:q,second}=this.#index(key).search(s.query,s.other,s.relation,s.expand,title);
-        return books.map(b=>[key,q,second?s.relation:'',second,title?'title · '+s.query:s.expand?'word forms':'exact',b.name,b.n,b.hits,b.verses,b.rate]);
+        const {books,key:q,second}=this.#index(key).connected(s,this.#lab?.voices,key,title);
+        return books.map(b=>[key,q,second?s.relation:'',second,title?'title · '+s.query:s.expand?'word forms':'exact',b.name,b.n,b.hits,b.verses,b.rate,s.relation==='near'?s.distance:'',s.speaker?nameOf(this.#lab.voices,s.speaker):'',s.audience]);
       })];
   }
 }

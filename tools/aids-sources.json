@@ -1,0 +1,92 @@
+{
+  "webster-license.txt": {
+    "url": "https://raw.githubusercontent.com/akaitsurugi/webster1828/b52403774b5b24d01377bbab29f642be226e9bb4/LICENSE",
+    "blob": "795087c264ddd3059b2ab3945a74d11930e7c10e",
+    "bytes": 20139
+  },
+  "webster-source.md": {
+    "url": "https://raw.githubusercontent.com/akaitsurugi/webster1828/b52403774b5b24d01377bbab29f642be226e9bb4/README.md",
+    "blob": "ec4fe01add6954b5cbe6b1ef12c9831e6d436228",
+    "bytes": 4544
+  },
+  "webster.csv": {
+    "url": "https://raw.githubusercontent.com/akaitsurugi/webster1828/b52403774b5b24d01377bbab29f642be226e9bb4/webster1828.csv",
+    "blob": "ea4d694aa58f2deb2f2bd2a84c8c9fda63e6ac69",
+    "bytes": 16731155
+  },
+  "ancient.jsonl": {
+    "url": "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/ancient.jsonl",
+    "blob": "b127b4446c6f4ba36ec62dde290c752afeb51bf3",
+    "bytes": 11550193
+  },
+  "modern.jsonl": {
+    "url": "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/modern.jsonl",
+    "blob": "9da83575127fc5aa1dab7aff61e01d4bc5ac9fdc",
+    "bytes": 3224520
+  },
+  "geo-readme.md": {
+    "url": "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/readme.md",
+    "blob": "393a30ae424f81c498500691567b245ed818d099",
+    "bytes": 53774
+  },
+  "lakes.json": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_lakes.geojson",
+    "blob": "e48ec603e0943b62f8c81960fb990bb6bab4a4a8",
+    "bytes": 5043554
+  },
+  "rivers.json": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_rivers_lake_centerlines.geojson",
+    "blob": "61a0d7137a6ff1113cc259525e7479c63d5fec86",
+    "bytes": 7307743
+  },
+  "land.json": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_land.geojson",
+    "blob": "c412c52b5286ba727dcb7047ecd6080bcbeb8298",
+    "bytes": 1636166
+  },
+  "step.md": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/README.md",
+    "blob": "708f06253e0cbb64dcbc1bd1842715bf37ddb102",
+    "bytes": 14495
+  },
+  "Act-Rev.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAGNT%20Act-Rev%20-%20Translators%20Amalgamated%20Greek%20NT%20-%20STEPBible.org%20CC-BY.txt",
+    "blob": "08efc474124d3b243b73c1a681a244290d0ae05c",
+    "bytes": 15938967
+  },
+  "Mat-Jhn.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAGNT%20Mat-Jhn%20-%20Translators%20Amalgamated%20Greek%20NT%20-%20STEPBible.org%20CC-BY.txt",
+    "blob": "3348f4ce1d1ca03405e2c3a5fd6a3cf1817fb9d6",
+    "bytes": 14188364
+  },
+  "Gen-Deu.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAHOT%20Gen-Deu%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "c691187517bec96b56029fecf136ed33369133ca",
+    "bytes": 18190495
+  },
+  "Isa-Mal.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAHOT%20Isa-Mal%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "745a7241bf5aaf131155e3a6831a827c476eb3ee",
+    "bytes": 17977558
+  },
+  "Job-Sng.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAHOT%20Job-Sng%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "afcfc456431ab760f239bf77bee6cb9b9892e590",
+    "bytes": 9540663
+  },
+  "Jos-Est.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT+NT/TAHOT%20Jos-Est%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "0e3bf9b272ce086ee4f30518e08e257255ced550",
+    "bytes": 24500357
+  },
+  "TBESG.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "d61029c1f7aaaa629d272aa4bc2ba14678ede0de",
+    "bytes": 4736983
+  },
+  "TBESH.txt": {
+    "url": "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESH%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Hebrew%20-%20STEPBible.org%20CC%20BY.txt",
+    "blob": "df4dabb25973ed2df6fbdae0345b8cb446711e2f",
+    "bytes": 3288115
+  }
+}

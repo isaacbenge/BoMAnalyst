@@ -1,4 +1,5 @@
 import {esc,passage,buttonState} from '#app/charts.js';
+import {readerPage,annotation,verseActions,printButton,refLabel} from '#app/personalView.js';
 import {saved} from '#app/reading.js';
 
 function btn(act,x,body,pressed,cls){
@@ -34,7 +35,8 @@ const workOptions=(s,active)=>s.homeData.workChoices.map(([key,label])=>
   '<option value="'+key+'"'+(key===active?' selected':'')+'>'+esc(label)+'</option>').join('');
 
 function landing(s){
-  const {resume}=s.homeData;
+  const {resume,featured}=s.homeData;
+  const {place,count,finished}=s.personal;
   const choice=(image,label,note,action,value)=>btn(action,value,
     '<span class="entry-icon">'+icon(image)+'</span><span><b>'+label+'</b><span>'+note+'</span></span>'+icon('arrow'),false,'entry entry-'+image);
   return `<main class="home-page">
@@ -52,27 +54,39 @@ function landing(s){
         </div>
       </div>
     </section>
-    ${resume||s.marked.length?`<div class="recent-study">
+    <div class="recent-study">
+      ${place?btn('readPage',place,'<b>Continue reading</b><span>'+esc(refLabel(place))+'</span>'+icon('arrow'),false,'home-resume'):''}
       ${resume?btn('resume','','<b>Continue studying</b><span>'+esc(resume)+'</span>'+icon('arrow'),false,'home-resume'):''}
-      ${s.marked.length?btn('home','saved',icon('saved')+'Saved verses ('+s.marked.length+')',false,'home-marks'):''}
-    </div>`:''}
+      ${btn('home','saved',icon('saved')+'My notebook'+(count?' ('+count+')':''),false,'home-marks')}
+      ${!place&&!resume?'<span class="journal-tip">Find your saved verses, highlights and notes here.</span>':''}
+    </div>
     <div class="entry-grid">
       ${choice('titles','Names and titles','Study the names of Christ and other titles.','homeTitles','')}
       ${choice('question','Start with a question','Find verses about prayer, peace and more.','home','questions')}
       ${choice('read','Read a chapter','Choose a book and chapter.','home','read')}
     </div>
     <section class="featured-study">
-      <div><div class="feature-label">Guided study <span>·</span> Alma 5</div>
-        <h2>How can I hear His voice?</h2>
-        <p>Follow the Good Shepherd through three verses, one at a time.</p>
+      <div><div class="feature-label">Guided study <span>·</span> ${esc(featured.name)}</div>
+        <h2>${esc(featured.title)}</h2>
+        <p>${s.guideStep?'Pick up at verse '+(s.guideStep+1)+' of 3.':'Read three verses, one at a time, with a question to think about.'}</p>
       </div>
-      ${btn('home','guide',(s.guideStep?'Continue study':'Begin study')+icon('arrow'),false,'main-action')}
+      <div class="guide-choices">
+        ${btn('home','guide',(s.guideStep?'Continue study':finished.includes(featured.id)?'Read again':'Begin study')+icon('arrow'),false,'main-action')}
+        ${btn('home','guides','Browse all 40 studies',false,'study-link')}
+      </div>
     </section>
     <div class="more-study">
       ${choice('search','Word Explorer','Look up words and see how they fit together.','tab','search')}
       ${choice('pattern','Text Patterns','Explore repeated words, voices and stories.','tab','pattern')}
       ${choice('history','Historical Comparisons','Read scripture alongside discoveries from the past.','tab','history')}
     </div>
+    <section class="shelf-home">
+      <h2>Follow a connection</h2>
+      <div><button data-shelf="trails"><b>Scripture trails${s.personal.trailCount?' ('+s.personal.trailCount+')':''}</b><span>Link verses to read or share.</span></button>
+        <button data-shelf="dictionary"><b>1828 dictionary</b><span>Look up an old meaning.</span></button>
+        <button data-shelf="language"><b>Bible words</b><span>Try Hebrew and Greek.</span></button>
+        <button data-shelf="map"><b>Bible map</b><span>Find a town and read its story.</span></button></div>
+    </section>
     <section class="tool-start">
       <div class="feature-label">Try an example</div>
       <h2><label for="starter">Start with a study tool</label></h2>
@@ -96,22 +110,32 @@ function readPicker(s){
       <label>Scripture<select data-pick="readingWork">${workOptions(s,work)}</select></label>
       ${picker(work==='dc'?'Section':'Book',books,book)}
       ${choices.length>1?picker('Chapter',choices,chapter):''}
-      ${work==='bom'?'<p>Using the '+(s.edition==='1830'?'1830':'modern')+' edition selected in Word explorer.</p>':''}
-      ${btn('chapter',ref,'Read '+esc(chapter)+icon('arrow'),false,'main-action')}
+      ${work==='bom'?'<p>Using the '+(s.homeData.read.edition==='1830'?'1830':'modern')+' edition. You can switch editions while reading.</p>':''}
+      ${btn('readPage',ref,'Read '+esc(chapter)+icon('arrow'),false,'main-action')}
+      ${btn('chapter',ref,'Quick chapter view',false,'study-link')}
     </div>`;
 }
 function questions(s){
   return '<h1>Start with a question</h1><p>Choose an example study. Start with the Book of Mormon or follow the Rock of Israel from the Bible to Doctrine and Covenants.</p>'+
     '<div class="question-list">'+s.homeData.questions.map((q,i)=>btn('question',i,esc(q)+icon('arrow'),false,'question-entry')).join('')+'</div>';
 }
+function library(s){
+  const {library}=s.homeData;
+  const groups=[...new Set(library.map(g=>g.group))];
+  return '<h1>Guided studies</h1><p>Choose a question. Each study gives you three verses to read at your own pace.</p>'+
+    '<p class="guide-count">'+s.personal.finished.length+' of '+library.length+' finished</p>'+
+    groups.map(group=>'<section class="study-group"><h2>'+esc(group)+'</h2>'+library.filter(g=>g.group===group).map(g=>
+      btn('chooseGuide',g.id,'<span>'+esc(g.title)+'</span><small>'+(s.personal.finished.includes(g.id)?'✓ Finished':g.id===s.guideId&&s.guideStep?'Continue':'')+'</small>'+icon('arrow'),false,'guide-pick')).join('')+'</section>').join('');
+}
 function guide(s){
   const {heading,question,explanation,verses,passage:row,number,total}=s.homeData.guide;
-  const marked=s.marked.includes(row.ref);
-  return `<div class="feature-label">The Good Shepherd <span>· Step ${number} of ${total}</span></div>
+  const {name,source}=s.homeData.guide;
+  return `<div class="row"><div class="feature-label">${esc(name)} <span>· Step ${number} of ${total}</span></div>${btn('home','guides','All 40 studies',false,'study-link')}</div>
     <h1>${esc(heading)}</h1><p>${esc(explanation)}</p>
     <article class="guided-verse">
-      <div class="row"><strong>${esc(row.ref)}</strong>${btn('mark',row.ref,marked?'✓ Saved':'+ Save verse',marked,'verse-action')}</div>
-      <div class="passage">${passage([row])}</div>
+      <small>${esc(source)}</small>
+      <div class="row"><strong>${esc(row.ref)}</strong>${verseActions(s,row.ref)}</div>
+      <div class="passage">${passage([row])}</div>${annotation(s,row.ref)}
       <div class="row">${btn('chapter',row.ref,'Read chapter',false,'verse-action')}
         ${btn('guideResults','','See '+(verses===1?'1 matching verse':verses+' matching verses')+icon('arrow'),false,'verse-action')}
       </div>
@@ -120,12 +144,13 @@ function guide(s){
     <div class="row guide-nav">
       ${number>1?btn('guideStep',number-2,icon('back')+'Previous',false,'verse-action'):'<span></span>'}
       ${number<total?btn('guideStep',number,'Next verse'+icon('arrow'),false,'main-action'):btn('guideFinish','','Finish study',false,'main-action')}
-    </div>`;
+    </div>${printButton()}`;
 }
 export function homeView(s){
+  if(s.home==='reader')return readerPage(s);
   if(s.home==='start')return landing(s);
   const body=s.home==='read'?readPicker(s):s.home==='questions'?questions(s):
-    s.home==='guide'?guide(s):saved(s);
+    s.home==='guide'?guide(s):s.home==='guides'?library(s):saved(s);
   return '<main class="home-page home-detail">'+btn('home','start',icon('back')+'Back to Home',false,'back-home')+
     '<section class="home-sheet">'+body+'</section></main>';
 }

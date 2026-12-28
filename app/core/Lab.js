@@ -65,9 +65,9 @@ export class LabStudy extends BaseModel {
     const index=env.index(key),rows=index.lines,second=counterpart(key),otherRows=env.index(second).lines;
     const book=live?s.book:'',limit=live&&s.onlyHits&&!isSignal(id);
     const query=live?s.query:themes[s.theme][1],other=live?s.other:themes[s.theme][2];
-    const signature=JSON.stringify([live,key,book,mode,s.depth,s.span,s.actor,s.action,limit,isSignal(id)||limit?[query,other,s.relation,s.expand]:null]);
+    const signature=JSON.stringify([live,key,book,mode,s.depth,s.span,s.actor,s.action,limit,isSignal(id)||limit?[query,other,s.relation,s.expand,s.distance,s.speaker,s.audience]:null]);
     if(this.#cache?.signature!==signature){
-      const matches=limit?new Set(index.search(query,other,s.relation,s.expand).books.flatMap(b=>b.matches.map(m=>m.row.id))):null;
+      const matches=limit?new Set(index.connected(s,env.voices,key).books.flatMap(b=>b.matches.map(m=>m.row.id))):null;
       const eligible=i=>(!book||rows[i].book===book)&&(!limit||matches.has(i));
       let list=[],actors=[],actions=[],notice='';
       const push=(i,score,note,extra={})=>list.push({i,label:rows[i].ref,score:num(score),note,...extra});

@@ -106,8 +106,8 @@ export class Notebook extends BaseModel {
   static modelType='notebook';
   constructor(json) {
     super(json,{edition:'1830',width:120,selected:null,tab:'search',pattern:'M13',history:'H01',
-      home:'start',hasStudy:false,readFrom:'',reference:'',guideStep:0,starter:'',walkthrough:'',
-      query:'Christ',other:'',relation:'with',expand:true,book:'',page:0,rate:true,common:false,
+      home:'start',hasStudy:false,readFrom:'',reference:'',guideId:'the-good-shepherd',guideStep:0,starter:'',walkthrough:'',
+      query:'Christ',other:'',relation:'with',distance:5,audience:'',expand:true,book:'',page:0,rate:true,common:false,
       voice:0,speaker:0,voiceKind:'',cleanStyle:false,patternBook:'',titleSource:'bom',titleId:'jesusChrist',
       work:'bom',chapter:'',tool:'',mode:'',rank:0,step:0,span:128,depth:5,theme:1,actor:'',action:'',onlyHits:false,
       focus:0,verse:0,scale:'percent',shelf:'words',marked:[]});

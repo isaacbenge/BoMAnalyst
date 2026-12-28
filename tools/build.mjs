@@ -15,6 +15,9 @@ function include(dir){
 }
 include('app');
 const data=key=>read('data/'+key+'.json').replaceAll('<','\\u003c');
+const aids=data('aids');
+if(JSON.parse(aids).sha!==createHash('sha256').update(read('data/kjv.json')).digest('hex'))
+  throw Error('Rebuild the Bible word and map indexes for this KJV edition with tools/build-aids.py');
 const atlas=JSON.parse(data('atlas'));
 const voices=JSON.parse(data('voices'));
 for(const k of Object.keys(corpora)){
@@ -25,7 +28,8 @@ publishStudies(studies);
 writeFileSync('data/christ.json',JSON.stringify(studies));
 buildLab(atlas.lex.common);
 const texts=Object.keys(corpora).map(k=>'"'+k+'":'+data(k)).join(',');
-const page=read('app/shell.html').replace('/*STYLES*/',()=>read('app/style.css')+'\n'+read('app/reading.css')+'\n'+read('app/lab.css')+'\n'+read('app/home.css')+'\n'+read('app/study.css')+'\n'+read('app/access.css'))
+const page=read('app/shell.html').replace('/*STYLES*/',()=>read('app/style.css')+'\n'+read('app/reading.css')+'\n'+read('app/lab.css')+'\n'+read('app/home.css')+'\n'+read('app/study.css')+'\n'+read('app/access.css')+'\n'+read('app/personal.css')+'\n'+read('app/phase3.css'))
+  .replace('/*AIDS*/',()=>aids)
   .replace('COVER_ART',()=> 'data:image/png;base64,'+readFileSync('bom-analyst-cover.png').toString('base64'))
   .replace('/*MODULES*/',()=>JSON.stringify({imports}))
   .replace('/*DATA*/',()=>'{"atlas":'+data('atlas')+',"studies":'+data('christ')+',"lab":'+data('lab')+',"voices":'+data('voices')+',"scores":'+data('semantic')+',"texts":{'+texts+'}}');

@@ -1,3 +1,20 @@
+# 🧭 Follow the Thread
+
+- 🪨 Open **Scripture trails** and try **The Shepherd and the Rock**. What connects Jacob’s blessing in Genesis 49:24 with David’s words in 2 Samuel 23:3 and the Savior’s promise in D&C 50:44?
+- 💌 Tap **+ Trail** beside a verse, add a question, and send your trail to a friend. Your private notebook stays with you.
+- 🔎 Try **faith Near hope** in Word Explorer. Set the gap to zero for four side-by-side matches. Open **Speaker & audience** for clues about who’s talking to whom.
+- 🌱 Now switch to **Same chapter**. Why do you get 98 verses in the 1830 Book of Mormon and 99 in Modern? Compare **Alma 32:30** in both editions, then find *hope* in **Alma 32:21**.
+- 📖 Tap a word to open the **1828 dictionary**. Or open **Bible words**, look up John 3:16, and pick **to love** to follow that Greek word through the KJV.
+- 🗺️ Where did Paul go next? Look up **Acts 18:1** in Bible words and tap **Map · Corinth** to explore the city and its verses.
+
+# 📖 A Notebook of Your Own
+
+- ✍️ Tap **Note / highlight** beside a verse. Write a thought, pick a color, and tuck the verse into a collection like *Family study*.
+- 🌱 Pick from **40 guided studies**. Try **How do I ask for wisdom?** Read James 1:5, then follow Joseph Smith’s question into the grove. What would you ask?
+- 📚 Settle into the full-page reader. Jump to a verse or switch between the 1830 and Modern Book of Mormon without changing your search.
+- 🔖 Pick up where you left off from Home. Your notebook and progress stay in this browser when it allows saving.
+- 🖨️ Print a study or a collection with your notes. Changing devices? Open **My notebook → Back up, restore or print** and take a backup with you.
+
 # 📖 Make Yourself Comfortable Update
 
 - 👓 Tap **Aa Comfort** and try the same verse in three print sizes. Turn up the contrast or give each line a little more breathing room.

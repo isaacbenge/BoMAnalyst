@@ -4,7 +4,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import AnalystInterface from '#app/core/AnalystInterface.js';
-import {tokens} from '#app/core/TextIndex.js';
+import {guides} from '#app/core/GuideLibrary.js';
+import {guidedReading} from '#app/core/HomeStudy.js';
+import {locate} from '#app/core/Library.js';
+import {StudyArchive,fitsCollection} from '#app/StudyArchive.js';
+import {printable} from '#app/notebook.js';
+import TextIndex,{tokens} from '#app/core/TextIndex.js';
 import {alignWords} from '#app/core/ParallelReading.js';
 import {examples,voiceDefs} from '#app/core/VoiceStudy.js';
 import {wordprints} from '#app/core/Wordprints.js';
@@ -569,4 +574,120 @@ test('Reading controls give repeated actions a verse name and reserve pressed st
   assert.doesNotMatch(html,/data-act="chapter"[^>]*aria-pressed/);
   act('mark','1 Nephi 3:7');
   assert.match(reader(state()),/aria-pressed="true" aria-label="Saved, remove 1 Nephi 3:7"/);
+});
+
+test('All 40 guided studies use real verses, words and reflections in both edition settings',()=>{
+  const indexes={};
+  const index=k=>indexes[k]??=new TextIndex(texts[k]);
+  assert.equal(guides.length,40);
+  assert.equal(new Set(guides.map(g=>g.id)).size,40);
+  const sources=new Set();
+  for(const edition of ['1830','modern'])for(const guide of guides){
+    assert.equal(guide.steps.length,3);
+    assert.equal(new Set(guide.steps.map(step=>step.ref)).size,3);
+    for(let i=0;i<3;i++){
+      const g=guidedReading(index,(ref,ed)=>locate(texts,ref,ed),edition,guide.id,i);
+      const {key}=locate(texts,g.passage.ref,edition);
+      sources.add(key);
+      assert(g.question.includes('?'));
+      assert.equal(g.passage.body,texts[key][guide.steps[i].ref]);
+      assert(g.passage.spots.length,g.passage.ref);
+      const results=index(key).search(g.query,g.other,g.relation,false);
+      assert.equal(results.verses,g.verses);
+      assert(results.books.some(b=>b.matches.some(m=>m.row.ref===g.passage.ref)),g.passage.ref);
+    }
+  }
+  assert.equal(sources.size,5);
+});
+
+test('Guides follow works correctly, print in reading order and remember completion through Back',()=>{
+  act('home','guides');
+  const g=state().homeData.library.find(g=>g.title.includes('wisdom'));
+  act('chooseGuide',g.id);
+  const page=app.checkpoint();
+  assert.deepEqual(app.printStudy().rows.map(r=>r.ref),['James 1:5','Joseph Smith—History 1:12','Joseph Smith—History 1:14']);
+  act('guideResults');assert.equal(state().work,'kjv');
+  app.revisit(page);act('guideStep',1);act('guideResults');assert.equal(state().work,'pearl');
+  app.revisit(page);act('guideFinish');app.revisit(page);
+  assert.deepEqual(state().personal.finished,[g.id]);
+  assert.throws(()=>act('chooseGuide','invalid'));
+});
+
+const note={mark:'D&C 14:2',note:'Listen <carefully> & "remember".',color:'sky',collections:['Family study','Prayer']};
+test('Notes survive bookmark removal and history navigation, with safe print and notebook output',()=>{
+  act('homeSearch',{term:'heed',work:'dc'});
+  const before=app.checkpoint();
+  act('readPage',note.mark);act('annotate',note);
+  act('mark',note.mark);act('mark',note.mark);
+  assert.deepEqual(state().marked,[]);
+  const printed=printable(app.printStudy(),state().personal);
+  assert.match(printed,/&lt;carefully&gt;/);assert(!printed.includes('<carefully>'));
+  app.revisit(before);
+  assert.equal(state().personal.entries[note.mark].note,note.note);
+  act('home','saved');assert.equal(state().saved.length,1);
+  assert.match(homeView(state()),/Family study/);
+  for(const filter of ['all','group:Prayer','notes','highlights'])assert(fitsCollection(filter,note.mark,state().personal,[]));
+  assert(!fitsCollection('bookmarks',note.mark,state().personal,[]));
+  const data=state().personal;data.entries[note.mark].collections.push('Unwanted');
+  assert.deepEqual(state().personal.collections,note.collections);
+  act('annotate',{...note,note:'',color:'',collections:[]});
+  assert.equal(state().saved.length,0);
+});
+
+test('Full reader remembers a verse and the previous filtered search across a simulated reload',()=>{
+  const storage={getItem(){return this.value??null;},setItem(key,text){this.value=text;}};
+  const file=new StudyArchive(app,()=>storage);
+  act('homeSearch',{term:'Jesus',work:'kjv'});act('book','John');act('page',1);
+  act('readPage','D&C 14:1');assert.equal(state().homeData.page.next,'D&C 15:1');
+  assert(app.keepPlace(note.mark));assert.throws(()=>app.keepPlace('D&C 15:2'));
+  act('annotate',note);act('mark',note.mark);
+  file.save();
+  app.restore(original);
+  const second=new StudyArchive(app,()=>storage);
+  assert.equal(second.warning,'');
+  assert.equal(state().home,'start');
+  assert.equal(state().personal.place,note.mark);
+  assert.deepEqual(state().personal.entries[note.mark],note);
+  assert.deepEqual(state().marked,[note.mark]);
+  act('resume');assert.equal(state().book,'John');assert.equal(state().page,1);
+  act('readPage',state().personal.place);assert.equal(state().homeData.page.ref,note.mark);
+});
+
+test('A bad file cannot partially replace the notebook. Blocked storage still permits file transfers',()=>{
+  const file=new StudyArchive(app,()=>{throw Error('Unavailable');});
+  assert(file.warning);act('annotate',note);act('mark','Alma 5:38');
+  const text=file.text();app.restore(original);file.restore(text);
+  const before=app.exportSave();
+  assert.equal(before.journal.entries[0].note,note.note);
+  for(const change of [{mark:'Fake 1:1'},{collections:[4]},{note:7},{color:'unknown'},{collections:['A','A']}]){
+    const parsed=JSON.parse(text);parsed.study.notebook.query='overwritten';
+    Object.assign(parsed.study.journal.entries[0],change);
+    assert.throws(()=>file.restore(JSON.stringify(parsed)));
+    assert.deepEqual(app.exportSave(),before);
+  }
+  for(const bad of ['{','{}','null','[]'])assert.throws(()=>file.restore(bad));
+  assert.deepEqual(app.exportSave(),before);
+  const storage={value:text,getItem(){return this.value;},setItem(key,text){this.value=text;}};
+  const tab=new StudyArchive(app,()=>storage);
+  storage.value='another version';tab.save();
+  assert(tab.warning);assert.equal(storage.value,'another version');
+  const corrupt=new StudyArchive(app,()=>storage);corrupt.save();
+  assert(corrupt.warning);assert.equal(storage.value,'another version');
+});
+
+test('Switching reader editions leaves the underlying study intact, including chapter and note links',()=>{
+  for(const ed of ['1830','modern']){
+    act('edition',ed);act('homeSearch',{term:'savior',work:'bom'});act('book','Alma');
+    const before=state(),other=ed==='modern'?'1830':'modern';
+    act('readPage','Alma 7:12');
+    const mark=state().homeData.page.alternate.mark;
+    assert.equal(mark,other+'|Alma 7:12');
+    act('readPage',mark);act('annotate',{...note,mark});
+    const page=state().homeData.page;
+    assert.equal(page.key,other);assert.equal(page.lines[11].body,texts[other]['Alma 7:12']);
+    assert.equal(page.next,other+'|Alma 8:1');
+    act('home','saved');assert(state().saved.some(r=>r.mark===mark&&r.body===page.lines[11].body));
+    act('home','read');assert.equal(state().homeData.read.work,'bom');
+    act('resume');assert.equal(state().edition,ed);assert.deepEqual(state().rows,before.rows);
+  }
 });
