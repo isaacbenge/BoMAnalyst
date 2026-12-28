@@ -1,3 +1,4 @@
+import {researchBar,compareButton} from '#app/researchView.js';
 import {relations,distances,audiences} from '#app/core/Connections.js';
 import {verseActions,annotation,notebook} from '#app/personalView.js';
 import {titleSelect,titlePanel,patternTitles} from '#app/titleView.js';
@@ -47,6 +48,7 @@ function verseCard(s,r){
     ${labels(r.voices)}${annotation(s,r.ref)}
     <div class="reading-notes">
     ${btn('chapter',r.ref,s.work==='dc'?'Read section':'Read chapter',false,'inline')}
+    ${compareButton(r.ref)}
     <details><summary>Read in context</summary>${r.nearby.map(adj=>`<p class="passage ${r.ref===adj.ref?'here':''}">${passage([adj.ref===r.ref?r:adj])}</p>`).join('')}</details>
     ${r.alternate?`<details><summary>Compare with ${otherEdition(s)}</summary><p class="passage">${passage([r.alternate],s.edition==='modern'?'1830':'modern')}</p></details>`:''}
     </div></article>`;
@@ -134,6 +136,7 @@ export function search(s){
       ${s.tools.length?toolMenu(s):''}${csv()}</div>
     ${!s.titleInfo&&s.query.trim()?btn('showMatches','','See results ('+fmt(s.total)+') ↓',false,'jump-results'):''}
     </section>
+    ${researchBar(s)}
     ${s.titleInfo?titlePanel(s):s.analysis?analysis(s,s.analysis):''}
     ${s.titleInfo?btn('showMatches','','See matching verses ('+fmt(s.total)+') ↓',false,'jump-results'):''}
     <div class="explore"><section class="panel side">

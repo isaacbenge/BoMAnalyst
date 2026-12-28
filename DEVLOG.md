@@ -1,3 +1,11 @@
+# 🔍 Side by Side
+
+- 📖 Pick **Compare passages** on Home and try **Two sermons**. Tap *for they shall* to read the promises in 3 Nephi 12 and Matthew 5 side by side.
+- 🧩 Explore **six new patterns**. Try shared phrases, little words, word-length rhythm, verse openings, word endings and vocabulary.
+- 🌱 Try **Two revelations** with D&C 6 and 11. Three-word phrase overlap drops from **40.90%** at the beginning to **7.86%** in the middle. Tap **What if we start somewhere else?** to see what changes.
+- 📊 Curious how unusual a match is? Compare it with up to 39 other passages of the same length, then swap sides.
+- ✍️ Choose **Record a finding** to save the result, what you noticed and what you think it means. Open **My findings** to run it again or take your notes with you.
+
 # 🧭 Follow the Thread
 
 - 🪨 Open **Scripture trails** and try **The Shepherd and the Rock**. What connects Jacob’s blessing in Genesis 49:24 with David’s words in 2 Samuel 23:3 and the Savior’s promise in D&C 50:44?

@@ -80,6 +80,10 @@ function landing(s){
       ${choice('pattern','Text Patterns','Explore repeated words, voices and stories.','tab','pattern')}
       ${choice('history','Historical Comparisons','Read scripture alongside discoveries from the past.','tab','history')}
     </div>
+    <section class="research-home">
+      <button data-research="compare"><b>Compare passages</b><span>Put two chapters side by side. See what they share.</span></button>
+      <button data-research="list"><b>My findings${s.personal.findingCount?' ('+s.personal.findingCount+')':''}</b><span>Revisit your results, questions and ideas.</span></button>
+    </section>
     <section class="shelf-home">
       <h2>Follow a connection</h2>
       <div><button data-shelf="trails"><b>Scripture trails${s.personal.trailCount?' ('+s.personal.trailCount+')':''}</b><span>Link verses to read or share.</span></button>

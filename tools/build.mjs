@@ -28,7 +28,7 @@ publishStudies(studies);
 writeFileSync('data/christ.json',JSON.stringify(studies));
 buildLab(atlas.lex.common);
 const texts=Object.keys(corpora).map(k=>'"'+k+'":'+data(k)).join(',');
-const page=read('app/shell.html').replace('/*STYLES*/',()=>read('app/style.css')+'\n'+read('app/reading.css')+'\n'+read('app/lab.css')+'\n'+read('app/home.css')+'\n'+read('app/study.css')+'\n'+read('app/access.css')+'\n'+read('app/personal.css')+'\n'+read('app/phase3.css'))
+const page=read('app/shell.html').replace('/*STYLES*/',()=>read('app/style.css')+'\n'+read('app/reading.css')+'\n'+read('app/lab.css')+'\n'+read('app/home.css')+'\n'+read('app/study.css')+'\n'+read('app/access.css')+'\n'+read('app/personal.css')+'\n'+read('app/phase3.css')+'\n'+read('app/research.css'))
   .replace('/*AIDS*/',()=>aids)
   .replace('COVER_ART',()=> 'data:image/png;base64,'+readFileSync('bom-analyst-cover.png').toString('base64'))
   .replace('/*MODULES*/',()=>JSON.stringify({imports}))

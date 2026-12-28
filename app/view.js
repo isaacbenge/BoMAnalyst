@@ -1,3 +1,6 @@
+import {isPassage} from '#app/core/PassageStudy.js';
+import ResearchControls from '#app/researchControls.js';
+import {compareView,researchBar} from '#app/researchView.js';
 import StudyShelf from '#app/studyShelf.js';
 import {relations} from '#app/core/Connections.js';
 import NotebookControls from '#app/notebook.js';
@@ -33,10 +36,12 @@ function intro(s){
   return `<div class="row"><div class="caps red">${history?'Case':'Pattern'} ${v.id.slice(1)} <span> / </span> ${history?v.place:v.unit}</div>
     <div class="arrows"><button data-act="study" data-x="${s.list.at(i-1).id}" aria-label="Previous study">←</button><button data-act="study" data-x="${s.list[(i+1)%s.list.length].id}" aria-label="Next study">→</button></div></div>
     <h1>${v.title}</h1>
+    ${v.type==='passageStudy'?'':researchBar(s)}
     <p class="lead">${!history && v.windowed && (s.edition!=='1830'||s.width!==120)?'<b>1830 study · 120 words. </b>':''}${v.type==='christ'&&!v.titleInfo&&v.metric!=='variants'&&s.edition==='modern'?'<b>1830 finding · </b>':''}${history?`<b>${v.chapter}:${v.verses}.</b> `:''}${history?esc(v.reading.why):v.summary}</p>`;
 }
 function pattern(s){
   const v=s.view;
+  if(v.type==='passageStudy')return intro(s)+compareView(s);
   if(v.type==='lab'||v.type==='voice')return intro(s)+analysis(s,v,editions(s));
   if(v.type==='christ')return intro(s)+devotional(s);
   const {current,baseline,windowed,metric,eligible,leaders}=v;
@@ -223,7 +228,7 @@ function download(saved=false,tool=false){
   const a=document.createElement('a'),s=ui.exportSave().notebook;
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:saved?'text/plain;charset=utf-8':'text/csv;charset=utf-8'}));
   const label=tool==='voices'?'voices':s.tab==='search'&&tool?s.tool:s[s.tab]||'concordance';
-  a.download=saved?'study-list.txt':label+'-'+(s.tab==='search'?corpusKey(s):s.tab==='pattern'&&s.pattern==='M13'&&s.titleSource==='kjv'?'kjv':s.edition)+(s.tab==='pattern'&&ui.getSnapshot().view.windowed?'-'+s.width:'')+'.csv';
+  a.download=saved?'study-list.txt':s.tab==='pattern'&&isPassage(s.pattern)?s.pattern+'-passages.csv':label+'-'+(s.tab==='search'?corpusKey(s):s.tab==='pattern'&&s.pattern==='M13'&&s.titleSource==='kjv'?'kjv':s.edition)+(s.tab==='pattern'&&ui.getSnapshot().view.windowed?'-'+s.width:'')+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function showStart(){
@@ -309,6 +314,7 @@ const notebook=new NotebookControls(ui,trail,()=>{studyPosition=chapterOpener=be
 const comfort=new ComfortPanel(ui,()=>{
   if($('#chapterReader').open)rememberReadingPlace($('.chapter-scroll'));
 },restoreLine);
+new ResearchControls(ui,trail,$('#research-findings'),()=>notebook.storageMessage,showStart);
 new StudyShelf(ui,$('#study-shelf'),(action,value,work)=>{
   notebook.capture();
   if(action==='passage'){

@@ -2,7 +2,7 @@
 // actual filters, chapter selection and scroll positions in this tab.
 const destinations=new Set(['tab','home','homeSearch','homeTitles','startTool','chooseGuide','readPage','guideResults','question','guideStep',
   'guideFinish','resume','study','tool','names','customize','explore','voiceExample','wordStudy','israelPhrase','tryConnection',
-  'reference','chapter','relation','distance','speaker','audience','page','selected','book','work','titleId','companion','followPair','rank','step','focus','verse','preset','mode']);
+  'comparePassages','reopenFinding','reference','chapter','relation','distance','speaker','audience','page','selected','book','work','titleId','companion','followPair','rank','step','focus','verse','preset','mode']);
 
 export default class ReadingTrail {
   #ui; #browser; #capture; #restore; #refresh;

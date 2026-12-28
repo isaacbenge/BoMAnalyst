@@ -1,6 +1,6 @@
 import {nameOf,listWords,step,mark,rounded,num,qty} from '#app/core/VoiceData.js';
 
-const common=listWords('the of and in that to a for it by as which but when or on at if from with unto also so than upon therefore then because after into before now this these those shall may was is were be had have did not all out they their he his i we ye you my our');
+export const littleWords=listWords('the of and in that to a for it by as which but when or on at if from with unto also so than upon therefore then because after into before now this these those shall may was is were be had have did not all out they their he his i we ye you my our');
 const formula='and it came to pass'.split(' ');
 function profile(ctx){
   const {rows,data,mode,s,db,selected}=ctx;
@@ -23,7 +23,7 @@ function profile(ctx){
         if(omit.has(j)){chain.length=0;continue;}
         p.n++;if(kind===6)p.assumed++;
         const w=r.x[j];
-        if(!common.has(w))continue;
+        if(!littleWords.has(w))continue;
         const count=(key,pos)=>{
           p.word.set(key,(p.word.get(key)||0)+1);p.total++;
           if(!p.example.has(key))p.example.set(key,mark(r,pos,p.name));

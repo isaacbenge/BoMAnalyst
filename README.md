@@ -2,6 +2,14 @@
 
 Open [index.html](index.html) in a current browser. All text, chart data and code are embedded. Only the external citations need a connection. The reader does not upload searches.
 
+## Compare passages and keep findings
+
+Open **Compare passages** on Home or choose **Compare this chapter** by a search result. Use any chapter or verse range in the four works. Both sides can use their own Book of Mormon edition. The six comparison patterns also appear as **43–48** under Text Patterns. [See the counting rules and examples](research/PASSAGES.md) or [open all 126 preset results](research/passage-comparisons.csv).
+
+Try **Two revelations**. Look at the three-word phrases shared by D&C 6 and 11. Choose **What if we start somewhere else?** to compare the beginning, middle and end. To change which work the other passages come from, choose **Swap A and B**.
+
+**Record a finding** saves the current result and settings with your own observation, interpretation and next question. Use it in Word Explorer, Text Patterns, Historical Comparisons or the full-page reader. **My findings** on Home and in My notebook lets you filter and edit your notes, download a text report or run the original study again. A study backup includes the findings. Downloaded reports contain the notes you wrote for that finding.
+
 ## Follow a connection
 
 - **Scripture trails** on Home and in My notebook lets you link passages in order. Choose **Try a trail** for Genesis 49:24, 2 Samuel 23:3 and D&C 50:44. Choose **+ Trail** beside a verse to build your own. A range becomes one stop per verse. Each Book of Mormon stop keeps its chosen edition.

@@ -13,14 +13,19 @@ function entry({mark,note,color,collections},locate){
 export default class StudyJournal extends BaseModel {
   static modelType='studyJournal';
   constructor(json){
-    super({id:'personal',...json},{entries:[],trails:[],place:'',finished:[]});
+    super({id:'personal',...json},{entries:[],findings:[],trails:[],place:'',finished:[]});
   }
-  validate(locate,hydrateTrail){
+  validate(locate,hydrateTrail,hydrateFinding){
     const j=this.json;
     if(j.id!=='personal'||j.schemaVersion!==1||typeof j.place!=='string'||j.place&&!locate(j.place)||
       !Array.isArray(j.entries)||!Array.isArray(j.finished)||!j.finished.every(id=>guideById.has(id))||
       new Set(j.finished).size!==j.finished.length)fail();
-    if(!Array.isArray(j.trails))fail();
+    if(!Array.isArray(j.findings)||!Array.isArray(j.trails))fail();
+    j.findings=j.findings.map(f=>{
+      if(f?.type!=='researchFinding'||!f.id)fail();
+      return hydrateFinding(f);
+    });
+    if(new Set(j.findings.map(f=>f.id)).size!==j.findings.length)fail();
     j.trails=j.trails.map(t=>{
       if(t?.type!=='scriptureTrail'||!t.id||!Array.isArray(t.stops))fail();
       return hydrateTrail(t);
@@ -40,7 +45,7 @@ export default class StudyJournal extends BaseModel {
   }
   summary(){
     const {entries,place,finished}=this.json;
-    return {trailCount:this.json.trails.length,entries:Object.fromEntries(entries.map(e=>[e.mark,structuredClone(e)])),place,finished:[...finished],
+    return {findingCount:this.json.findings.length,trailCount:this.json.trails.length,entries:Object.fromEntries(entries.map(e=>[e.mark,structuredClone(e)])),place,finished:[...finished],
       collections:[...new Set(entries.flatMap(e=>e.collections))].sort((a,b)=>a.localeCompare(b))};
   }
 }

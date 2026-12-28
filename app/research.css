@@ -1,0 +1,82 @@
+/* Passage comparisons and research findings */
+.research-home,.compare-pair,.evidence-grid,.compare-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.research-home{margin:24px 0 0}
+.research-home>button{display:grid;gap:6px;text-align:left;padding:18px;background:var(--light);border:1px solid var(--rule);border-left:5px solid var(--purple);border-radius:8px;font-size:var(--body-size)}
+.research-home>button:first-child{border-left-color:var(--red)}
+.research-home b{font:600 1.3em var(--serif)}
+.research-home button:hover{background:#fffaf1}
+.research-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:12px}
+body .research-button,#research-findings button{border-radius:7px;border:1px solid #39312b52;padding:9px 13px;min-height:var(--control);background:#fffaf1;color:var(--ink);font-size:var(--body-size);line-height:1.35;font-weight:600}
+body .research-button:hover,#research-findings button:hover{background:var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
+body .research-button.research-primary,#research-findings .research-primary{background:#88402d;color:white;border-color:#88402d}
+body .research-primary:hover,#research-findings .research-primary:hover{background:#653122}
+.research-study,#research-findings{font-size:var(--body-size);line-height:var(--lines);overflow-wrap:anywhere}
+.research-study :is(label,small,summary,button),#research-findings :is(small,label,.note){font-size:var(--body-size);line-height:1.45}
+.research-study label,#research-findings label{display:flex;flex-direction:column;min-width:0;gap:5px;font-weight:600}
+#research-findings label small{font-weight:400}
+.research-study :is(input,select),#research-findings :is(input,textarea){
+  width:100%;min-width:0;max-width:100%;border-radius:6px;border:1px solid #85748aa8;padding:10px;
+  font:400 var(--body-size)/1.4 system-ui;background:#fffaf1;color:var(--ink)}
+.research-study h2,#research-findings h2{font:normal 1.65em/1.15 var(--serif);margin:7px 0 12px}
+.research-study h3,#research-findings h3{font:normal 1.4em/1.25 var(--serif);margin:20px 0 5px}
+.research-study .panel{margin-bottom:18px;padding:22px}
+.research-study p,#research-findings p{margin:8px 0 14px;font-size:var(--body-size);line-height:var(--lines)}
+.research-study summary{cursor:pointer;min-height:var(--control);padding-block:9px;color:var(--deep);font-weight:600}
+.research-study details{border-block-start:1px solid var(--rule);margin-block:10px}
+.research-study :is(.compare-score,.feature-chart,.comparison-evidence){scroll-margin-top:85px}
+.research-study .presets{align-items:end;margin-top:0}
+.presets label{flex:1 1 250px}
+.research-study .compare-pair>div{display:grid;gap:8px;align-content:start;padding:14px;border-radius:6px;border-top:4px solid var(--red);background:#be705b12}
+.research-study .compare-pair>div+div{border-color:var(--blue);background:#63809014}
+.compare-pair .inline{justify-self:start;text-align:left}
+.compare-options{margin-block:16px}
+.compare-score h2{font-size:2.1em}
+.research-study .compare-score .compare-pair{margin-block:14px}
+.research-study .reference-bars>div{display:grid;grid-template-columns:minmax(7em,auto) 1fr 5em;align-items:center;gap:10px;margin:8px 0}
+.reference-bars b{text-align:right}
+.comparison-track{display:block;background:#85748a28;width:100%;height:13px;border-radius:3px;overflow:hidden}
+.comparison-track i{display:block;height:100%;background:#a75139}
+.feature-lane+.feature-lane i,.reference-bars>div+div i{background:#526e80}
+.other-passages{max-height:320px;overflow:auto;padding-left:32px}
+.other-passages li{padding:6px 0;border-top:1px solid var(--rule)}
+.other-passages small{margin-left:8px}
+.research-study .caution-text,.compare-draft,.research-warning:not(:empty){background:#fffaf1;border-left:4px solid var(--purple);padding:10px 14px}
+.research-warning:not(:empty){color:#743222;font-weight:600}
+.compare-draft:not([hidden]){display:block}
+.research-warning:empty{display:none}
+.research-study .feature-list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;align-items:center;width:100%;text-align:left;padding:12px;border-block-start:1px solid var(--rule);border-radius:4px}
+.feature-list button:hover,.feature-list button[aria-pressed=true]{background:#be705b16;color:var(--ink)}
+.feature-list button[aria-pressed=true]{box-shadow:inset 4px 0 var(--deep)}
+.feature-lane{display:grid;align-items:center;gap:8px;grid-template-columns:1em minmax(0,1fr) 7.7em;font-variant-numeric:tabular-nums}
+.feature-lane span:last-child{text-align:right}
+.feature-lane+.feature-lane{margin-top:4px}
+.comparison-evidence{border-top:2px solid var(--purple);margin-top:18px}
+.evidence-grid>div{padding:15px;border-radius:8px;background:#fffaf1;border:1px solid var(--rule)}
+.evidence-grid .passage{font:var(--reading)/var(--lines) var(--serif);margin-block:10px}
+.research-study .reflection{padding:12px;background:#63809015;border-left:4px solid var(--blue)}
+#research-findings{width:min(680px,96vw);max-width:96vw;padding:0;max-height:92dvh;overscroll-behavior:contain}
+.finding-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--ink);color:var(--paper);gap:12px;padding:12px 20px;z-index:1}
+#research-findings .finding-head h2{margin:0;color:inherit}
+.finding-body{padding:12px 22px 20px}
+.finding-card{padding:16px 0;border-top:1px solid var(--rule)}
+#research-findings .finding-card h3{margin-top:6px}
+#research-findings label,.finding-result{margin-bottom:16px}
+#research-findings textarea{resize:vertical}
+.finding-result{border-left:4px solid var(--blue);background:#63809012;padding:14px 16px}
+.finding-result small{display:block;margin-bottom:12px;color:#514344}
+#research-findings .finding-result p{margin:3px 0 0}
+.finding-body p{white-space:pre-wrap}
+@media(max-width:720px){
+  .research-study .panel{padding:14px}
+  .research-tools .research-button{flex:1 1 auto}
+  .research-home,.compare-pair,.compare-options,.evidence-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .research-study .feature-list button{grid-template-columns:minmax(0,1fr);padding:12px}
+  .research-study .reference-bars>div{grid-template-columns:1fr auto;gap:5px}
+  .reference-bars .comparison-track{grid-row:2;grid-column:1/-1}
+  .finding-body{padding:12px 15px}
+  .finding-head{padding:10px 14px}
+}
+.position-checks>div{padding-block:6px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.position-checks button{min-width:8em}
+.position-checks small{color:var(--sub)}
+.research-study .evidence-grid .passage{overflow-wrap:anywhere}

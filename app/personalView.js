@@ -1,3 +1,4 @@
+import {researchBar,findingsButton} from '#app/researchView.js';
 import {esc,btn,passage} from '#app/charts.js';
 import {labels} from '#app/voiceView.js';
 import {colors} from '#app/core/StudyJournal.js';
@@ -33,7 +34,7 @@ export function readerPage(s){
       (r.ref===v.ref?' selected':'')+'>'+r.ref.split(':')[1]+'</option>').join('')+'</select></label>'+
     (v.alternate?btn('readPage',v.alternate.mark,'Read '+v.alternate.label,false,'study-link'):'')+
     btn('home','saved','My notebook',false,'study-link')+printButton()+'</div>'+
-    '</details><p class="word-hint">Tap a word to study it.</p>'+
+    researchBar(s,s.readFrom)+'</details><p class="word-hint">Tap a word to study it.</p>'+
     nav+'<div class="reader-lines" data-target="'+esc(s.readFrom)+'">'+v.lines.map(r=>'<article class="reader-verse" data-verse="'+esc(r.mark)+'">'+
       '<div class="passage">'+passage([r],v.key)+'</div>'+labels(r.voices)+annotation(s,r.mark)+verseActions(s,r.mark)+'</article>').join('')+
     '</div>'+nav+'</div></main>';
@@ -45,7 +46,7 @@ export function notebook(s){
   const options=[['all','All verses'],['bookmarks','Bookmarks'],['notes','With notes'],['highlights','Highlighted'],
     ...p.collections.map(c=>['group:'+c,c])];
   return '<div class="notebook">'+(home?'<h1>My notebook</h1>':'<h2>Saved verses</h2>')+
-    '<button type="button" data-shelf="trails" class="study-link">Scripture trails ('+p.trailCount+')</button>'+
+    findingsButton(s)+'<button type="button" data-shelf="trails" class="study-link">Scripture trails ('+p.trailCount+')</button>'+
     (home?'<p class="storage-status warning-only" role="status"></p><details class="notebook-files"><summary>Back up, restore or print</summary>'+
       '<div class="notebook-actions">'+btn('backup','','Back up my study',false,'study-link')+btn('restoreFile','','Restore from file',false,'study-link')+
       (s.saved.length?printButton()+btn('save-list','','Download all verses',false,'study-link'):'')+'</div>'+

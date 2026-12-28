@@ -73,7 +73,7 @@ test('voice shelf uses the matched words inside a mixed verse and the reader exp
 
 test('registered voice and language tools · every mode, sample, alternative edition and empty query',()=>{
   assert.equal(state().tools.length,19);
-  act('tab','pattern');assert.equal(state().list.length,42);
+  act('tab','pattern');assert.equal(state().list.length,48);
   for(const {id,modes} of voiceDefs){
     act('study',id);
     for(const [m] of modes){

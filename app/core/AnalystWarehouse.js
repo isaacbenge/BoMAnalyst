@@ -1,3 +1,5 @@
+import {describeStudy} from '#app/core/ResearchFinding.js';
+import {passageDefs,isPassage,checkComparison,defaults} from '#app/core/PassageStudy.js';
 import ReferenceDesk from '#app/core/ReferenceDesk.js';
 import ScriptureTrail,{trailExample} from '#app/core/ScriptureTrail.js';
 import References from '#app/core/References.js';
@@ -40,8 +42,11 @@ export default class AnalystWarehouse {
     this.#lex=structuredClone(atlas.lex);
     this.#keys=Object.keys(corpora).filter(k=>texts[k]);
     this.#lab=lab&&scores?{index:key=>this.#index(key),lex:this.#lex,lab:structuredClone(lab),scores:structuredClone(scores)}:null;
-    if(this.#lab&&voices)this.#lab.voices=structuredClone(voices);
-    for(const record of [...(this.#lab?labDefs:[]),...(this.#lab?.voices?voiceDefs:[]),...studies,...atlas.records]){
+    if(this.#lab&&voices){
+      this.#lab.voices=structuredClone(voices);
+      this.#lab.reference=(text,edition)=>this.reference(text,edition);
+    }
+    for(const record of [...(this.#lab?labDefs:[]),...(this.#lab?.voices?[...voiceDefs,...passageDefs]:[]),...studies,...atlas.records]){
       if(this.#studies.has(record.id))throw new Error('Duplicate ID');
       this.#studies.set(record.id,factory.create(record.type,record));
     }
@@ -287,7 +292,7 @@ export default class AnalystWarehouse {
   wordOptions(selection){
     return this.factory.create('wordStudy',selection).options(this.#texts,this.#state.getJson());
   }
-  restore(save,beforeWord=null){
+  #checkedNotebook(save){
     const json=save?.notebook;
     if(save?.schemaVersion!==1||json?.type!=='notebook'||json.id!=='reader'||json.schemaVersion!==1 ||
       !['pattern','history','search'].includes(json.tab)||!['1830','modern'].includes(json.edition)||
@@ -307,7 +312,7 @@ export default class AnalystWarehouse {
       !(parsed.book===''||this.#index(corpusKey(parsed)).books.includes(parsed.book))||
       !(parsed.patternBook===''||this.#index(parsed.edition).books.includes(parsed.patternBook))||
       !['bom','kjv'].includes(parsed.titleSource)||!titleById.has(parsed.titleId)||
-      !(parsed.tool===''||parsed.tool===titleTool.id||this.#studies.get(parsed.tool) instanceof LabStudy)||
+      !(parsed.tool===''||parsed.tool===titleTool.id||this.#studies.get(parsed.tool) instanceof LabStudy&&!isPassage(parsed.tool))||
       !Number.isSafeInteger(parsed.voice)||parsed.voice!==0&&!this.#lab?.voices?.people[parsed.voice]||
       !['','said','story','written','tagged'].includes(parsed.voiceKind)||typeof parsed.cleanStyle!=='boolean'||
       ![parsed.rank,parsed.step,parsed.theme].every(n=>Number.isSafeInteger(n)&&n>=0)||parsed.theme>=themes.length||
@@ -320,11 +325,56 @@ export default class AnalystWarehouse {
       !['percent','verses','mentions'].includes(parsed.scale)||![parsed.verse,parsed.focus].every(n=>Number.isSafeInteger(n)&&n>=0)||
       !Array.isArray(parsed.marked)||new Set(parsed.marked).size!==parsed.marked.length||
       !parsed.marked.every(r=>typeof r==='string'&&locate(this.#texts,r,parsed.edition)))throw new Error('Invalid study choices');
+    if(parsed.compare){
+      if(!this.#lab?.voices)throw Error('Comparison unavailable.');
+      checkComparison(parsed.compare,this.#lab);
+    }else if(parsed.compare!==null||isPassage(parsed.pattern))throw Error('Missing comparison settings.');
+    return next;
+  }
+  #findingSettings(settings){
+    // Keep personal data, navigation history and the live reading place out of a finding.
+    const record=this.#checkedNotebook({schemaVersion:1,notebook:{...settings,marked:[]}}).getJson();
+    if(record.chapter||record.reference||!['','reader'].includes(record.home))throw Error('Check the recorded study.');
+    const {marked,...rest}=record;
+    return rest;
+  }
+  #capture(){
+    const group=describeStudy(this.getSnapshot()),record=this.#state.getJson();
+    const {marked,...settings}=record;
+    settings.readFrom=record.home==='reader'?record.readFrom:'';
+    settings.chapter='';settings.reference='';
+    if(settings.shelf==='saved')settings.shelf='words';
+    return {...group,settings};
+  }
+  findings(action='list',payload={}){
+    const save=this.exportSave(),items=save.journal.findings;
+    if(action==='list')return items.map(({settings,...rest})=>rest).reverse();
+    if(action==='draft'){
+      const {settings,...fields}=this.#capture();
+      return fields;
+    }
+    const i=items.findIndex(item=>item.id===payload.id);
+    if(action==='create'&&payload.id)throw Error('Create a separate finding.');
+    if(action!=='create'&&i<0)throw Error('Choose a saved finding.');
+    const model=this.factory.create('researchFinding',action==='create'?{...this.#capture(),created:new Date().toISOString()}:items[i]);
+    if(action==='report')return model.report();
+    if(action==='delete')items.splice(i,1);
+    else if(['create','edit'].includes(action)){
+      const record=model.write(payload).validate(s=>this.#findingSettings(s)).getJson();
+      if(i<0)items.push(record);
+      else items[i]=record;
+    }else throw Error('Unknown finding action.');
+    this.restore(save,this.#beforeWord);
+    return this.findings();
+  }
+  restore(save,beforeWord=null){
+    const next=this.#checkedNotebook(save),parsed=next.getJson();
     if(save.journal!==undefined&&(save.journal?.type!=='studyJournal'||save.journal.id!=='personal'||
       save.journal.schemaVersion!==1||!Array.isArray(save.journal.entries)))throw Error('Invalid journal');
     const journal=this.factory.create('studyJournal',save.journal).validate(
       ref=>locate(this.#texts,ref,parsed.edition),
-      t=>this.factory.create('scriptureTrail',t).validate(mark=>this.#pin(mark,parsed.edition)).getJson());
+      t=>this.factory.create('scriptureTrail',t).validate(mark=>this.#pin(mark,parsed.edition)).getJson(),
+      f=>this.factory.create('researchFinding',f).validate(s=>this.#findingSettings(s)).getJson());
     const snapshot=this.#preview(next.getJson(),beforeWord,journal);
     this.#journal=journal;
     this.#beforeWord=beforeWord;
@@ -340,6 +390,11 @@ export default class AnalystWarehouse {
   }
   command(action,value){
     const save=this.exportSave(),s=save.notebook;
+    if(action==='reopenFinding'){
+      const f=save.journal.findings.find(r=>r.id===value);
+      if(!f)throw Error('Choose a saved finding.');
+      return this.restore({...save,notebook:{...f.settings,marked:s.marked}});
+    }
     if(action==='annotate'){
       const journal=this.factory.create('studyJournal',save.journal);
       journal.annotate(value,ref=>locate(this.#texts,ref,s.edition));
@@ -426,6 +481,24 @@ export default class AnalystWarehouse {
       Object.assign(s,{query,other,book,tool:'',tab:'search',page:0,selected:null,relation:'with',shelf:'words',expand:false});
     };
     switch(action){
+      case 'comparePassages':{
+        let config=s.compare||defaults(0,s.edition);
+        if(value?.example!==undefined)config=defaults(value.example,s.edition);
+        if(value?.ref){
+          const {ref,key}=locate(this.#texts,value.ref,s.edition);
+          const a=ref.split(':')[0],editionA=['modern','1830'].includes(key)?key:s.edition;
+          const swap=config.b===a&&config.a!==a;
+          config={...config,a,editionA,...(swap?{b:config.a,editionB:config.editionA}:{})};
+        }
+        if(value?.inputs)config={...config,...value.inputs};
+        const pattern=value?.pattern||(isPassage(s.pattern)?s.pattern:'M43');
+        if(!isPassage(pattern))throw Error('Choose a comparison.');
+        Object.assign(s,{tab:'pattern',pattern,compare:{...config,row:0},chapter:'',selected:null,walkthrough:'',mode:'',verse:0});
+        break;
+      }
+      case 'comparisonRow':
+        if(!isPassage(s.pattern)||s.tab!=='pattern')throw Error('Open a comparison.');
+        s.compare.row=value;break;
       case 'chapter':
         s.chapter=value;
         if(value&&fromHome==='read')s.readFrom=value;
@@ -520,6 +593,7 @@ export default class AnalystWarehouse {
       case 'tab':s.tab=value;s.selected=null;s.verse=0;break;
       case 'study': if(s.tab==='search')throw new Error('Select a collection');
         if(!(['M13','M15'].includes(s[s.tab])&&['M13','M15'].includes(value)))s.focus=0;
+        if(isPassage(value))s.compare={...(s.compare||defaults(0,s.edition)),row:0};
         s[s.tab]=value;s.verse=0;s.selected=null;break;
       case 'focus':s.focus=value;s.selected=null;s.verse=0;break;
       case 'verse':s.verse=value;break;

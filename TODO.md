@@ -37,5 +37,11 @@ Ask two readers to share a trail file, then check the questions and verse order 
 
 ## Phase 4 · Extend the research tools
 
-- [ ] Test additional mathematical patterns and wordprints with controls and cross-scripture comparisons.
-- [ ] Let readers document findings, record their settings and distinguish observations from interpretations.
+- [x] Test additional mathematical patterns and wordprints with controls and cross-scripture comparisons.
+- [x] Let readers document findings, record their settings and distinguish observations from interpretations.
+
+Patterns 43–48 are available from Compare passages. See [methods and examples](research/PASSAGES.md) and [the 126-run table](research/passage-comparisons.csv).
+
+### Ongoing checks with readers
+
+Try the D&C 6 and 11 study on a phone. Ask readers to explain the difference between an observed count and a possible interpretation, then reopen a saved finding without help. Check whether the middle score and the partial-verse labels are clear.
